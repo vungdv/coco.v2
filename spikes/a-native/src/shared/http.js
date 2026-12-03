@@ -2,7 +2,9 @@
 // request, and retry with exponential backoff + jitter. The Supabase client uses tracedFetch as its fetch.
 import { log, newTrace, record } from './telemetry.js'
 
-export const TIMEOUT_MS = 10_000
+export const TIMEOUT_MS = 10_000 // Request_Timeout (specs/app-shell design, Tuning Values)
+export const RETRY_TRIES = 3     // default attempts for a retried call
+export const RETRY_BASE_MS = 400 // default first backoff; doubles each attempt
 
 /** AbortSignal.any is Safari 17.4+; the app supports iOS 16, so combine by hand when it's missing. */
 function anySignal(/** @type {AbortSignal[]} */ signals) {
@@ -61,7 +63,7 @@ const wait = (/** @type {number} */ ms) => new Promise((resolve) => setTimeout(r
  * @param {{ sleep?: (ms: number) => Promise<unknown>, random?: () => number }} [deps] for tests
  * @returns {Promise<T>}
  */
-export async function retry(fn, tries = 3, baseMs = 400, { sleep = wait, random = Math.random } = {}) {
+export async function retry(fn, tries = RETRY_TRIES, baseMs = RETRY_BASE_MS, { sleep = wait, random = Math.random } = {}) {
   let err
   for (let i = 0; i < tries; i++) {
     try { return await fn() } catch (e) {

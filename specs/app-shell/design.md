@@ -55,7 +55,7 @@ src/
 ### config
 
 - `loadConfig(): Promise<Config>`. A: `fetch('config.json')` (404 or empty values → demo). B: reads `import.meta.env.VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
-- `?demo` in `location.search` forces demo.
+- The demo link (R1.3) is the query parameter `?demo` in `location.search`; it forces demo.
 
 ### backend (facade)
 
@@ -79,20 +79,21 @@ interface Backend {
 
 ### http
 
-- `fetchWithTimeout(input, init)`: `AbortSignal.any([init.signal, AbortSignal.timeout(10_000)])`, adds `traceparent`, records telemetry.
-- `retry(fn, { tries = 3, baseMs = 400 })`: exponential backoff with jitter.
-- `withTimeout(promise, ms = 10_000)`: for calls that don't go through `fetch` (supabase-js builders).
+- `tracedFetch(input, init)`: `AbortSignal.any([init.signal, AbortSignal.timeout(TIMEOUT_MS)])`, adds `traceparent`, records telemetry. (`AbortSignal.any` is combined by hand where Safari lacks it.)
+- `retry(fn, tries = RETRY_TRIES, baseMs = RETRY_BASE_MS)`: waits `baseMs × 2ⁿ` plus random jitter of up to half that delay before attempt n + 1. Each feature passes its own tries and base when it needs other values (see its Tuning Values).
 
 ### telemetry
 
-- `newTraceparent(): { header, traceId, spanId }` (`crypto.getRandomValues`).
-- `log(level, msg, fields)` → `console[level](JSON.stringify({ ts, level, msg, trace_id, span_id, ...fields }))`.
+- `newTrace(): { traceparent, traceId, spanId }` (`crypto.getRandomValues`). The header is W3C Trace Context `traceparent: 00-<32 hex trace id>-<16 hex span id>-01`.
+- `log(level, msg, fields)` → `console[level](JSON.stringify({ ts, level, msg, trace_id, span_id, ...fields }))`: one JSON object per line (R7.2, R7.3).
 - `record(op, ms, ok)` → in-memory counters `{ calls, errors, totalMs, maxMs }` per op. `snapshot()` returns them. An exporter can subscribe later (Grafana Cloud, OTLP/HTTP).
 
 ### i18n
 
 - `locale` store (`EventTarget`, `change`), `t(key, params)`, `setLocale(l)`, `detectLocale(saved, preferred)`, `intlTag`.
-- Catalogues are the coco catalogues (`en`, `vi`), unchanged.
+- Locales are `en` and `vi`; `setLocale` writes `<html lang>` (R2.5) and saves the choice (R2.4).
+- Dates use `Intl.DateTimeFormat` with the tag `en-US` or `vi-VN` and `timeZone: 'Asia/Ho_Chi_Minh'` (R2.6). Times use `hourCycle: 'h23'` and print as `HH:mm` (R2.7).
+- Catalogues are the coco catalogues (`en`, `vi`), unchanged. They hold the exact words of every message (see Messages).
 
 ### dom
 
@@ -110,7 +111,19 @@ interface Backend {
 ### `<bpb-app>`
 
 - Renders by session state: loading → text, `signedout` → `<bpb-login-form>`, `setpassword` → `<bpb-set-password-form>`, `denied` → message + Sign out, `ok` → `<bpb-orders-view>` + `<bpb-row-commands>`.
-- Footer: connection status (signed in only), `<bpb-lang-switch>`, Sign out (signed in only). `#/health` line.
+- Footer: connection status (signed in only, from one `ping()` at start, R4.2), `<bpb-lang-switch>`, Sign out (signed in only).
+- The health link (R4.1) is the hash route `#/health`; it shows one `.health` line.
+
+### `<bpb-toast>`
+
+- Listens to `bpb:toast`, writes the text into a `role="status"` box (screen readers announce it, R5.1), and hides it after `TOAST_MS`. A new toast restarts the timer (R5.3).
+
+### Page and layout (`index.html`, `styles.css`)
+
+- `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">`, and the page padding adds `env(safe-area-inset-*)` on every side (R3.6).
+- `.page` and the talk bar use `max-width: var(--page-max)` and `margin: 0 auto` (R3.3).
+- Buttons, checkboxes and nav cells use `var(--target)` as their minimum size (R3.4).
+- Text inputs use a font size of at least 16 px, the size below which iOS Safari zooms on focus (R3.5).
 
 ## Data Models
 
@@ -120,14 +133,52 @@ type Locale = 'en' | 'vi';
 interface OpStats { calls: number; errors: number; totalMs: number; maxMs: number }
 ```
 
+## Contracts
+
+**Backend (unchanged, owned by coco):** see the `Backend` interface above. Each feature's design lists the tables and RPCs it uses.
+
+**Published DOM events:** see the events table above.
+
+**Config:** A reads `config.json` (`{ supabaseUrl, supabaseAnonKey }`), written by CI from the repository variables `SUPABASE_URL` and `SUPABASE_ANON_KEY`. B reads `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` at build time.
+
 **Storage:** `localStorage` key `bpb:locale` is shared, so a phone that used coco keeps its language. The orders cache (`bpb:orders:{date}`) and the demo DB are prefixed with the page path (`bpb:{pathname}:…`). coco, A and B share the origin `vungdv.github.io`, and without the prefix demo mode could show real orders cached by coco.
+
+## Tuning Values
+
+| Name | Value | Criteria | Why / source | Code constant |
+|---|---|---|---|---|
+| Request_Timeout | 10 s | 6.1 | Above a slow 4G round trip, below the point where the screen feels frozen (P1.2) | `TIMEOUT_MS` (shared/http) |
+| Default retry attempts | 3 | 6.2, 6.3 | Rides out a short signal drop; features may pass their own | `RETRY_TRIES` (shared/http) |
+| Default backoff base | 400 ms | 6.2 | Waits 400 ms then 800 ms (+ up to half as jitter) | `RETRY_BASE_MS` (shared/http) |
+| Jitter | up to half the delay | 6.2 | Spreads retries from phones that failed together | `retry()` (shared/http) |
+| Toast_Time | 3.5 s | 5.2, 5.3 | Long enough to read one short sentence; coco | `TOAST_MS` (app-shell/ui/bpb-toast) |
+| Smallest_Phone | 360 px | 3.1 | Narrowest Android phones in use; coco M1 | `PHONE_WIDTHS[0]` (e2e/support/fixtures) |
+| Checked widths | 360, 390, 430, 768, 1280 px | 3.2 | Small Android, iPhone, large iPhone, tablet, desktop | `PHONE_WIDTHS` (e2e/support/fixtures) |
+| Column width | 720 px | 3.3 | Keeps rows phone-like on tablets and desktops | `--page-max` (styles.css) |
+| Target size | 44 × 44 px | 3.4 | WCAG 2.2 SC 2.5.5 (Enhanced) | `--target` (styles.css) |
+| Input font size | 16 px | 3.5 | iOS Safari zooms on focus below 16 px | `.when input`, `.login input` (styles.css) |
+
+The 150 KB budget (R8.1) is an agreed target, not a tuning value: it stays in requirements and is checked by `scripts/scorecard.mjs`.
+
+## Messages
+
+Exact English words; Vietnamese is in the `vi` catalogue under the same key.
+
+| Criterion | Meaning | Key | English |
+|---|---|---|---|
+| 1.4 | The data is demo data | `app.demoData` | Showing demo data |
+| 4.1 | Demo mode | `health.demo` | Demo mode (no Supabase configured) |
+| 4.1 | Backend reached | `health.ok` | Supabase connected |
+| 4.1 | Backend not reached | `health.bad` | Supabase unreachable |
+| 4.2 | Backend answered | `app.connected` | Connected |
+| 4.2 | Backend did not answer | `app.unreachable` | Server unreachable |
 
 ## Error Handling
 
 | Error | Condition | Recovery |
 |---|---|---|
 | Config missing | `config.json` 404, or empty values | Demo mode |
-| Timeout | No answer after 10 s | Abort, count as error, let the feature retry or show its error |
+| Timeout | No answer within the Request_Timeout | Abort, count as error, let the feature retry or show its error |
 | Backend down | Health read fails | Footer "Server unreachable"; `#/health` "Supabase unreachable" |
 | Storage full / blocked | `localStorage` throws | Ignore: caching is best effort |
 
@@ -136,13 +187,14 @@ interface OpStats { calls: number; errors: number; totalMs: number; maxMs: numbe
 ### Unit tests (Given/When/Then names)
 
 - `i18n`: detectLocale order; every `vi` key exists; `{param}` filling.
-- `http`: retry count, backoff grows, gives the last error; timeout aborts.
+- `http`: makes `RETRY_TRIES` attempts, backoff doubles from `RETRY_BASE_MS` with jitter, gives the last error.
 - `telemetry`: `traceparent` format; counters.
 - `date`: today in Vietnam at 00:30 local (S5), addDays, formatting.
 
 ### End-to-end (Playwright, shared by both spikes)
 
-- Demo banner; `#/health`; language switch re-renders and persists; `<html lang>`; no horizontal scroll at 360–1280 px; JS budget; every Backend request carries `traceparent` (against a mocked Supabase).
+- Demo banner; `#/health`; language switch re-renders and persists; `<html lang>`; no horizontal scroll at each of `PHONE_WIDTHS`; JS budget; every Backend request carries `traceparent` (against a mocked Supabase).
+- Tests take tuning values from the constants above, never from literals, so retuning changes one constant and one row here.
 
 ### Test organisation
 

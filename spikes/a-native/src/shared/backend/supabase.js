@@ -4,6 +4,9 @@ import { createClient } from '@supabase/supabase-js'
 import { tracedFetch } from '../http.js'
 
 /** The orders contract: one customer order per row with its immutable lines (spec v2). */
+/** Load_Limit (specs/orders design): far above the busiest day, so it never hides a real order. */
+export const ORDERS_LIMIT = 500
+
 export const ORDER_COLUMNS =
   'id,customer_name,delivery_date,delivered,delivered_at,created_at,order_lines(id,op,quantity,requested_quantity,message,placed_at,source)'
 
@@ -53,7 +56,7 @@ export function createSupabaseBackend({ supabaseUrl, supabaseAnonKey }) {
     mode: 'supabase',
     async listOrders(date) {
       const { data, error } = await sb.from('orders').select(ORDER_COLUMNS)
-        .eq('delivery_date', date).is('deleted_at', null).order('created_at').limit(500)
+        .eq('delivery_date', date).is('deleted_at', null).order('created_at').limit(ORDERS_LIMIT)
       if (error) throw error
       return data
     },

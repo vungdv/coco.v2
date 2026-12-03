@@ -9,6 +9,9 @@ import type { Backend, User } from './index.ts'
 const toUser = (u?: SupabaseUser | null): User | null =>
   u ? { app_metadata: { role: typeof u.app_metadata.role === 'string' ? u.app_metadata.role : undefined } } : null
 
+/** Load_Limit (specs/orders design): far above the busiest day, so it never hides a real order. */
+export const ORDERS_LIMIT = 500
+
 export const ORDER_COLUMNS =
   'id,customer_name,delivery_date,delivered,delivered_at,created_at,order_lines(id,op,quantity,requested_quantity,message,placed_at,source)'
 
@@ -42,7 +45,7 @@ export function createSupabaseBackend({ supabaseUrl, supabaseAnonKey }: { supaba
     mode: 'supabase',
     async listOrders(date) {
       const { data, error } = await sb.from('orders').select(ORDER_COLUMNS)
-        .eq('delivery_date', date).is('deleted_at', null).order('created_at').limit(500)
+        .eq('delivery_date', date).is('deleted_at', null).order('created_at').limit(ORDERS_LIMIT)
       if (error) throw error
       return data
     },

@@ -8,6 +8,9 @@ import type { BpbOrderTable } from './bpb-order-table.ts'
 import './bpb-date-bar.ts'
 import './bpb-order-table.ts'
 
+export const SKELETON_ROWS = 5 // placeholder rows while a day loads (specs/orders design, Tuning Values)
+const SKELETON_ROW = '<div class="row skel"><span class="bar"></span><span class="bar"></span><span class="bar"></span></div>'
+
 const view = template(`
   <section class="orders">
     <div class="banner" hidden data-i18n="app.offline"></div>
@@ -20,11 +23,7 @@ const view = template(`
     </dl>
     <p class="demo" hidden data-i18n="app.demoData"></p>
     <div class="card skeleton" aria-busy="true" hidden>
-      <div class="row skel"><span class="bar"></span><span class="bar"></span><span class="bar"></span></div>
-      <div class="row skel"><span class="bar"></span><span class="bar"></span><span class="bar"></span></div>
-      <div class="row skel"><span class="bar"></span><span class="bar"></span><span class="bar"></span></div>
-      <div class="row skel"><span class="bar"></span><span class="bar"></span><span class="bar"></span></div>
-      <div class="row skel"><span class="bar"></span><span class="bar"></span><span class="bar"></span></div>
+      ${SKELETON_ROW.repeat(SKELETON_ROWS)}
     </div>
     <div class="state error" hidden><p class="text"></p><button class="btn retry" data-i18n="app.retry"></button></div>
     <div class="state empty" hidden><span class="empty-icon" aria-hidden="true">🍲</span><p data-i18n="app.empty"></p></div>

@@ -11,9 +11,11 @@ context:
 
   load_on_phase:
     requirements:
+      - path: "specs/WRITING-RULES.md"
       - path: ".specsmd/simple/skills/requirements.md"
       - path: ".specsmd/simple/templates/requirements-template.md"
     design:
+      - path: "specs/WRITING-RULES.md"
       - path: ".specsmd/simple/skills/design.md"
       - path: ".specsmd/simple/templates/design-template.md"
       - path: "specs/{feature}/requirements.md"

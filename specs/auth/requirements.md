@@ -4,15 +4,15 @@
 
 Only kitchen staff may see or change orders. Staff sign in with an email and a password through Supabase Auth. New staff arrive through an invite email and set their own password. In demo mode there is no sign-in.
 
-Source of truth: coco at commit `757badda` (`composables/useSession.ts`, `LoginForm.vue`, `SetPasswordForm.vue`) and spec.md §3, §6.3 (S13–S16).
+Source of truth: coco at commit 757badda (composables/useSession.ts, LoginForm.vue, SetPasswordForm.vue) and spec.md §3, §6.3 (S13–S16).
 
 ## Glossary
 
 - **Auth_Module**: the sign-in screens and the session state.
-- **Session_State**: one of `loading`, `signedout`, `setpassword`, `denied`, `ok`.
-- **Staff_User**: a Supabase user whose `app_metadata.role` is `staff`.
-- **Email_Link**: an invite or recovery link; the page opens with `#access_token=…&type=invite|recovery` in the hash.
-- **Selected_Date**: the date in the URL hash (`#/?date=YYYY-MM-DD`), owned by the orders feature.
+- **Session_State**: what the app knows about the user: still loading, signed out, setting a password, signed in without access, or signed in as staff.
+- **Staff_User**: a signed-in user whom an admin has given the staff role. Users cannot give themselves this role.
+- **Email_Link**: the link in an invite or password-recovery email.
+- **Selected_Date**: the date on screen, kept in the page address by the orders feature.
 
 ## Requirements
 
@@ -22,11 +22,11 @@ Source of truth: coco at commit `757badda` (`composables/useSession.ts`, `LoginF
 
 #### Acceptance Criteria
 
-1. WHILE the session is being read, THE Auth_Module SHALL show "Loading…".
+1. WHILE the session is being read, THE Auth_Module SHALL show that it is loading.
 2. IF there is no session, THEN THE Auth_Module SHALL show the sign-in form and SHALL NOT request any order data.
-3. WHEN a session belongs to a Staff_User, THE Auth_Module SHALL set the Session_State to `ok`.
-4. IF a session belongs to a user who is not a Staff_User, THEN THE Auth_Module SHALL show "You don't have access." with a Sign out button.
-5. WHERE the app runs in demo mode, THE Auth_Module SHALL set the Session_State to `ok` without a sign-in.
+3. WHEN a session belongs to a Staff_User, THE Auth_Module SHALL show the order screen.
+4. IF a session belongs to a user who is not a Staff_User, THEN THE Auth_Module SHALL tell the user they have no access and offer a "Sign out" button.
+5. WHERE the app runs in demo mode, THE Auth_Module SHALL show the order screen without a sign-in.
 
 ### Requirement 2: Sign in
 
@@ -34,10 +34,12 @@ Source of truth: coco at commit `757badda` (`composables/useSession.ts`, `LoginF
 
 #### Acceptance Criteria
 
-1. THE Auth_Module SHALL show a form with Email (`type=email`, `autocomplete=username`), Password (`autocomplete=current-password`) and a Sign in button.
-2. WHILE a sign-in request is in flight, THE Auth_Module SHALL disable the button and show "Signing in…".
-3. IF the email or the password is wrong, THEN THE Auth_Module SHALL show "Invalid email or password" with `role="alert"`.
-4. WHEN sign-in succeeds, THE Auth_Module SHALL show the order screen for the Selected_Date without reloading the page.
+1. THE Auth_Module SHALL show a form with an "Email" field, a "Password" field and a "Sign in" button.
+2. THE Auth_Module SHALL let the phone's password manager fill in the saved email and password.
+3. WHILE a sign-in request is in flight, THE Auth_Module SHALL disable the button and label it "Signing in…".
+4. IF the email or the password is wrong, THEN THE Auth_Module SHALL tell the user that the email or the password is wrong.
+5. IF the email or the password is wrong, THEN THE Auth_Module SHALL have screen readers announce that message at once.
+6. WHEN sign-in succeeds, THE Auth_Module SHALL show the order screen for the Selected_Date without reloading the page.
 
 ### Requirement 3: Set a password from an email link
 
@@ -47,8 +49,8 @@ Source of truth: coco at commit `757badda` (`composables/useSession.ts`, `LoginF
 
 1. WHEN the page opens from an Email_Link, THE Auth_Module SHALL show the "Set your password" form before anything else.
 2. THE Auth_Module SHALL require a new password of at least 8 characters.
-3. WHEN the password is saved, THE Auth_Module SHALL set the Session_State from the user's role (Requirement 1).
-4. IF saving fails, THEN THE Auth_Module SHALL show the error text and keep the form.
+3. WHEN the password is saved, THE Auth_Module SHALL show the screen for the user's role (Requirement 1).
+4. IF saving fails, THEN THE Auth_Module SHALL show the reason and keep the form.
 
 ### Requirement 4: Staying signed in
 
@@ -56,6 +58,6 @@ Source of truth: coco at commit `757badda` (`composables/useSession.ts`, `LoginF
 
 #### Acceptance Criteria
 
-1. WHILE the session is valid, THE Auth_Module SHALL refresh the access token without showing anything (S15).
-2. IF the token cannot be refreshed, THEN THE Auth_Module SHALL show the sign-in form and SHALL keep the Selected_Date in the URL.
-3. WHEN the user taps Sign out, THE Auth_Module SHALL end the session and show the sign-in form.
+1. WHILE the session is valid, THE Auth_Module SHALL renew the sign-in without showing anything (S15).
+2. IF the sign-in cannot be renewed, THEN THE Auth_Module SHALL show the sign-in form and SHALL keep the Selected_Date in the page address.
+3. WHEN the user taps "Sign out", THE Auth_Module SHALL end the session and show the sign-in form.

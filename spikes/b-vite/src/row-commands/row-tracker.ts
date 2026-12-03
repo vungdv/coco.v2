@@ -1,7 +1,7 @@
 // Row commands in flight (spec v4 §7.4): one per order, retried with the same command_id so a lost
 // response replays instead of adding a second line (R10, R15). Moved from coco lib/rowTracker.ts.
 import { retry } from '../shared/http.ts'
-import { outcome, type ApplyResult, type RowOp, type RowResult } from './domain/row-commands.ts'
+import { outcome, SEND_BACKOFF_MS, SEND_TRIES, type ApplyResult, type RowOp, type RowResult } from './domain/row-commands.ts'
 
 export interface RowCommand { orderId: string; op: RowOp; quantity: number | null; note?: string; commandId: string }
 
@@ -26,7 +26,7 @@ export function createRowTracker(
     emit()
     try {
       const r = await retry(() => applyCommand({ orderId: order.id, op, quantity, commandId: id }),
-        opts.tries ?? 3, opts.backoffMs ?? 400, opts.sleep ? { sleep: opts.sleep } : {})
+        opts.tries ?? SEND_TRIES, opts.backoffMs ?? SEND_BACKOFF_MS, opts.sleep ? { sleep: opts.sleep } : {})
       const o = outcome(r)
       busy.delete(order.id)
       patch(id, { ...o, doneAt: o.state === 'done' ? now() : undefined })

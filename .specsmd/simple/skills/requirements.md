@@ -51,6 +51,10 @@ Generate a requirements document for a feature using EARS (Easy Approach to Requ
    - Define system names and domain terms in glossary
    - Use glossary terms consistently in acceptance criteria
 
+5. **Objective, Not Technical**
+   - Follow `specs/WRITING-RULES.md`: apply the tweak test to every number, name and format
+   - Technical values go to design.md (Tuning Values, Contracts); requirements name the behaviour
+
 ## Output
 
 - **File**: `specs/{feature-name}/requirements.md`

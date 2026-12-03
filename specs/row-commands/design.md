@@ -27,29 +27,31 @@ graph TD
 ### domain (pure, from coco)
 
 - `actionsFor({ delivered, quantity }, extra = []) → RowOp[]`: `extra` lets order-notes put `note` in front without row-commands knowing about it
-- `createSwipe(trayPx, startOpen)` → `{ start, move → { axis, offset }, end → keepOpen }` (LOCK 10 px, OPEN 40 px)
-- `createConfirm(onChange, timers)` → `{ tap(key) → 'armed' | 'confirmed', reset() }` (3 s)
+- `createSwipe(trayPx, startOpen)` → `{ start, move → { axis, offset }, end → keepOpen }`. The axis locks once the finger has moved `LOCK_PX`; a release at `OPEN_PX` or further keeps the Tray open.
+- `createConfirm(onChange, timers)` → `{ tap(key) → 'armed' | 'confirmed', reset() }`; disarms after `CONFIRM_MS`.
 - `clampQuantity`, `canSave`, `outcome(ApplyResult)`, `rowResultText(result, t)`, `visibleResults(list, now)`
 
 ### rowTracker
 
-- `apply(order, op, quantity)`: one in flight per order (`busy`), new Command_Id, `retry(() => rpc('apply_order_command', …), 3, 400)`, maps the answer with `outcome`.
+- `apply(order, op, quantity)`: one in flight per order (`busy`), new Command_Id, `retry(() => rpc('apply_order_command', …), SEND_TRIES, SEND_BACKOFF_MS)`, maps the answer with `outcome`.
+- **Command_Id**: a UUID (`crypto.randomUUID()`) made for one Command. Every retry of that Command sends the same id, and the RPC answers `replayed` instead of storing a second line; this is how R4.1 and R4.2 are met.
 - `dismiss(id)`, `report(result)` (for walk-in and notes later).
 
 ### rowCommandsStore (`EventTarget`)
 
-- `results` (visible), `busy: Set<orderId>`, ticking every 500 ms while results are shown so successes fade.
+- `results` (visible), `busy: Set<orderId>`, ticking every `TICK_MS` while results are shown so successes fade.
 - After a successful `set`/`cancel`: dispatch `bpb:order-changed`.
 
 ### `<bpb-row-commands>`
 
 - Pointer handlers on `document` (`pointerdown` capture to close on outside taps; `pointermove`/`pointerup` on rows), `scroll` closes.
 - Tray: one `<div class="tray">` with `<button>`s, inserted into the open `.slide`; armed label from `createConfirm`.
-- "Commands for {name}" button: inserted by the orders table as `button.cmd-open` (visually hidden until focus); a click on it toggles the Tray.
+- Keyboard way in (R1.8): a `button.cmd-open` per row, named `row.commands` ("Commands for {name}"), visually hidden until focus; activating it toggles the Tray.
+- Each Tray button is `BUTTON_PX` wide, so the Tray is `actionsFor(order).length × BUTTON_PX`.
 
 ### `<bpb-edit-sheet>`
 
-- A native `<dialog>` opened with `showModal()`: stepper, number input (`inputmode=numeric`, 0–999), preview, Close/Save. Escape is the dialog's own `cancel` event.
+- A native `<dialog>` opened with `showModal()`: stepper, number input (`inputmode=numeric`, `min=0`, `max=MAX_QUANTITY`), preview, Close/Save. Escape is the dialog's own `cancel` event.
 
 ## Data Models
 
@@ -68,19 +70,59 @@ interface RowResult {
 }
 ```
 
-**Contract:** `POST /rest/v1/rpc/apply_order_command {p_order_id, p_op, p_quantity, p_command_id}` with the staff JWT → `ApplyResult`. Unchanged.
+## Contracts
+
+| Use | Contract |
+|---|---|
+| Send a Command (R4) | `POST /rest/v1/rpc/apply_order_command {p_order_id, p_op, p_quantity, p_command_id}` with the staff JWT → `ApplyResult`. Unchanged. `p_op` is `set` (with `p_quantity`), `cancel` or `delete` (`p_quantity` null). |
+| Status → criterion | `created`, `replayed` → R5.2 (a replay is a success: applied once); `not_open`, `no_open_order` → R5.4; `conflict` → R5.5; all attempts throw → R5.6 |
+| Read the order on a row | `.slide[data-slide=id] > .row[data-id][data-name][data-quantity][data-delivered]`, written by orders |
+| Order changed (R5.9) | DOM event `bpb:order-changed {orderId}` on `window` |
+| Close on date change (R1.5) | DOM event `bpb:date-changed {date}` on `window`, from orders |
+| Results from other features | DOM event `bpb:row-result {result}` on `window` (walk-in, order-notes) |
+
+## Tuning Values
+
+| Name | Value | Criteria | Why / source | Code constant |
+|---|---|---|---|---|
+| Open_Threshold | 40 px | 1.1, 1.2 | Common swipe-action feel; coco | `OPEN_PX` |
+| Direction lock | 10 px | 1.3 | Lets vertical scroll win early (R14) | `LOCK_PX` |
+| Tray button width | 72 px | — (visual) | Above the touch-target minimum | `BUTTON_PX` (and `.tray-btn` in styles.css) |
+| Confirm_Window | 3 s | 3.2, 3.3 | Enough time for a second tap (R5) | `CONFIRM_MS` |
+| Send attempts | 3 | 4.2, 5.6 | Rides out a short signal drop (R10) | `SEND_TRIES` |
+| Send backoff base | 400 ms | 4.2 | Same as the shared default | `SEND_BACKOFF_MS` |
+| Success_Time | 5 s | 5.3 | Readable at a glance; coco | `DONE_VISIBLE_MS` |
+| Result_Limit | 2 | 5.8 | Keeps the order list in view on a phone; coco | `MAX_RESULTS` |
+| Fade tick | 500 ms | 5.3 | How often the bar rechecks for faded successes | `TICK_MS` (row-commands/store) |
+
+All constants are in `row-commands/domain/row-commands` unless another module is named. The 0–999 bound (R2.2) is a business rule, kept in requirements; its constant is `MAX_QUANTITY`.
+
+## Messages
+
+| Criterion | Meaning | Key | English |
+|---|---|---|---|
+| 1.8 | Keyboard button name | `row.commands` | Commands for {name} |
+| 2.1 | Current total | `row.current` | now {quantity} portions |
+| 2.3 | Preview | `row.preview` | = {quantity} portions (was {before}) |
+| 2.4 | Zero cancels | `row.previewZero` | = 0 · the order will be cancelled |
+| 3.1 | Armed labels | `row.confirmCancel`, `row.confirmDelete` | Cancel?, Delete? (vi: Huỷ?, Xoá?) |
+| 5.1 | Being sent | `row.sending` | Sending… |
+| 5.2 | New total / was / cancelled / deleted | `voice.total`, `voice.from`, `voice.cancelled`, `voice.deleted` | {name} = {quantity} portions · was {before} · Cancelled {name}'s order · Deleted {name}'s order |
+| 5.4 | Already delivered or deleted | `row.notOpen` | Order already delivered or deleted |
+| 5.5 | Command already used | `row.conflict` | This command was already used |
+| 5.6 | Could not send | `row.sendFailed` | Couldn't send, try again |
 
 ## Error Handling
 
 | Error | Condition | Recovery |
 |---|---|---|
-| Network | 3 attempts fail | ⚠ "Couldn't send, try again" until dismissed |
-| not_open / no_open_order | Delivered or deleted meanwhile | ⚠ "Order already delivered or deleted" |
-| conflict | Command_Id reused with other values | ⚠ "This command was already used" |
+| Network | `SEND_TRIES` attempts fail | ⚠ `row.sendFailed` until dismissed |
+| not_open / no_open_order | Delivered or deleted meanwhile | ⚠ `row.notOpen` |
+| conflict | Command_Id reused with other values | ⚠ `row.conflict` |
 | Double tap | Command in flight | Ignored (busy) |
 
 ## Testing Strategy
 
-- **Unit (ported from coco):** direction lock and thresholds; confirmation arm, confirm, timeout and reset; stepper bounds; Save disabled at the same total; outcome and text mapping; tracker busy and retry with the same id.
+- **Unit (ported from coco):** direction lock and Open_Threshold, each just under and at the constant; confirmation arm, confirm, reset, and the Confirm_Window just before and at its end; stepper bounds; Save disabled at the same total; outcome and text mapping; Success_Time and Result_Limit; tracker busy, `SEND_TRIES` attempts, retry with the same id. Tests import the constants above, so their names carry no values.
 - **E2E (demo, both spikes):** slide opens the tray (R14) and vertical drag doesn't; one tray at a time; delivered row doesn't slide; cancelled row has no Huỷ (R7); Sửa 8 → 6 → Save (R1, R2); Save disabled at the same total (R4); Huỷ needs two taps (R5); Xoá removes the row (R6); keyboard button opens the tray.
 - **E2E (mocked Supabase):** request body `{p_order_id, p_op, p_quantity, p_command_id}`; a failed first attempt is retried with the same `p_command_id`; `not_open` shows the warning.

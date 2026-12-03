@@ -5,7 +5,7 @@ import { createRowTracker } from './row-tracker.js'
 
 /** @typedef {import('./domain/row-commands.js').RowResult} RowResult */
 
-const TICK_MS = 500
+export const TICK_MS = 500 // how often the result bar rechecks for faded successes
 
 export class RowCommandsStore extends EventTarget {
   /** @param {import('../shared/backend/index.js').Backend} backend */

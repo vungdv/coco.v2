@@ -17,12 +17,41 @@ graph TD
 
 ## Components and Interfaces
 
-- `createNoteSheet(repo, listen, onChange, onResult)` → `{ open(order), start(), finish(), cancel(), save(), close() }`; `NoteState { order, phase: idle | listening | finishing, note, live, error, saving }`; `canSaveNote`, `tooLong`.
+- `createNoteSheet(repo, listen, onChange, onResult)` → `{ open(order), start(), finish(), cancel(), save(), close() }`; `NoteState { order, phase: idle | listening | finishing, note, live, error, saving }`; `canSaveNote`, `tooLong` (more than `NOTE_MAX_CHARS`).
+- `speech.listen({ lang: 'vi-VN', maxMs: NOTE_MAX_MS })` (R2.1, R2.6).
+- Stored once (R3.5): the sheet makes one Command_Id per Note and reuses it when the same Note is saved again; the RPC answers `replayed`.
 - Row-commands tray registry: `registerTrayAction({ op: 'note', labelKey: 'row.note', enabled, onTap })`.
 
 ## Data Models
 
-Contract: `apply_order_command(p_order_id, p_op = 'note', p_quantity = null, p_command_id, p_note)` → `ApplyResult`. A note line has quantity 0. Unchanged.
+## Contracts
+
+| Use | Contract |
+|---|---|
+| Save (R3.3) | `POST /rest/v1/rpc/apply_order_command {p_order_id, p_op: 'note', p_quantity: null, p_command_id, p_note}` → `ApplyResult`. A note line has quantity 0. Unchanged. |
+| Status → criterion | `created`, `replayed` → R3.4; `not_open`, `no_open_order` → R3.6; `conflict`, network → R3.7 |
+| Result bar (R3.4, R3.6) | DOM event `bpb:row-result {result}` on `window`, shown by row-commands |
+| Highlight | DOM event `bpb:order-changed {orderId}` on `window` |
+| Close on date change (R3.8) | DOM event `bpb:date-changed` on `window` |
+
+## Tuning Values
+
+| Name | Value | Criteria | Why / source | Code constant |
+|---|---|---|---|---|
+| Recording_Limit | 60 s | 2.6 | Longer than any spoken note; frees the microphone; coco | `NOTE_MAX_MS` (order-notes/domain, not built yet) |
+
+The 500-character limit (R3.2) is a rule of the data model, kept in requirements; its constant is `NOTE_MAX_CHARS`.
+
+## Messages
+
+| Criterion | Meaning | Key | English |
+|---|---|---|---|
+| 1.1 | Button | `row.note` | 🎤 Note (vi: 🎤 Ghi chú) |
+| 1.3 | Sheet title | `note.title` | {name} · {quantity} portions |
+| 2.5 | Could not hear | `note.notHeard` | Couldn't hear clearly, record again |
+| 3.2 | Too long | `note.tooLong` | The note is too long, record it again |
+| 3.4 | Saved | `row.noted` | Note saved for {name} |
+| 3.6 | Delivered or deleted | `row.notOpen` | Order already delivered or deleted |
 
 ## Error Handling
 

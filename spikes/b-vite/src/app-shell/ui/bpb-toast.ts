@@ -1,8 +1,8 @@
-// Toast (specs/app-shell R5): any feature sends bpb:toast { key }; shown 3.5 s, a new one replaces it.
+// Toast (specs/app-shell R5): any feature sends bpb:toast { key }; shown for TOAST_MS, a new one replaces it.
 import { EVENTS, on } from '../../shared/events.ts'
 import { t, type MessageKey } from '../../shared/i18n/index.ts'
 
-const VISIBLE_MS = 3_500
+export const TOAST_MS = 3_500 // Toast_Time (specs/app-shell design)
 
 export class BpbToast extends HTMLElement {
   private timer: ReturnType<typeof setTimeout> | undefined
@@ -18,7 +18,7 @@ export class BpbToast extends HTMLElement {
       box.textContent = t(d.key)
       box.hidden = false
       clearTimeout(this.timer)
-      this.timer = setTimeout(() => { box.hidden = true }, VISIBLE_MS)
+      this.timer = setTimeout(() => { box.hidden = true }, TOAST_MS)
     })
   }
   disconnectedCallback() { this.off?.(); clearTimeout(this.timer) }

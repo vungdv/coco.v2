@@ -3,12 +3,12 @@ import './helpers.js'
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { addDays, formatLong, formatParts, formatTime, isValidDate, todayVN } from '../src/shared/date.js'
-import { opName, retry } from '../src/shared/http.js'
+import { opName, retry, RETRY_BASE_MS, RETRY_TRIES } from '../src/shared/http.js'
 import { detectLocale, translate } from '../src/shared/i18n/index.js'
 import { en, vi } from '../src/shared/i18n/messages.js'
 import { newTrace, record, snapshot } from '../src/shared/telemetry.js'
 
-describe('date (R2.5)', () => {
+describe('date (R2.6, R2.7)', () => {
   it('Given 17:30 UTC on 21 Nov, When computing today, Then Vietnam is already 22 Nov (S5)', () => {
     assert.equal(todayVN(new Date('2026-11-21T17:30:00Z')), '2026-11-22')
   })
@@ -56,18 +56,20 @@ describe('i18n (R2)', () => {
 })
 
 describe('retry (R6.2, R6.3)', () => {
-  it('Given two failures then a success, Then it returns the value after backoff that doubles, with jitter', async () => {
+  it('Given failures until the last attempt, Then it returns the value after backoff that doubles from the base, with jitter', async () => {
     const delays = []
     let calls = 0
-    const value = await retry(async () => { if (++calls < 3) throw new Error('x'); return 'ok' }, 3, 400,
+    const value = await retry(async () => { if (++calls < RETRY_TRIES) throw new Error('x'); return 'ok' }, undefined, undefined,
       { sleep: async (ms) => { delays.push(ms) }, random: () => 1 })
     assert.equal(value, 'ok')
-    assert.deepEqual(delays, [600, 1200]) // 400 + 200 jitter, 800 + 400 jitter
+    // random() = 1 is the largest jitter: half the delay on top of base × 2ⁿ
+    assert.deepEqual(delays, Array.from({ length: RETRY_TRIES - 1 }, (_, i) => RETRY_BASE_MS * 2 ** i * 1.5))
   })
-  it('Given every attempt fails, Then it gives back the last error and makes exactly `tries` attempts', async () => {
+  it('Given every attempt fails, Then it gives back the last error after the default number of attempts', async () => {
     let calls = 0
-    await assert.rejects(retry(async () => { throw new Error(`fail ${++calls}`) }, 3, 0, { sleep: async () => {} }), /fail 3/)
-    assert.equal(calls, 3)
+    await assert.rejects(retry(async () => { throw new Error(`fail ${++calls}`) }, undefined, 0, { sleep: async () => {} }),
+      new RegExp(`fail ${RETRY_TRIES}$`))
+    assert.equal(calls, RETRY_TRIES)
   })
 })
 

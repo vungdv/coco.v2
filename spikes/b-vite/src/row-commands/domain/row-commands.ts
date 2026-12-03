@@ -25,13 +25,16 @@ export interface RowResult {
 }
 export type Axis = 'none' | 'x' | 'y'
 
-export const LOCK_PX = 10       // the drag direction is decided after this many px
-export const OPEN_PX = 40       // a release past this opens the tray
+// Tuning Values (specs/row-commands design). Tests import these; retune here and in the design row.
+export const LOCK_PX = 10       // direction lock: the drag axis is decided once the finger has moved this far
+export const OPEN_PX = 40       // Open_Threshold: a release at or beyond this keeps the tray open
 export const BUTTON_PX = 72     // one tray button
-export const CONFIRM_MS = 3_000 // Huỷ? / Xoá? reverts after this
-export const DONE_VISIBLE_MS = 5_000
-export const MAX_RESULTS = 2
-export const MAX_QUANTITY = 999
+export const CONFIRM_MS = 3_000 // Confirm_Window: Huỷ? / Xoá? reverts after this
+export const DONE_VISIBLE_MS = 5_000 // Success_Time
+export const MAX_RESULTS = 2 // Result_Limit
+export const MAX_QUANTITY = 999 // business rule (requirements R2.2), not a tuning value
+export const SEND_TRIES = 3       // a Command is retried with the same Command_Id (R10)
+export const SEND_BACKOFF_MS = 400
 
 const isCancelled = (o: { delivered: boolean; quantity: number }) => !o.delivered && o.quantity <= 0
 

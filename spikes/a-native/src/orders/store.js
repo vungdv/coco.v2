@@ -7,6 +7,11 @@ import { normalize, sortOrders, summarize } from './domain/orders.js'
 
 /** @typedef {import('./domain/orders.js').Order} Order */
 
+// Tuning Values (specs/orders design)
+export const LOAD_TRIES = 3          // a day's list: ride out a short signal drop
+export const TOGGLE_TRIES = 2        // a tick must feel instant: one quick retry, then roll back
+export const TOGGLE_BACKOFF_MS = 300
+
 /** The selected date lives in the hash: #/?date=2026-11-21 (bookmarkable, S28). */
 export function dateFromHash(hash = location.hash) {
   const d = new URLSearchParams(hash.split('?')[1] ?? '').get('date')
@@ -91,7 +96,7 @@ export class OrdersStore extends EventTarget {
     this.error = null
     this.#changed()
     try {
-      const fresh = (await retry(() => this.backend.listOrders(d), 3)).map(normalize)
+      const fresh = (await retry(() => this.backend.listOrders(d), LOAD_TRIES)).map(normalize)
       if (seq !== this.loadSeq) return
       const pending = new Map(this.list.filter((o) => o.pending).map((o) => [o.id, o]))
       this.list = fresh.map((o) => pending.get(o.id) ?? o) // keep toggles that haven't synced (R6.5)
@@ -114,7 +119,7 @@ export class OrdersStore extends EventTarget {
     Object.assign(o, { delivered: next, delivered_at: next ? new Date().toISOString() : null, pending: true })
     this.#changed()
     try {
-      await retry(() => this.backend.rpc('set_delivered', { p_id: id, p_delivered: next }), 2, 300)
+      await retry(() => this.backend.rpc('set_delivered', { p_id: id, p_delivered: next }), TOGGLE_TRIES, TOGGLE_BACKOFF_MS)
       if (this.versions.get(id) === v) o.pending = false
       writeJSON(cacheKey(this.date), this.list)
     } catch {

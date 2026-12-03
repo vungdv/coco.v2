@@ -83,6 +83,14 @@ interface EntityName {
 
 [Describe how data is persisted - database schema, localStorage format, API payloads, etc.]
 
+## Tuning Values
+
+[Every threshold, size, timing and retry count kept out of requirements.md (see specs/WRITING-RULES.md)]
+
+| Name | Value | Criteria | Why / source | Code constant |
+|---|---|---|---|---|
+| [Open_Threshold] | [40 px] | [1.1, 1.2] | [Why this value] | [`OPEN_PX`] |
+
 ## Error Handling
 
 ### [Error Category 1]

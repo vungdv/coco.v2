@@ -2,18 +2,21 @@
 
 ## Introduction
 
-When an order is already on screen, the chef changes it by sliding its row to the left and picking a command: **Sửa** (set a new number of portions), **Huỷ** (cancel) or **Xoá** (delete). The command targets that row's order by id, so no name has to be said or recognised. Each command is applied once, even when the network retries it, and its result shows in a result bar.
+When an order is already on screen, the chef changes it by sliding its row to the left and picking a command: **Sửa** (set a new number of portions), **Huỷ** (cancel) or **Xoá** (delete). The command targets that row's order directly, so no name has to be said or recognised. Each command is applied once, even when the network repeats it, and its result shows in a result bar.
 
-Source of truth: coco at commit `757badda` (`OrderTable.vue`, `EditSheet.vue`, `RowResults.vue`, `lib/rowCommands.ts`, `lib/rowTracker.ts`) and spec.v4.md (F1–F8, R1–R15). The 🎤 Ghi chú button of spec v3.3 belongs to the order-notes feature and is added there.
+Source of truth: coco at commit 757badda (OrderTable.vue, EditSheet.vue, RowResults.vue, lib/rowCommands.ts, lib/rowTracker.ts) and spec.v4.md (F1–F8, R1–R15). The 🎤 Ghi chú button of spec v3.3 belongs to the order-notes feature and is added there.
 
 ## Glossary
 
 - **Row_Commands**: the tray, the edit sheet, the confirmation and the result bar.
 - **Tray**: the buttons revealed on the right of a row slid to the left.
-- **Command**: `set N`, `cancel` or `delete` on one order, sent as `apply_order_command(p_order_id, p_op, p_quantity, p_command_id)`.
-- **Command_Id**: a UUID made by the app for one Command; a retry reuses it.
+- **Command**: set a new total, cancel, or delete, for one order.
 - **Result_Bar**: the list of recent Command outcomes under the date bar.
 - **Open_Order**, **Cancelled_Order**: as in the orders feature.
+- **Open_Threshold**: how far a row must slide before it stays open; far enough that a scroll never opens it by accident.
+- **Confirm_Window**: how long a first tap on Huỷ or Xoá waits for the second; long enough for a deliberate second tap, short enough that a stray tap later does not confirm.
+- **Success_Time**: how long a success stays in the Result_Bar; long enough to read it at a glance.
+- **Result_Limit**: how many entries the Result_Bar shows at once; few enough to keep the order list in view.
 
 ## Requirements
 
@@ -23,14 +26,14 @@ Source of truth: coco at commit `757badda` (`OrderTable.vue`, `EditSheet.vue`, `
 
 #### Acceptance Criteria
 
-1. WHEN the chef drags a row left and releases it more than 40 px from its start, THE Row_Commands SHALL keep the Tray open (72 px per button).
-2. WHEN the chef releases a row less than 40 px from its start, THE Row_Commands SHALL close the Tray.
-3. WHEN a drag has moved 10 px mostly vertically, THE Row_Commands SHALL let the list scroll and SHALL NOT open the Tray (R14).
+1. WHEN the chef slides a row left past the Open_Threshold and lets go, THE Row_Commands SHALL keep the Tray open.
+2. WHEN the chef lets go of a row before the Open_Threshold, THE Row_Commands SHALL close the Tray.
+3. WHEN the chef's drag is mostly vertical, THE Row_Commands SHALL scroll the list and SHALL NOT open the Tray (R14).
 4. WHEN a Tray opens, THE Row_Commands SHALL close any other open Tray.
 5. WHEN the chef taps outside the open row, scrolls the page or changes the date, THE Row_Commands SHALL close the Tray.
 6. THE Row_Commands SHALL NOT let a delivered row slide (F7).
 7. THE Row_Commands SHALL offer Sửa, Huỷ and Xoá on an Open_Order, and Sửa and Xoá on a Cancelled_Order.
-8. THE Row_Commands SHALL give each row a "Commands for {name}" button that opens the same Tray from the keyboard.
+8. THE Row_Commands SHALL let a keyboard user open the same Tray on any row.
 
 ### Requirement 2: Set the number of portions (Sửa)
 
@@ -38,12 +41,13 @@ Source of truth: coco at commit `757badda` (`OrderTable.vue`, `EditSheet.vue`, `
 
 #### Acceptance Criteria
 
-1. WHEN the chef taps Sửa, THE Row_Commands SHALL open a sheet with the name, "now {N} portions", − and + buttons and a number input starting at the current total.
+1. WHEN the chef taps Sửa, THE Row_Commands SHALL open a sheet with the customer's name, the current total, − and + buttons, and a number field that starts at the current total.
 2. THE Row_Commands SHALL keep the number between 0 and 999.
-3. WHEN the number differs from the total, THE Row_Commands SHALL preview "= {N} portions (was {total})", or "= 0 · the order will be cancelled" for 0.
-4. WHILE the number equals the current total, THE Row_Commands SHALL disable Save (R4).
-5. WHEN the chef taps Save or presses Enter, THE Row_Commands SHALL send `set N` and close the sheet.
-6. WHEN the chef taps Close, taps outside the sheet or presses Escape, THE Row_Commands SHALL close the sheet and send nothing.
+3. WHEN the number differs from the total, THE Row_Commands SHALL preview the new total next to the old one.
+4. WHEN the number is 0, THE Row_Commands SHALL warn that saving will cancel the order.
+5. WHILE the number equals the current total, THE Row_Commands SHALL disable Save (R4).
+6. WHEN the chef taps Save or presses Enter, THE Row_Commands SHALL send a Command that sets the new total and close the sheet.
+7. WHEN the chef taps Close, taps outside the sheet or presses Escape, THE Row_Commands SHALL close the sheet and send nothing.
 
 ### Requirement 3: Confirm cancel and delete
 
@@ -51,9 +55,9 @@ Source of truth: coco at commit `757badda` (`OrderTable.vue`, `EditSheet.vue`, `
 
 #### Acceptance Criteria
 
-1. WHEN the chef taps Huỷ or Xoá once, THE Row_Commands SHALL change its label to "Cancel?" or "Delete?" and send nothing.
-2. WHEN the chef taps the same button again within 3 seconds, THE Row_Commands SHALL send the Command and close the Tray.
-3. WHEN 3 seconds pass or the chef touches anything else, THE Row_Commands SHALL restore the label and send nothing (R5, R6).
+1. WHEN the chef taps Huỷ or Xoá once, THE Row_Commands SHALL change its label to a question ("Huỷ?" or "Xoá?") and send nothing.
+2. WHEN the chef taps the same button again within the Confirm_Window, THE Row_Commands SHALL send the Command and close the Tray.
+3. WHEN the Confirm_Window ends or the chef touches anything else, THE Row_Commands SHALL restore the label and send nothing (R5, R6).
 
 ### Requirement 4: Apply exactly once
 
@@ -61,10 +65,10 @@ Source of truth: coco at commit `757badda` (`OrderTable.vue`, `EditSheet.vue`, `
 
 #### Acceptance Criteria
 
-1. THE Row_Commands SHALL send each Command with a new Command_Id through `apply_order_command`.
-2. IF the request fails, THEN THE Row_Commands SHALL retry it up to 3 times with the same Command_Id (R10).
+1. THE Row_Commands SHALL have each Command applied at most once, even when the network repeats it.
+2. IF sending a Command fails, THEN THE Row_Commands SHALL try again automatically without the Command being applied twice (R10).
 3. WHILE a Command for an order is in flight, THE Row_Commands SHALL disable that order's Tray buttons and SHALL NOT send another Command for it (R15).
-4. WHILE the browser is offline, THE Row_Commands SHALL disable the Tray buttons and the sheet's Save (F8).
+4. WHILE the phone is offline, THE Row_Commands SHALL disable the Tray buttons and the sheet's Save (F8).
 
 ### Requirement 5: Result bar
 
@@ -72,12 +76,12 @@ Source of truth: coco at commit `757badda` (`OrderTable.vue`, `EditSheet.vue`, `
 
 #### Acceptance Criteria
 
-1. WHEN a Command is sent, THE Row_Commands SHALL show "{name} · Sending…" in the Result_Bar.
-2. WHEN a Command succeeds, THE Row_Commands SHALL show ✓ "{name} = {N} portions" (with "was {before}" when the total changed), "Cancelled {name}'s order" or "Deleted {name}'s order", with the time.
-3. WHEN 5 seconds have passed since a success, THE Row_Commands SHALL remove it from the Result_Bar.
-4. IF the answer is `not_open` or `no_open_order`, THEN THE Row_Commands SHALL show ⚠ "Order already delivered or deleted" (R8).
-5. IF the answer is `conflict`, THEN THE Row_Commands SHALL show ⚠ "This command was already used".
-6. IF every attempt fails, THEN THE Row_Commands SHALL show ⚠ "Couldn't send, try again".
+1. WHEN a Command is sent, THE Row_Commands SHALL show the customer's name in the Result_Bar with a note that it is being sent.
+2. WHEN a Command succeeds, THE Row_Commands SHALL show ✓ with the time and what changed: the new total (and the old one when it changed), or that the order was cancelled or deleted.
+3. WHEN the Success_Time has passed since a success, THE Row_Commands SHALL remove it from the Result_Bar.
+4. IF the order was already delivered or deleted, THEN THE Row_Commands SHALL show ⚠ saying so (R8).
+5. IF the Backend reports that the Command was already used with other content, THEN THE Row_Commands SHALL show ⚠ saying the command was already used.
+6. IF every attempt to send fails, THEN THE Row_Commands SHALL show ⚠ saying it could not send and to try again.
 7. WHILE a ⚠ entry is shown, THE Row_Commands SHALL keep it until the chef dismisses it with ✕.
-8. THE Row_Commands SHALL show at most 2 entries, newest first.
-9. WHEN a set or cancel succeeds, or the chef taps a success entry, THE Row_Commands SHALL send `bpb:order-changed` with the order id.
+8. THE Row_Commands SHALL show at most the Result_Limit of entries, newest first.
+9. WHEN a set or cancel succeeds, or the chef taps a success entry, THE Row_Commands SHALL tell the orders list which order changed.

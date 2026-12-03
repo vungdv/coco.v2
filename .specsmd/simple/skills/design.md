@@ -59,7 +59,10 @@ Generate a technical design document based on approved requirements. This is Pha
    - Define error types and conditions
    - Specify recovery strategies
 
-5. **Approval Gate**
+5. **Tuning Values**
+   - Every value kept out of requirements (see `specs/WRITING-RULES.md`) gets a row: name, value, criteria, why, code constant
+
+6. **Approval Gate**
    - Do NOT proceed to Tasks phase without explicit approval
    - If gaps found, may return to Requirements phase
 

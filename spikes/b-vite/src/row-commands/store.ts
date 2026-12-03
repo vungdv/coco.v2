@@ -4,7 +4,7 @@ import type { Backend } from '../shared/backend/index.ts'
 import { visibleResults, type ApplyResult, type RowOp, type RowResult } from './domain/row-commands.ts'
 import { createRowTracker } from './row-tracker.ts'
 
-const TICK_MS = 500
+export const TICK_MS = 500 // how often the result bar rechecks for faded successes
 
 export class RowCommandsStore extends EventTarget {
   all: RowResult[] = []

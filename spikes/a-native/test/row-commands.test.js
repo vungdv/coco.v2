@@ -3,8 +3,8 @@ import assert from 'node:assert/strict'
 import { afterEach, beforeEach, describe, it, mock } from 'node:test'
 import { translate } from '../src/shared/i18n/index.js'
 import {
-  actionsFor, canSave, clampQuantity, CONFIRM_MS, createConfirm, createSwipe, DONE_VISIBLE_MS, outcome, rowResultText,
-  visibleResults,
+  actionsFor, BUTTON_PX, canSave, clampQuantity, CONFIRM_MS, createConfirm, createSwipe, DONE_VISIBLE_MS, LOCK_PX,
+  MAX_RESULTS, OPEN_PX, outcome, rowResultText, SEND_TRIES, visibleResults,
 } from '../src/row-commands/domain/row-commands.js'
 import { createRowTracker } from '../src/row-commands/row-tracker.js'
 
@@ -24,39 +24,47 @@ describe('tray actions (R1.6, R1.7)', () => {
   })
 })
 
+// Tuning values come from the constants design.md names, so retuning one never renames a test.
 describe('slide to reveal (R1.1–R1.3, R14)', () => {
-  it('Given a drag 60 px left, When released, Then the tray stays open', () => {
-    const s = createSwipe(216)
+  const trayPx = 3 * BUTTON_PX // Sửa, Huỷ, Xoá
+  /** Drag a closed row straight left by `px`. */
+  const dragLeft = (/** @type {number} */ px) => {
+    const s = createSwipe(trayPx)
     s.start(300, 100)
-    assert.deepEqual(s.move(240, 102), { axis: 'x', offset: -60 })
+    return { s, moved: s.move(300 - px, 100) }
+  }
+
+  it('Given a drag left that reaches the Open_Threshold, When released, Then the tray stays open (R1.1)', () => {
+    const { s, moved } = dragLeft(OPEN_PX)
+    assert.deepEqual(moved, { axis: 'x', offset: -OPEN_PX })
     assert.equal(s.end(), true)
   })
-  it('Given a mostly vertical drag, Then the axis locks to y, so the list scrolls and no tray opens', () => {
-    const s = createSwipe(216)
+  it('Given a drag left that stops just short of the Open_Threshold, When released, Then the tray snaps shut (R1.2)', () => {
+    const { s, moved } = dragLeft(OPEN_PX - 1)
+    assert.equal(moved.axis, 'x')
+    assert.equal(s.end(), false)
+  })
+  it('Given a mostly vertical drag, Then the axis locks to y, so the list scrolls and no tray opens (R1.3)', () => {
+    const s = createSwipe(trayPx)
     s.start(300, 100)
     assert.equal(s.move(292, 140).axis, 'y')
     assert.equal(s.move(200, 140).offset, 0)
     assert.equal(s.end(), false)
   })
-  it('Given less than 10 px of movement, Then no direction is chosen yet (a tap is still a tap)', () => {
-    const s = createSwipe(216)
+  it('Given movement just short of the direction lock, Then no direction is chosen yet (a tap is still a tap)', () => {
+    const s = createSwipe(trayPx)
     s.start(300, 100)
-    assert.equal(s.move(294, 104).axis, 'none')
-  })
-  it('Given a short drag under 40 px, When released, Then the tray snaps shut', () => {
-    const s = createSwipe(216)
-    s.start(300, 100)
-    s.move(270, 100)
-    assert.equal(s.end(), false)
+    assert.equal(s.move(300 - (LOCK_PX - 1), 100).axis, 'none')
+    assert.equal(s.move(300 - LOCK_PX, 100).axis, 'x')
   })
   it('Given a long drag, Then the row never moves further than the tray width or to the right', () => {
-    const s = createSwipe(144)
+    const s = createSwipe(2 * BUTTON_PX)
     s.start(300, 100)
-    assert.equal(s.move(0, 100).offset, -144)
+    assert.equal(s.move(0, 100).offset, -2 * BUTTON_PX)
     assert.equal(s.move(400, 100).offset, 0)
   })
   it('Given an open tray, When the chef slides right, Then it closes', () => {
-    const s = createSwipe(216, true)
+    const s = createSwipe(trayPx, true)
     s.start(100, 100)
     assert.equal(s.move(400, 100).offset, 0)
     assert.equal(s.end(), false)
@@ -73,7 +81,13 @@ describe('confirmation (R3)', () => {
     assert.equal(c.tap('o1:cancel'), 'confirmed')
     assert.equal(c.armed, null)
   })
-  it('Given Xoá is armed and 3 s pass, Then it reverts, so a late tap only arms it again', () => {
+  it('Given Xoá is armed, When the second tap comes just before the Confirm_Window ends, Then it is confirmed (R3.2)', () => {
+    const c = createConfirm(() => {})
+    c.tap('o1:delete')
+    mock.timers.tick(CONFIRM_MS - 1)
+    assert.equal(c.tap('o1:delete'), 'confirmed')
+  })
+  it('Given Xoá is armed and the Confirm_Window ends, Then it reverts, so a late tap only arms it again (R3.3)', () => {
     const seen = []
     const c = createConfirm((a) => seen.push(a))
     c.tap('o1:delete')
@@ -96,7 +110,7 @@ describe('confirmation (R3)', () => {
   })
 })
 
-describe('Sửa stepper (R2.2, R2.4)', () => {
+describe('Sửa stepper (R2.2, R2.5)', () => {
   it('Given any input, Then the number stays within 0–999 and is whole', () => {
     assert.deepEqual([clampQuantity(-1), clampQuantity(4.7), clampQuantity(1200), clampQuantity(Number('abc'))], [0, 4, 999, 0])
   })
@@ -126,18 +140,27 @@ describe('outcome and result text (R5)', () => {
     assert.equal(rowResultText(res({ state: 'failed', error: 'not_open' }), say).title, 'Đơn đã giao hoặc đã xoá')
     assert.equal(rowResultText(res({ state: 'failed', error: 'network' }), say).title, 'Không gửi được, thử lại')
   })
-  it('Given a done result older than 5 s, Then it fades, but a failure stays; at most 2 show (R5.3, R5.7, R5.8)', () => {
+  it('Given successes just inside and just past the Success_Time, Then only the one inside still shows (R5.3)', () => {
     const now = 100_000
-    const list = [res({ id: 'a', doneAt: now - DONE_VISIBLE_MS }), res({ id: 'b', state: 'failed', error: 'network' }),
-      res({ id: 'c', doneAt: now - 1000 }), res({ id: 'd', state: 'sending' })]
-    assert.deepEqual(visibleResults(list, now).map((r) => r.id), ['b', 'c'])
+    const list = [res({ id: 'inside', doneAt: now - DONE_VISIBLE_MS + 1 }), res({ id: 'past', doneAt: now - DONE_VISIBLE_MS })]
+    assert.deepEqual(visibleResults(list, now).map((r) => r.id), ['inside'])
+  })
+  it('Given an old failure, Then it stays until dismissed (R5.7)', () => {
+    const now = 100_000
+    const failed = res({ id: 'f', state: 'failed', error: 'network', at: new Date(now - 10 * DONE_VISIBLE_MS).toISOString() })
+    assert.deepEqual(visibleResults([failed], now).map((r) => r.id), ['f'])
+  })
+  it('Given one entry more than the Result_Limit, Then only the newest Result_Limit entries show, newest first (R5.8)', () => {
+    const now = 100_000
+    const list = Array.from({ length: MAX_RESULTS + 1 }, (_, i) => res({ id: `r${i}`, state: 'failed', error: 'network' }))
+    assert.deepEqual(visibleResults(list, now).map((r) => r.id), list.slice(0, MAX_RESULTS).map((r) => r.id))
   })
 })
 
 describe('row tracker (R4)', () => {
   const ok = { status: 'created', order: { id: 'o1', quantity: 0 }, line: { quantity: -7 } }
   let n = 0
-  const opts = () => ({ newId: () => `k${++n}`, tries: 3, backoffMs: 0, sleep: async () => {} })
+  const opts = () => ({ newId: () => `k${++n}`, backoffMs: 0, sleep: async () => {} }) // tries: the SEND_TRIES default
   beforeEach(() => { n = 0 })
 
   it('Given Huỷ is confirmed twice quickly, Then one call is sent and the second is ignored (R15)', async () => {
@@ -156,10 +179,12 @@ describe('row tracker (R4)', () => {
     assert.deepEqual(apply.mock.calls.map((c) => c.arguments[0].commandId), ['k1', 'k1'])
     assert.equal(r?.state, 'done')
   })
-  it('Given the network keeps failing, Then the result shows "try again" and the row is free again', async () => {
+  it('Given the network keeps failing, Then every attempt reuses one command_id, the result says "try again" and the row is free again (R4.2, R5.6)', async () => {
     const apply = mock.fn(async () => { throw new Error('offline') })
     const t = createRowTracker(apply, () => {}, opts())
     const r = await t.apply(order(), 'set', 4)
+    assert.equal(apply.mock.callCount(), SEND_TRIES)
+    assert.deepEqual(new Set(apply.mock.calls.map((c) => c.arguments[0].commandId)), new Set(['k1']))
     assert.partialDeepStrictEqual(r, { state: 'failed', error: 'network' })
     assert.equal(t.isBusy('o1'), false)
   })

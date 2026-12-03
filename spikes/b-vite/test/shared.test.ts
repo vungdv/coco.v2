@@ -1,12 +1,12 @@
 // specs/app-shell R2, R6, R7. Date and i18n tests ported from coco; http and telemetry are new.
 import { describe, expect, it } from 'vitest'
 import { addDays, formatLong, formatParts, formatTime, isValidDate, todayVN } from '../src/shared/date.ts'
-import { opName, retry } from '../src/shared/http.ts'
+import { opName, retry, RETRY_BASE_MS, RETRY_TRIES } from '../src/shared/http.ts'
 import { detectLocale, translate } from '../src/shared/i18n/index.ts'
 import { en, vi, type MessageKey } from '../src/shared/i18n/messages.ts'
 import { newTrace, record, snapshot } from '../src/shared/telemetry.ts'
 
-describe('date (R2.5)', () => {
+describe('date (R2.6, R2.7)', () => {
   it('Given 17:30 UTC on 21 Nov, When computing today, Then Vietnam is already 22 Nov (S5)', () => {
     expect(todayVN(new Date('2026-11-21T17:30:00Z'))).toBe('2026-11-22')
   })
@@ -55,18 +55,20 @@ describe('i18n (R2)', () => {
 })
 
 describe('retry (R6.2, R6.3)', () => {
-  it('Given two failures then a success, Then it returns the value after backoff that doubles, with jitter', async () => {
+  it('Given failures until the last attempt, Then it returns the value after backoff that doubles from the base, with jitter', async () => {
     const delays: number[] = []
     let calls = 0
-    const value = await retry(async () => { if (++calls < 3) throw new Error('x'); return 'ok' }, 3, 400,
+    const value = await retry(async () => { if (++calls < RETRY_TRIES) throw new Error('x'); return 'ok' }, undefined, undefined,
       { sleep: async (ms) => { delays.push(ms) }, random: () => 1 })
     expect(value).toBe('ok')
-    expect(delays).toEqual([600, 1200]) // 400 + 200 jitter, 800 + 400 jitter
+    // random() = 1 is the largest jitter: half the delay on top of base × 2ⁿ
+    expect(delays).toEqual(Array.from({ length: RETRY_TRIES - 1 }, (_, i) => RETRY_BASE_MS * 2 ** i * 1.5))
   })
-  it('Given every attempt fails, Then it gives back the last error and makes exactly `tries` attempts', async () => {
+  it('Given every attempt fails, Then it gives back the last error after the default number of attempts', async () => {
     let calls = 0
-    await expect(retry(async () => { throw new Error(`fail ${++calls}`) }, 3, 0, { sleep: async () => {} })).rejects.toThrow(/fail 3/)
-    expect(calls).toBe(3)
+    await expect(retry(async () => { throw new Error(`fail ${++calls}`) }, undefined, 0, { sleep: async () => {} }))
+      .rejects.toThrow(new RegExp(`fail ${RETRY_TRIES}$`))
+    expect(calls).toBe(RETRY_TRIES)
   })
 })
 
