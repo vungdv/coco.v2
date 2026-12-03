@@ -1,5 +1,5 @@
 // specs/app-shell, demo mode: the page starts, speaks both languages and fits a phone.
-import { expect, PHONE_WIDTHS, stats, test } from './support/fixtures.js'
+import { CHECKED_WIDTHS, expect, stats, test } from './support/fixtures.js'
 
 test.describe('app-shell (demo mode)', () => {
   test('Given no Supabase is configured, When the page opens, Then the demo orders show with no errors (R1)', async ({ page, errors }) => {
@@ -26,10 +26,11 @@ test.describe('app-shell (demo mode)', () => {
   })
 
   test('Given each checked width from the Smallest_Phone to a desktop, Then nothing scrolls sideways (R3.1, R3.2)', async ({ page }) => {
-    await page.goto('./?demo')
-    await expect(stats(page).first()).toHaveText('3/3')
-    for (const width of PHONE_WIDTHS) {
+    for (const width of CHECKED_WIDTHS) {
+      // Size first, then render: layout measured on first render must fit too
       await page.setViewportSize({ width, height: 844 })
+      await page.goto('./?demo')
+      await expect(stats(page).first()).toHaveText('3/3')
       expect(await page.evaluate(() => document.documentElement.scrollWidth), `${width} px`).toBeLessThanOrEqual(width)
     }
   })

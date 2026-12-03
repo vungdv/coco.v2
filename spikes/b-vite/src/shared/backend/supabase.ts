@@ -4,7 +4,6 @@ import { createClient, type RealtimeChannel, type User as SupabaseUser } from '@
 import { tracedFetch } from '../http.ts'
 import type { Backend, User } from './index.ts'
 
-/** The orders contract: one customer order per row with its immutable lines (spec v2). */
 /** Only the role is part of the contract; the rest of Supabase's user stays here. */
 const toUser = (u?: SupabaseUser | null): User | null =>
   u ? { app_metadata: { role: typeof u.app_metadata.role === 'string' ? u.app_metadata.role : undefined } } : null
@@ -12,6 +11,7 @@ const toUser = (u?: SupabaseUser | null): User | null =>
 /** Load_Limit (specs/orders design): far above the busiest day, so it never hides a real order. */
 export const ORDERS_LIMIT = 500
 
+/** The orders contract: one customer order per row with its immutable lines (spec v2). */
 export const ORDER_COLUMNS =
   'id,customer_name,delivery_date,delivered,delivered_at,created_at,order_lines(id,op,quantity,requested_quantity,message,placed_at,source)'
 

@@ -41,7 +41,7 @@ test.describe('Supabase contracts', () => {
     await expect(page.getByRole('alert')).toHaveText('Invalid email or password')
   })
 
-  test('Given a signed-in user without the staff role, Then "no access" and no orders are read (auth R1.2, R1.4)', async ({ page, supabasePath }) => {
+  test('Given a signed-in user without the staff role, Then "no access" and no orders are read (auth R1.4)', async ({ page, supabasePath }) => {
     const sb = await mockSupabase(page, { date: todayVN(), role: null })
     await page.goto(supabasePath)
     await signIn(page)

@@ -152,8 +152,8 @@ interface OpStats { calls: number; errors: number; totalMs: number; maxMs: numbe
 | Default backoff base | 400 ms | 6.2 | Waits 400 ms then 800 ms (+ up to half as jitter) | `RETRY_BASE_MS` (shared/http) |
 | Jitter | up to half the delay | 6.2 | Spreads retries from phones that failed together | `retry()` (shared/http) |
 | Toast_Time | 3.5 s | 5.2, 5.3 | Long enough to read one short sentence; coco | `TOAST_MS` (app-shell/ui/bpb-toast) |
-| Smallest_Phone | 360 px | 3.1 | Narrowest Android phones in use; coco M1 | `PHONE_WIDTHS[0]` (e2e/support/fixtures) |
-| Checked widths | 360, 390, 430, 768, 1280 px | 3.2 | Small Android, iPhone, large iPhone, tablet, desktop | `PHONE_WIDTHS` (e2e/support/fixtures) |
+| Smallest_Phone | 360 px | 3.1 | Narrowest Android phones in use; coco M1 | `CHECKED_WIDTHS[0]` (e2e/support/fixtures) |
+| Checked widths | 360, 390, 430, 768, 1280 px | 3.2 | Small Android, iPhone, large iPhone, tablet, desktop | `CHECKED_WIDTHS` (e2e/support/fixtures) |
 | Column width | 720 px | 3.3 | Keeps rows phone-like on tablets and desktops | `--page-max` (styles.css) |
 | Target size | 44 × 44 px | 3.4 | WCAG 2.2 SC 2.5.5 (Enhanced) | `--target` (styles.css) |
 | Input font size | 16 px | 3.5 | iOS Safari zooms on focus below 16 px | `.when input`, `.login input` (styles.css) |
@@ -193,7 +193,7 @@ Exact English words; Vietnamese is in the `vi` catalogue under the same key.
 
 ### End-to-end (Playwright, shared by both spikes)
 
-- Demo banner; `#/health`; language switch re-renders and persists; `<html lang>`; no horizontal scroll at each of `PHONE_WIDTHS`; JS budget; every Backend request carries `traceparent` (against a mocked Supabase).
+- Demo banner; `#/health`; language switch re-renders and persists; `<html lang>`; no horizontal scroll when first rendered at each of `CHECKED_WIDTHS`; JS budget; every Backend request carries `traceparent` (against a mocked Supabase).
 - Tests take tuning values from the constants above, never from literals, so retuning changes one constant and one row here.
 
 ### Test organisation

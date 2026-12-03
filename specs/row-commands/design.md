@@ -87,7 +87,7 @@ interface RowResult {
 |---|---|---|---|---|
 | Open_Threshold | 40 px | 1.1, 1.2 | Common swipe-action feel; coco | `OPEN_PX` |
 | Direction lock | 10 px | 1.3 | Lets vertical scroll win early (R14) | `LOCK_PX` |
-| Tray button width | 72 px | — (visual) | Above the touch-target minimum | `BUTTON_PX` (and `.tray-btn` in styles.css) |
+| Tray button width | 72 px | — (visual) | Above the touch-target minimum | `BUTTON_PX` (the Tray sets `--tray-btn` from it for `.tray-btn`) |
 | Confirm_Window | 3 s | 3.2, 3.3 | Enough time for a second tap (R5) | `CONFIRM_MS` |
 | Send attempts | 3 | 4.2, 5.6 | Rides out a short signal drop (R10) | `SEND_TRIES` |
 | Send backoff base | 400 ms | 4.2 | Same as the shared default | `SEND_BACKOFF_MS` |

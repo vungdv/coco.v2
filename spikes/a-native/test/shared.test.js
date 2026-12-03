@@ -71,6 +71,16 @@ describe('retry (R6.2, R6.3)', () => {
       new RegExp(`fail ${RETRY_TRIES}$`))
     assert.equal(calls, RETRY_TRIES)
   })
+  it('Given a number of attempts and a base delay chosen by the caller, Then retry uses them instead of the defaults', async () => {
+    const tries = RETRY_TRIES + 1
+    const baseMs = RETRY_BASE_MS * 2
+    const delays = []
+    let calls = 0
+    await assert.rejects(retry(async () => { throw new Error(`fail ${++calls}`) }, tries, baseMs,
+      { sleep: async (ms) => { delays.push(ms) }, random: () => 0 }), new RegExp(`fail ${tries}$`))
+    assert.equal(calls, tries)
+    assert.deepEqual(delays, Array.from({ length: tries - 1 }, (_, i) => baseMs * 2 ** i))
+  })
 })
 
 describe('telemetry (R7)', () => {

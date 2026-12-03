@@ -26,8 +26,8 @@ Source of truth: coco at commit 757badda (OrderTable.vue, EditSheet.vue, RowResu
 
 #### Acceptance Criteria
 
-1. WHEN the chef slides a row left past the Open_Threshold and lets go, THE Row_Commands SHALL keep the Tray open.
-2. WHEN the chef lets go of a row before the Open_Threshold, THE Row_Commands SHALL close the Tray.
+1. WHEN the chef slides a row left to the Open_Threshold or beyond and lets go, THE Row_Commands SHALL keep the Tray open.
+2. WHEN the chef lets go of a row before it reaches the Open_Threshold, THE Row_Commands SHALL close the Tray.
 3. WHEN the chef's drag is mostly vertical, THE Row_Commands SHALL scroll the list and SHALL NOT open the Tray (R14).
 4. WHEN a Tray opens, THE Row_Commands SHALL close any other open Tray.
 5. WHEN the chef taps outside the open row, scrolls the page or changes the date, THE Row_Commands SHALL close the Tray.

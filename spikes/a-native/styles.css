@@ -156,7 +156,7 @@ body {
 .slide > .row.busy { opacity: .7; }
 .tray { position: absolute; inset: 0 0 0 auto; display: flex; visibility: hidden; }
 .tray.shown { visibility: visible; }
-.tray-btn { flex: 1; min-width: 72px; border: 0; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.tray-btn { flex: 1; min-width: var(--tray-btn); /* set from BUTTON_PX */ border: 0; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
 .tray-btn.note { background: var(--fg); color: var(--bg); padding: 0 2px; }
 .tray-btn.set { background: var(--accent); color: var(--bg); }
 .tray-btn.cancel { background: #b26a00; }

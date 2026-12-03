@@ -155,6 +155,13 @@ describe('outcome and result text (R5)', () => {
     const list = Array.from({ length: MAX_RESULTS + 1 }, (_, i) => res({ id: `r${i}`, state: 'failed', error: 'network' }))
     expect(visibleResults(list, now).map((r) => r.id)).toEqual(list.slice(0, MAX_RESULTS).map((r) => r.id))
   })
+  it('Given a faded success ahead of more live entries than the Result_Limit, Then it gives up its place to failures, sends and live successes (R5.3, R5.8)', () => {
+    const now = 100_000
+    const kinds: Partial<RowResult>[] = [{ state: 'failed', error: 'network' }, { state: 'sending' }, { doneAt: now - 1 }]
+    const live = Array.from({ length: MAX_RESULTS + 1 }, (_, i) => res({ id: `live${i}`, ...kinds[i % kinds.length] }))
+    const list = [res({ id: 'faded', doneAt: now - DONE_VISIBLE_MS }), ...live]
+    expect(visibleResults(list, now).map((r) => r.id)).toEqual(live.slice(0, MAX_RESULTS).map((r) => r.id))
+  })
 })
 
 describe('row tracker (R4)', () => {

@@ -146,6 +146,7 @@ export class BpbRowCommands extends HTMLElement {
       tray?.remove()
       tray = document.createElement('div')
       tray.className = 'tray'
+      tray.style.setProperty('--tray-btn', `${BUTTON_PX}px`) // one source for the button width
       tray.dataset.ops = ops.join()
       for (const op of ops) {
         const b = document.createElement('button')

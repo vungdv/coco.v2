@@ -32,6 +32,6 @@ Each task is one vertical slice (AGENTS.md P2.1). Both spikes implement the same
   - _Requirements: 2.2, 2.3, 5.1, 5.2, 5.3_
 
 - [ ] 4. Checkpoint: unit tests and the app-shell e2e specs pass on both spikes
-  - Demo banner, health, language, no horizontal scroll at each of `PHONE_WIDTHS`, JS within the size budget, `traceparent` on Backend calls
+  - Demo banner, health, language, no horizontal scroll when first rendered at each of `CHECKED_WIDTHS`, JS within the size budget, `traceparent` on Backend calls
   - Layout values live in `styles.css` custom properties (`--page-max`, `--target`)
   - _Requirements: 1.4, 3.1, 3.2, 3.3, 3.4, 3.5, 7.1, 8.1, 8.2_

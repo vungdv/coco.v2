@@ -14,7 +14,7 @@ export const test = base.extend({
 export { expect }
 
 /** Checked widths (specs/app-shell design, Tuning Values): Smallest_Phone first, then iPhone, large iPhone, tablet, desktop. */
-export const PHONE_WIDTHS = [360, 390, 430, 768, 1280]
+export const CHECKED_WIDTHS = [360, 390, 430, 768, 1280]
 
 /** Rows of the orders table, by customer name. */
 export const row = (page, name) => page.locator('.slide > .row', { has: page.locator('.n', { hasText: name }) })
