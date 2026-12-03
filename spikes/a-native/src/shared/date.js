@@ -16,6 +16,12 @@ export function formatLong(/** @type {string} */ date, locale = 'en-US') {
   return new Intl.DateTimeFormat(locale, { dateStyle: 'full', timeZone: TZ }).format(new Date(`${date}T12:00:00+07:00`))
 }
 
+/** "Monday, 11/23" / "Thứ Hai, 23/11": the date in the talk bubble and the sheets (voice-commands R1.2, walk-in R3.1). */
+export function formatShortDay(/** @type {string} */ date, locale = 'en-US') {
+  return new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'numeric', timeZone: TZ })
+    .format(new Date(`${date}T12:00:00+07:00`))
+}
+
 /** Shift a YYYY-MM-DD date by whole days (calendar arithmetic, no DST). */
 export function addDays(/** @type {string} */ date, /** @type {number} */ days) {
   const d = new Date(`${date}T00:00:00Z`)

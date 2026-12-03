@@ -2,13 +2,14 @@
 
 ## Overview
 
-Order notes extend the row tray: row-commands exposes a tray extension point (`bpb:tray-actions` registry: a feature registers an extra button with a label key, an `enabled(order)` check and an `onTap(order)` callback). Order notes registers 🎤 Note and opens its own `<dialog>` note sheet. Recording reuses `speech.listen` from voice-commands' shared speech module (moved to `shared/speech`). Saving calls `apply_order_command` with `p_op = 'note'` and `p_note`. The state machine is coco's `lib/noteSheet.ts`, moved unchanged.
+Order notes extend the row tray: `<bpb-row-commands>` has an `actions` property, a list of extra tray buttons, each with an `op`, a label key, an `enabled()` check and an `onTap(order)` callback. The app shell (the composition root) sets it to the 🎤 Note action, so row-commands never imports order-notes; the action opens order notes' own `<dialog>` note sheet. Recording uses `listen` from `shared/speech`, the same module the talk bar uses. Saving calls `apply_order_command` with `p_op = 'note'` and `p_note`. The state machine is coco's `lib/noteSheet.ts`, moved unchanged.
 
 ## Architecture
 
 ```mermaid
 graph TD
-  tray["tray (row-commands)"] -->|registered action| notes["&lt;bpb-note-sheet&gt; (dialog)"]
+  shell["app shell"] -->|sets actions| tray["tray (row-commands)"]
+  tray -->|onTap| notes["&lt;bpb-note-sheet&gt; (dialog)"]
   notes --> flow[noteSheet flow]
   flow --> speech[shared/speech.listen]
   flow --> backend[shared/backend rpc apply_order_command op note]
@@ -17,10 +18,11 @@ graph TD
 
 ## Components and Interfaces
 
-- `createNoteSheet(repo, listen, onChange, onResult)` → `{ open(order), start(), finish(), cancel(), save(), close() }`; `NoteState { order, phase: idle | listening | finishing, note, live, error, saving }`; `canSaveNote`, `tooLong` (more than `NOTE_MAX_CHARS`).
-- `speech.listen({ lang: 'vi-VN', maxMs: NOTE_MAX_MS })` (R2.1, R2.6).
+- `createNoteSheet(repo, listen, onChange, onResult, opts)` → `{ open(order), start(), finish(), cancel(), save(), close() }`; `NoteState { order, phase: idle | listening | finishing, note, live, error, saving }`; `canSaveNote`, `tooLong` (more than `NOTE_MAX_CHARS`).
+- `listen(Ctor, events)` from `shared/speech` (`lang = 'vi-VN'`); the flow stops it itself after `NOTE_MAX_MS` (R2.1, R2.6). A refused microphone calls `opts.onMicBlocked`, and the store then turns the Note action off (R1.2).
 - Stored once (R3.5): the sheet makes one Command_Id per Note and reuses it when the same Note is saved again; the RPC answers `replayed`.
-- Row-commands tray registry: `registerTrayAction({ op: 'note', labelKey: 'row.note', enabled, onTap })`.
+- The tray action, set by the app shell: `commands.actions = [{ op: 'note', labelKey: 'row.note', enabled: () => !notes.off, onTap: (o) => notes.sheet.open(o) }]`.
+- `<bpb-note-sheet>`: hold the button to record (pointer, or Space/Enter); sliding left past `CANCEL_SLIDE_PX` while holding cancels (R2.4).
 
 ## Data Models
 
@@ -38,7 +40,10 @@ graph TD
 
 | Name | Value | Criteria | Why / source | Code constant |
 |---|---|---|---|---|
-| Recording_Limit | 60 s | 2.6 | Longer than any spoken note; frees the microphone; coco | `NOTE_MAX_MS` (order-notes/domain, not built yet) |
+| Recording_Limit | 60 s | 2.6 | Longer than any spoken note; frees the microphone; coco | `NOTE_MAX_MS` |
+| Cancel slide | 80 px | 2.4 | Same as the talk bar's Swipe_Threshold, so both feel alike; coco | `CANCEL_SLIDE_PX` |
+
+All constants are in `order-notes/domain/note-sheet`.
 
 The 500-character limit (R3.2) is a rule of the data model, kept in requirements; its constant is `NOTE_MAX_CHARS`.
 

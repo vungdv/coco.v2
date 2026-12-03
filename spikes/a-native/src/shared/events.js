@@ -6,6 +6,7 @@ export const EVENTS = Object.freeze({
   orderChanged: 'bpb:order-changed', // { orderId }
   dateChanged: 'bpb:date-changed',   // { date }
   rowResult: 'bpb:row-result',       // { result } a command saved elsewhere, shown in the row result bar
+  walkInName: 'bpb:walk-in-name',    // { heard, date } the talk bar hands the words heard to walk-in
 })
 
 /** @param {string} name @param {unknown} [detail] */

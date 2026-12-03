@@ -8,7 +8,7 @@ Three parts: **speech** (a wrapper around the browser's `SpeechRecognition` with
 
 ```mermaid
 graph TD
-  bar["&lt;bpb-talk-bar&gt;"] --> speech[speech.listen]
+  bar["&lt;bpb-talk-bar&gt;"] --> speech[shared/speech listen]
   bar -->|release| store[voiceStore]
   bar -->|swipe right| win((window: bpb:walk-in-name))
   typed["&lt;bpb-typed-command&gt;"] --> store
@@ -32,7 +32,7 @@ interface VoiceRepo {
 ```
 
 - `releaseOutcome(heldMs, slid, transcript) → 'send' | 'cancelled' | 'hint'` (`hint` below `MIN_HOLD_MS` or with no words), `viewOf(tracked, now)` (unclaimed after `UNCLAIMED_MS`, done entries fade after `DONE_VISIBLE_MS`), `applyUpdate(tracked, row, now)` (never backwards: `queued` < `processing` < `done` | `failed`).
-- `<bpb-talk-bar>`: `pointerdown` starts `listen({ maxMs: MAX_HOLD_MS })`, `pointermove` tracks slide left past `SWIPE_PX` and swipe right past `SWIPE_PX` (only on the move that crosses), `pointerup` stops and decides.
+- `<bpb-talk-bar>`: `pointerdown` starts `listen(Ctor, events)` from `shared/speech` and a `MAX_HOLD_MS` timer that releases the hold (R1.7), `pointermove` tracks slide left past `SWIPE_PX` and swipe right past `SWIPE_PX` (only on the move that crosses), `pointerup` stops and decides.
 - The backend facade gains `voiceCommands` (Supabase table + Realtime; demo: the local stand-in Assistant over the demo DB).
 - Voice_Enabled = `speechCtor() && (demo || config.voice === '1')`.
 
@@ -71,8 +71,11 @@ The table and its RLS are unchanged (owned by coco).
 | Pickup_Timeout | 30 s | 3.2 | Longer than the Assistant's usual pick-up (E10) | `UNCLAIMED_MS` |
 | Success_Time | 5 s | 3.4 | Same as the row result bar | `DONE_VISIBLE_MS` |
 | Status_Check interval | 5 s | 3.7 | Catches a missed Realtime change within one breath | `POLL_MS` |
+| Screen tick | 500 ms | 3.2, 3.4 | Fine enough that unclaimed and fading show on time; cheap; coco | `TICK_MS` |
+| Results shown | 2 | 3.1 | Results stay a strip above the talk bar, not a list; coco | `MAX_RESULTS` |
+| Stop timeout | 2 s | 1.4 | Some browsers never end a stopped recognition; keep what was heard | `STOP_TIMEOUT_MS` (in `shared/speech`) |
 
-All constants are in `voice-commands/domain` (not built yet).
+The others are in `voice-commands/domain/voice`. The 500-character transcript limit is a rule of the data model; its constant is `MAX_TRANSCRIPT`.
 
 ## Messages
 

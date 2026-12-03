@@ -3,13 +3,22 @@
 import { $, template } from '../../shared/dom.js'
 import { applyI18n, locale, t } from '../../shared/i18n/index.js'
 import { SessionStore } from '../../auth/session.js'
-import { OrdersStore } from '../../orders/store.js'
+import { OrdersStore, setDate } from '../../orders/store.js'
 import { RowCommandsStore } from '../../row-commands/store.js'
+import { NotesStore } from '../../order-notes/store.js'
+import { VoiceStore } from '../../voice-commands/store.js'
+import { WalkInStore } from '../../walk-in/store.js'
+import { speechCtor } from '../../shared/speech.js'
 import '../../auth/ui/bpb-login-form.js'
 import '../../auth/ui/bpb-set-password-form.js'
 import '../../orders/ui/bpb-orders-view.js'
 import '../../row-commands/ui/bpb-row-commands.js'
 import '../../row-commands/ui/bpb-row-results.js'
+import '../../order-notes/ui/bpb-note-sheet.js'
+import '../../voice-commands/ui/bpb-talk-bar.js'
+import '../../voice-commands/ui/bpb-typed-command.js'
+import '../../voice-commands/ui/bpb-voice-results.js'
+import '../../walk-in/ui/bpb-walk-in.js'
 import './bpb-lang-switch.js'
 import './bpb-toast.js'
 
@@ -37,15 +46,19 @@ export class BpbApp extends HTMLElement {
   health = null
   /** @type {string} the screen on show */
   #shown = ''
-  /** @type {{ orders: OrdersStore, rows: RowCommandsStore } | null} */
+  /** Voice_Enabled (specs/voice-commands R1.1), decided at start from the config and the browser. */
+  voice = false
+  /** @type {{ orders: OrdersStore, rows: RowCommandsStore, notes: NotesStore, walkIn: WalkInStore,
+   *   voice: VoiceStore | null } | null} */
   #stores = null
   #render = () => this.render()
 
   /**
-   * @param {{ backend: import('../../shared/backend/index.js').Backend, fromEmailLink: boolean }} deps
+   * @param {{ backend: import('../../shared/backend/index.js').Backend, fromEmailLink: boolean, voice: boolean }} deps
    */
-  start({ backend, fromEmailLink }) {
+  start({ backend, fromEmailLink, voice }) {
     this.backend = backend
+    this.voice = voice
     this.session = new SessionStore(backend.auth, { demo: backend.mode === 'demo', fromEmailLink })
     this.replaceChildren(view())
     this.querySelector('.signout')?.addEventListener('click', () => this.session.signOut())
@@ -80,10 +93,11 @@ export class BpbApp extends HTMLElement {
     this.#shown = state
     const screen = /** @type {HTMLElement} */ (this.querySelector('.screen'))
     if (state !== 'ok' && this.#stores) { // signed out: stop listening to orders
-      this.#stores.orders.stop()
-      this.#stores.rows.stop()
+      const { orders, rows, notes, walkIn, voice } = this.#stores
+      orders.stop(); rows.stop(); notes.stop(); walkIn.stop(); voice?.stop()
       this.#stores = null
     }
+    this.querySelector('.page')?.classList.toggle('voice', state === 'ok' && this.voice)
     if (state === 'loading') {
       const p = document.createElement('div')
       p.className = 'center'
@@ -104,19 +118,54 @@ export class BpbApp extends HTMLElement {
 
   /** @param {HTMLElement} screen */
   #showOrders(screen) {
+    const speech = speechCtor()
     const orders = new OrdersStore(this.backend)
     const rows = new RowCommandsStore(this.backend)
-    this.#stores = { orders, rows }
+    const notes = new NotesStore(this.backend, speech)
+    const screenDate = { getDate: () => orders.date, showDate: setDate }
+    const walkIn = new WalkInStore(this.backend, screenDate)
+    const voice = this.voice && speech ? new VoiceStore(this.backend, speech, screenDate) : null
+    this.#stores = { orders, rows, notes, walkIn, voice }
+
     const view = /** @type {import('../../orders/ui/bpb-orders-view.js').BpbOrdersView} */ (document.createElement('bpb-orders-view'))
     view.store = orders
     const commands = /** @type {import('../../row-commands/ui/bpb-row-commands.js').BpbRowCommands} */ (document.createElement('bpb-row-commands'))
     commands.store = rows
-    screen.replaceChildren(view, commands)
+    // order-notes R1.1: 🎤 Note in front of the tray's own buttons, off when the microphone can't be used (R1.2)
+    commands.actions = [{ op: 'note', labelKey: 'row.note', enabled: () => !notes.off, onTap: (o) => notes.sheet.open(o) }]
+    notes.addEventListener('change', () => commands.sync())
+    const noteSheet = /** @type {import('../../order-notes/ui/bpb-note-sheet.js').BpbNoteSheet} */ (document.createElement('bpb-note-sheet'))
+    noteSheet.store = notes
+    const walkInDialog = /** @type {import('../../walk-in/ui/bpb-walk-in.js').BpbWalkIn} */ (document.createElement('bpb-walk-in'))
+    walkInDialog.store = walkIn
+    screen.replaceChildren(view, commands, noteSheet, walkInDialog)
+
+    const slot = view.querySelector('[data-slot=results]')
     const results = /** @type {import('../../row-commands/ui/bpb-row-results.js').BpbRowResults} */ (document.createElement('bpb-row-results'))
     results.store = rows
-    view.querySelector('[data-slot=results]')?.append(results)
+    slot?.append(results)
+    if (voice) this.#showVoice(screen, voice, slot)
+
     rows.start()
     orders.start()
+    notes.start()
+    walkIn.start()
+    voice?.start()
+  }
+
+  /** voice-commands R1.1, R2.1: the talk bar, or the typed field once the microphone is refused. */
+  #showVoice(/** @type {HTMLElement} */ screen, /** @type {VoiceStore} */ voice, /** @type {Element | null} */ slot) {
+    const results = /** @type {import('../../voice-commands/ui/bpb-voice-results.js').BpbVoiceResults} */ (document.createElement('bpb-voice-results'))
+    results.store = voice
+    slot?.append(results)
+    const talk = /** @type {import('../../voice-commands/ui/bpb-talk-bar.js').BpbTalkBar} */ (document.createElement('bpb-talk-bar'))
+    talk.store = voice
+    const typed = /** @type {import('../../voice-commands/ui/bpb-typed-command.js').BpbTypedCommand} */ (document.createElement('bpb-typed-command'))
+    typed.store = voice
+    const swap = () => { talk.hidden = voice.micDenied; typed.hidden = !voice.micDenied }
+    voice.addEventListener('change', swap)
+    swap()
+    screen.append(talk, typed)
   }
 }
 customElements.define('bpb-app', BpbApp)

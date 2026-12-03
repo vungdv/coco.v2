@@ -2,11 +2,14 @@
 // Every HTTP request goes through tracedFetch: 10 s timeout, traceparent header, telemetry.
 import { createClient, type RealtimeChannel, type User as SupabaseUser } from '@supabase/supabase-js'
 import { tracedFetch } from '../http.ts'
-import type { Backend, User } from './index.ts'
+import type { Backend, User, VoiceCommand } from './index.ts'
 
 /** Only the role is part of the contract; the rest of Supabase's user stays here. */
 const toUser = (u?: SupabaseUser | null): User | null =>
   u ? { app_metadata: { role: typeof u.app_metadata.role === 'string' ? u.app_metadata.role : undefined } } : null
+
+/** The voice commands contract (specs/voice-commands design): what the web reads back. */
+export const VOICE_COLUMNS = 'id,transcript,delivery_date,status,result'
 
 /** Load_Limit (specs/orders design): far above the busiest day, so it never hides a real order. */
 export const ORDERS_LIMIT = 500
@@ -63,6 +66,27 @@ export function createSupabaseBackend({ supabaseUrl, supabaseAnonKey }: { supaba
         const { error } = await sb.from('orders').select('id').limit(1)
         return !error
       } catch { return false }
+    },
+    voiceCommands: {
+      async send(transcript, delivery_date) {
+        const { data, error } = await sb.from('voice_commands').insert({ transcript, delivery_date }).select(VOICE_COLUMNS).single()
+        if (error) throw error
+        return data as VoiceCommand
+      },
+      async get(ids) {
+        const { data, error } = await sb.from('voice_commands').select(VOICE_COLUMNS).in('id', ids)
+        if (error) throw error
+        return data as VoiceCommand[]
+      },
+      async dismiss(id) { // RLS lets the sender drop only a command that is still queued
+        const { data, error } = await sb.from('voice_commands').update({ status: 'dismissed' }).eq('id', id).select('id')
+        if (error) throw error
+        return data.length > 0
+      },
+      subscribe(onChange) {
+        return liveChannel('voice_commands', (ch) => ch.on('postgres_changes',
+          { event: 'UPDATE', schema: 'public', table: 'voice_commands' }, (e) => onChange(e.new as VoiceCommand)))
+      },
     },
     auth: {
       async getUser() {

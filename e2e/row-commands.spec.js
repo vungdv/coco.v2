@@ -1,5 +1,5 @@
 // specs/row-commands, demo mode: slide or use the keyboard button, then Edit, Cancel (two taps) or Delete.
-import { expect, openCommands, row, settled, slide, stats, test } from './support/fixtures.js'
+import { expect, rowResults, openCommands, row, settled, slide, stats, test } from './support/fixtures.js'
 
 const tray = (page, name) => slide(page, name).locator('.tray')
 
@@ -9,7 +9,7 @@ test.describe('row-commands (demo mode)', () => {
     await expect(stats(page).first()).toHaveText('3/3')
   })
 
-  test('Given an open order, When its row is dragged left, Then the tray shows Edit, Cancel and Delete (R1.1)', async ({ page }) => {
+  test('Given an open order, When its row is dragged left, Then the tray shows Note, Edit, Cancel and Delete (R1.1, order-notes R1.1)', async ({ page }) => {
     const box = await row(page, 'Anh Minh').boundingBox()
     const y = box.y + box.height / 2
     await page.mouse.move(box.x + box.width - 20, y)
@@ -19,7 +19,7 @@ test.describe('row-commands (demo mode)', () => {
     await page.mouse.up()
     await settled(page, 'Anh Minh')
     await expect(tray(page, 'Anh Minh')).toHaveAttribute('aria-hidden', 'false')
-    await expect(tray(page, 'Anh Minh').getByRole('button')).toHaveText(['Edit', 'Cancel', 'Delete'])
+    await expect(tray(page, 'Anh Minh').getByRole('button')).toHaveText(['🎤 Note', 'Edit', 'Cancel', 'Delete'])
   })
 
   test('Given the keyboard button, When Edit sets 8 to 6, Then the row says 6 and the result bar reports it (R1.8, R2)', async ({ page }) => {
@@ -31,7 +31,7 @@ test.describe('row-commands (demo mode)', () => {
     await sheet.getByRole('button', { name: 'One less' }).click()
     await sheet.getByRole('button', { name: 'Save' }).click()
     await expect(row(page, 'Anh Minh').locator('.c-qty')).toHaveText('6')
-    await expect(page.locator('.results')).toContainText('Anh Minh')
+    await expect(rowResults(page)).toContainText('Anh Minh')
     await expect(stats(page).nth(1)).toHaveText('13/13')
   })
 

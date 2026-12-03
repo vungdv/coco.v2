@@ -1,6 +1,7 @@
 # Test both spikes, build B, assemble the site, run the shared e2e suite and the scorecard, deploy to Pages.
 # Served at https://vungdv.github.io/coco.v2/ (landing + scorecard), /a/ and /b/.
 # Supabase (12-factor): repository variables SUPABASE_URL and SUPABASE_ANON_KEY. Unset → both apps run in demo mode.
+# VOICE=1 turns on voice commands against Supabase (they need coco's Assistant running); demo mode always has them.
 name: Pages
 
 on:
@@ -23,6 +24,7 @@ jobs:
     env:
       SUPABASE_URL: ${{ vars.SUPABASE_URL }}
       SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+      VOICE: ${{ vars.VOICE }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -39,6 +41,7 @@ jobs:
           VITE_BASE: /coco.v2/b/
           VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+          VITE_VOICE: ${{ vars.VOICE }}
         run: |
           npm ci
           npm test

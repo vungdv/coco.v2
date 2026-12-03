@@ -4,17 +4,31 @@ import { $, template } from '../../shared/dom.ts'
 import { applyI18n, locale, t } from '../../shared/i18n/index.ts'
 import type { Backend } from '../../shared/backend/index.ts'
 import { SessionStore, type SessionState } from '../../auth/session.ts'
-import { OrdersStore } from '../../orders/store.ts'
+import { OrdersStore, setDate } from '../../orders/store.ts'
 import { RowCommandsStore } from '../../row-commands/store.ts'
+import { NotesStore } from '../../order-notes/store.ts'
+import { VoiceStore } from '../../voice-commands/store.ts'
+import { WalkInStore } from '../../walk-in/store.ts'
+import { speechCtor } from '../../shared/speech.ts'
 import type { BpbLoginForm } from '../../auth/ui/bpb-login-form.ts'
 import type { BpbOrdersView } from '../../orders/ui/bpb-orders-view.ts'
 import type { BpbRowCommands } from '../../row-commands/ui/bpb-row-commands.ts'
 import type { BpbRowResults } from '../../row-commands/ui/bpb-row-results.ts'
+import type { BpbNoteSheet } from '../../order-notes/ui/bpb-note-sheet.ts'
+import type { BpbTalkBar } from '../../voice-commands/ui/bpb-talk-bar.ts'
+import type { BpbTypedCommand } from '../../voice-commands/ui/bpb-typed-command.ts'
+import type { BpbVoiceResults } from '../../voice-commands/ui/bpb-voice-results.ts'
+import type { BpbWalkIn } from '../../walk-in/ui/bpb-walk-in.ts'
 import '../../auth/ui/bpb-login-form.ts'
 import '../../auth/ui/bpb-set-password-form.ts'
 import '../../orders/ui/bpb-orders-view.ts'
 import '../../row-commands/ui/bpb-row-commands.ts'
 import '../../row-commands/ui/bpb-row-results.ts'
+import '../../order-notes/ui/bpb-note-sheet.ts'
+import '../../voice-commands/ui/bpb-talk-bar.ts'
+import '../../voice-commands/ui/bpb-typed-command.ts'
+import '../../voice-commands/ui/bpb-voice-results.ts'
+import '../../walk-in/ui/bpb-walk-in.ts'
 import './bpb-lang-switch.ts'
 import './bpb-toast.ts'
 
@@ -38,11 +52,14 @@ export class BpbApp extends HTMLElement {
   session!: SessionStore
   health: boolean | null = null // result of the one health read
   private shown = '' // the screen on show
-  private stores: { orders: OrdersStore; rows: RowCommandsStore } | null = null
+  voice = false // Voice_Enabled (specs/voice-commands R1.1), decided at start from the config and the browser
+  private stores: { orders: OrdersStore; rows: RowCommandsStore; notes: NotesStore; walkIn: WalkInStore;
+    voice: VoiceStore | null } | null = null
   private readonly rerender = () => this.render()
 
-  start({ backend, fromEmailLink }: { backend: Backend; fromEmailLink: boolean }) {
+  start({ backend, fromEmailLink, voice }: { backend: Backend; fromEmailLink: boolean; voice: boolean }) {
     this.backend = backend
+    this.voice = voice
     this.session = new SessionStore(backend.auth, { demo: backend.mode === 'demo', fromEmailLink })
     this.replaceChildren(view())
     $('.signout', this).addEventListener('click', () => this.session.signOut())
@@ -75,10 +92,11 @@ export class BpbApp extends HTMLElement {
     this.shown = state
     const screen = $('.screen', this)
     if (state !== 'ok' && this.stores) { // signed out: stop listening to orders
-      this.stores.orders.stop()
-      this.stores.rows.stop()
+      const { orders, rows, notes, walkIn, voice } = this.stores
+      orders.stop(); rows.stop(); notes.stop(); walkIn.stop(); voice?.stop()
       this.stores = null
     }
+    this.querySelector('.page')?.classList.toggle('voice', state === 'ok' && this.voice)
     if (state === 'loading') {
       const p = document.createElement('div')
       p.className = 'center'
@@ -98,19 +116,54 @@ export class BpbApp extends HTMLElement {
   }
 
   private showOrders(screen: HTMLElement) {
+    const speech = speechCtor()
     const orders = new OrdersStore(this.backend)
     const rows = new RowCommandsStore(this.backend)
-    this.stores = { orders, rows }
+    const notes = new NotesStore(this.backend, speech)
+    const screenDate = { getDate: () => orders.date, showDate: setDate }
+    const walkIn = new WalkInStore(this.backend, screenDate)
+    const voice = this.voice && speech ? new VoiceStore(this.backend, speech, screenDate) : null
+    this.stores = { orders, rows, notes, walkIn, voice }
+
     const ordersView = document.createElement('bpb-orders-view') as BpbOrdersView
     ordersView.store = orders
     const commands = document.createElement('bpb-row-commands') as BpbRowCommands
     commands.store = rows
-    screen.replaceChildren(ordersView, commands)
+    // order-notes R1.1: 🎤 Note in front of the tray's own buttons, off when the microphone can't be used (R1.2)
+    commands.actions = [{ op: 'note', labelKey: 'row.note', enabled: () => !notes.off, onTap: (o) => notes.sheet.open(o) }]
+    notes.addEventListener('change', () => commands.sync())
+    const noteSheet = document.createElement('bpb-note-sheet') as BpbNoteSheet
+    noteSheet.store = notes
+    const walkInDialog = document.createElement('bpb-walk-in') as BpbWalkIn
+    walkInDialog.store = walkIn
+    screen.replaceChildren(ordersView, commands, noteSheet, walkInDialog)
+
+    const slot = ordersView.querySelector('[data-slot=results]')
     const results = document.createElement('bpb-row-results') as BpbRowResults
     results.store = rows
-    ordersView.querySelector('[data-slot=results]')?.append(results)
+    slot?.append(results)
+    if (voice) this.showVoice(screen, voice, slot)
+
     rows.start()
     orders.start()
+    notes.start()
+    walkIn.start()
+    voice?.start()
+  }
+
+  /** voice-commands R1.1, R2.1: the talk bar, or the typed field once the microphone is refused. */
+  private showVoice(screen: HTMLElement, voice: VoiceStore, slot: Element | null) {
+    const results = document.createElement('bpb-voice-results') as BpbVoiceResults
+    results.store = voice
+    slot?.append(results)
+    const talk = document.createElement('bpb-talk-bar') as BpbTalkBar
+    talk.store = voice
+    const typed = document.createElement('bpb-typed-command') as BpbTypedCommand
+    typed.store = voice
+    const swap = () => { talk.hidden = voice.micDenied; typed.hidden = !voice.micDenied }
+    voice.addEventListener('change', swap)
+    swap()
+    screen.append(talk, typed)
   }
 }
 customElements.define('bpb-app', BpbApp)

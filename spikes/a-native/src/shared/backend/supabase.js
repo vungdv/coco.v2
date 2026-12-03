@@ -6,6 +6,9 @@ import { tracedFetch } from '../http.js'
 /** Load_Limit (specs/orders design): far above the busiest day, so it never hides a real order. */
 export const ORDERS_LIMIT = 500
 
+/** The voice commands contract (specs/voice-commands design): what the web reads back. */
+export const VOICE_COLUMNS = 'id,transcript,delivery_date,status,result'
+
 /** The orders contract: one customer order per row with its immutable lines (spec v2). */
 export const ORDER_COLUMNS =
   'id,customer_name,delivery_date,delivered,delivered_at,created_at,order_lines(id,op,quantity,requested_quantity,message,placed_at,source)'
@@ -74,6 +77,28 @@ export function createSupabaseBackend({ supabaseUrl, supabaseAnonKey }) {
         const { error } = await sb.from('orders').select('id').limit(1)
         return !error
       } catch { return false }
+    },
+    voiceCommands: {
+      async send(transcript, delivery_date) {
+        const { data, error } = await sb.from('voice_commands').insert({ transcript, delivery_date }).select(VOICE_COLUMNS).single()
+        if (error) throw error
+        return data
+      },
+      async get(ids) {
+        const { data, error } = await sb.from('voice_commands').select(VOICE_COLUMNS).in('id', ids)
+        if (error) throw error
+        return data
+      },
+      async dismiss(id) { // RLS lets the sender drop only a command that is still queued
+        const { data, error } = await sb.from('voice_commands').update({ status: 'dismissed' }).eq('id', id).select('id')
+        if (error) throw error
+        return data.length > 0
+      },
+      subscribe(onChange) {
+        return liveChannel('voice_commands', (ch) => ch.on('postgres_changes',
+          { event: 'UPDATE', schema: 'public', table: 'voice_commands' },
+          (e) => onChange(/** @type {import('./index.js').VoiceCommand} */ (e.new))))
+      },
     },
     auth: {
       async getUser() {

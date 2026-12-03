@@ -9,6 +9,12 @@ import './bpb-edit-sheet.js'
 
 /** @typedef {import('../domain/row-commands.js').RowOp} RowOp */
 /** @typedef {{ id: string, customer_name: string, quantity: number, delivered: boolean }} RowOrder */
+/**
+ * A button another feature adds in front of the tray's own (order-notes adds 🎤 Note). The app shell sets these,
+ * so row-commands never imports that feature.
+ * @typedef {{ op: RowOp, labelKey: import('../../shared/i18n/index.js').MessageKey, enabled: () => boolean,
+ *   onTap: (order: RowOrder) => void }} TrayAction
+ */
 
 /** @type {Record<RowOp, import('../../shared/i18n/index.js').MessageKey>} */
 const LABEL = { note: 'row.note', set: 'row.edit', cancel: 'row.cancel', delete: 'row.delete' }
@@ -24,8 +30,8 @@ const orderOf = (row) => ({
 })
 /** @param {EventTarget | null} t */
 const rowOf = (t) => /** @type {HTMLElement | null} */ (t instanceof Element ? t.closest('.slide > .row') : null)
-/** @param {RowOrder} o */
-const trayWidth = (o) => actionsFor(o).length * BUTTON_PX
+/** @param {RowOrder} o @param {RowOp[]} extra */
+const trayWidth = (o, extra) => actionsFor(o, extra).length * BUTTON_PX
 
 /** Text and attributes are only written when they change, so our own writes don't wake the observer forever. */
 function setText(/** @type {Element} */ el, /** @type {string} */ text) { if (el.textContent !== text) el.textContent = text }
@@ -36,6 +42,8 @@ function setAttr(/** @type {Element} */ el, /** @type {string} */ name, /** @typ
 export class BpbRowCommands extends HTMLElement {
   /** @type {import('../store.js').RowCommandsStore} */
   store
+  /** @type {TrayAction[]} */
+  actions = []
   /** @type {string | null} the order whose tray is open; one at a time */
   #open = null
   /** @type {{ id: string, offset: number } | null} */
@@ -94,6 +102,8 @@ export class BpbRowCommands extends HTMLElement {
     this.#confirm.reset()
   }
 
+  get #extra() { return this.actions.map((a) => a.op) }
+
   get #disabledFor() {
     const offline = !navigator.onLine
     return (/** @type {string} */ id) => offline || this.store.busy.has(id)
@@ -115,11 +125,11 @@ export class BpbRowCommands extends HTMLElement {
     const row = /** @type {HTMLElement | null} */ (slide.querySelector(':scope > .row'))
     if (!row?.dataset.id) return
     const o = orderOf(row)
-    const ops = actionsFor(o)
+    const ops = actionsFor(o, this.#extra)
     if (!ops.length && this.#open === o.id) this.#open = null // delivered elsewhere: the tray closes (R8)
     this.#syncButton(row, o, ops.length > 0)
     this.#syncTray(slide, o, ops, disabled(o.id))
-    const offset = this.#drag?.id === o.id ? this.#drag.offset : this.#open === o.id ? -trayWidth(o) : 0
+    const offset = this.#drag?.id === o.id ? this.#drag.offset : this.#open === o.id ? -trayWidth(o, this.#extra) : 0
     row.style.transform = offset ? `translateX(${offset}px)` : ''
     row.classList.toggle('sliding', this.#drag?.id === o.id)
     row.classList.toggle('busy', this.store.busy.has(o.id))
@@ -163,16 +173,17 @@ export class BpbRowCommands extends HTMLElement {
       slide.prepend(tray)
     }
     const open = this.#open === o.id
-    const offset = this.#drag?.id === o.id ? this.#drag.offset : open ? -trayWidth(o) : 0
-    tray.style.width = `${trayWidth(o)}px`
+    const offset = this.#drag?.id === o.id ? this.#drag.offset : open ? -trayWidth(o, this.#extra) : 0
+    tray.style.width = `${trayWidth(o, this.#extra)}px`
     tray.classList.toggle('shown', offset < 0)
     setAttr(tray, 'aria-hidden', String(!open))
     for (const b of /** @type {NodeListOf<HTMLButtonElement>} */ (tray.querySelectorAll('.tray-btn'))) {
       const op = /** @type {RowOp} */ (b.dataset.op)
       const armed = this.#armed === `${o.id}:${op}`
+      const action = this.actions.find((a) => a.op === op)
       b.classList.toggle('armed', armed)
-      setText(b, t(armed ? ARMED[op] : LABEL[op]))
-      b.disabled = disabled
+      setText(b, t(action ? action.labelKey : armed ? ARMED[op] : LABEL[op]))
+      b.disabled = disabled || (action ? !action.enabled() : false)
       b.tabIndex = open ? 0 : -1
     }
   }
@@ -187,6 +198,12 @@ export class BpbRowCommands extends HTMLElement {
   /** Huỷ and Xoá need a second tap (F6); Sửa opens the sheet. */
   #onAction(/** @type {RowOrder} */ o, /** @type {RowOp} */ op) {
     if (!navigator.onLine || this.store.busy.has(o.id)) return
+    const action = this.actions.find((a) => a.op === op)
+    if (action) {
+      this.#closeTray()
+      if (action.enabled()) action.onTap(o)
+      return
+    }
     if (op === 'set') {
       this.#closeTray()
       const sheet = /** @type {import('./bpb-edit-sheet.js').BpbEditSheet} */ (this.querySelector('bpb-edit-sheet'))
@@ -213,8 +230,8 @@ export class BpbRowCommands extends HTMLElement {
     const row = rowOf(e.target)
     if (!row || e.button !== 0) return
     const o = orderOf(row)
-    if (!actionsFor(o).length) return
-    this.#swipe = createSwipe(trayWidth(o), this.#open === o.id)
+    if (!actionsFor(o, this.#extra).length) return
+    this.#swipe = createSwipe(trayWidth(o, this.#extra), this.#open === o.id)
     this.#swipe.start(e.clientX, e.clientY)
     this.#swipeRow = row
     this.#drag = null

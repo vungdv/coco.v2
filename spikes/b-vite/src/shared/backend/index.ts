@@ -23,6 +23,34 @@ export interface Backend {
   onOrdersChange(date: string, onChange: () => void): () => void
   ping(): Promise<boolean>
   auth: AuthPort
+  voiceCommands: VoiceRepo
+}
+
+// Voice commands (specs/voice-commands design, Data Models): the web stores what was said; the Assistant applies it.
+export type CommandStatus = 'queued' | 'processing' | 'done' | 'failed' | 'dismissed'
+export interface CommandResult {
+  op?: 'add' | 'reduce' | 'set' | 'cancel' | 'delete'
+  order_id?: string
+  customer_name?: string
+  quantity?: number // the order total after the change
+  delta?: number
+  error?: string // a failure: its reason, the name heard and the customers it matched
+  detail?: string
+  candidates?: string[]
+}
+export interface VoiceCommand {
+  id: string
+  transcript: string
+  delivery_date: string
+  status: CommandStatus
+  result: CommandResult | null
+}
+export interface VoiceRepo {
+  send(transcript: string, date: string): Promise<VoiceCommand>
+  get(ids: string[]): Promise<VoiceCommand[]>
+  /** False when the command is no longer queued, so it could not be dropped. */
+  dismiss(id: string): Promise<boolean>
+  subscribe(onChange: (c: VoiceCommand) => void): () => void
 }
 
 export async function createBackend(config: Config): Promise<Backend> {

@@ -2,10 +2,12 @@
 import './styles.css'
 import { openedFromEmailLink } from './auth/session.ts'
 import { createBackend } from './shared/backend/index.ts'
-import { loadConfig } from './shared/config.ts'
+import { loadConfig, voiceOn } from './shared/config.ts'
+import { speechCtor } from './shared/speech.ts'
 import type { BpbApp } from './app-shell/ui/bpb-app.ts'
 import './app-shell/ui/bpb-app.ts'
 
 const fromEmailLink = openedFromEmailLink()
-const backend = await createBackend(loadConfig())
-document.querySelector<BpbApp>('bpb-app')?.start({ backend, fromEmailLink })
+const config = loadConfig()
+const backend = await createBackend(config)
+document.querySelector<BpbApp>('bpb-app')?.start({ backend, fromEmailLink, voice: voiceOn(config, !!speechCtor()) })

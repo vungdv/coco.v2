@@ -47,9 +47,9 @@ interface AddResult { status: 'created' | 'replayed' | 'conflict' | 'exists'; or
 
 | Name | Value | Criteria | Why / source | Code constant |
 |---|---|---|---|---|
-| Swipe_Threshold | 80 px | 1.1 | Same as the talk bar's slide-left cancel, so both feel alike; coco | `SWIPE_PX` (voice-commands/domain, not built yet) |
+| Swipe_Threshold | 80 px | 1.1 | Same as the talk bar's slide-left cancel, so both feel alike; coco | `SWIPE_PX` (voice-commands/domain) |
 
-The 1–999 and 0–999 bounds (R3.2, R3.3) are business rules, kept in requirements; the constant is `MAX_QUANTITY`. The 1-second result target (R3.8, F5) is an agreed outcome, also kept in requirements.
+The 1–999 and 0–999 bounds (R3.2, R3.3) are business rules, kept in requirements; the constant is `MAX_QUANTITY` in `walk-in/domain/walk-in`, and the forms keep the number in bounds with `clampQuantity(n, min)`. The 1-second result target (R3.8, F5) is an agreed outcome, also kept in requirements.
 
 ## Messages
 

@@ -32,3 +32,5 @@ export const settled = (page, name) =>
   page.locator('.slide > .row', { has: page.locator('.n', { hasText: name }) })
     .evaluate((r) => Promise.all(r.getAnimations().map((a) => a.finished)))
 export const stats = (page) => page.locator('.stats dd')
+/** The row result bar (row-commands R5), which walk-in and order-notes report to as well. */
+export const rowResults = (page) => page.locator('bpb-row-results .results')

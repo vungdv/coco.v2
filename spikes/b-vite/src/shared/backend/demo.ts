@@ -3,15 +3,16 @@
 // coco's place_order_line. Writes in another tab arrive through the `storage` event, like Realtime.
 import { todayVN } from '../date.ts'
 import { readJSON, storageKey, writeJSON } from '../storage.ts'
-import type { Backend } from './index.ts'
+import type { Backend, VoiceCommand, VoiceRepo } from './index.ts'
+import { applyDemo, PICKUP_MS, WORK_MS } from './demo-assistant.ts'
 
 const KEY = 'demo-db-v1'
 
-interface Line {
+export interface Line {
   id: string; op: string; quantity: number; requested_quantity: number | null; message: string
   placed_at: string; source?: string
 }
-interface Row {
+export interface Row {
   id: string; customer_name: string; delivery_date: string; delivered: boolean
   delivered_at: string | null; created_at: string; deleted_at?: string | null; order_lines: Line[]
 }
@@ -124,6 +125,40 @@ const rpcs: Record<string, (p: any) => unknown> = {
   },
 }
 
+/**
+ * Voice commands in demo mode: kept in memory; the stand-in Assistant picks each one up after PICKUP_MS and
+ * applies it to the demo orders after WORK_MS, reporting progress like the live feed does.
+ */
+function createDemoVoice(): VoiceRepo {
+  const commands = new Map<string, VoiceCommand>()
+  const watchers = new Set<(c: VoiceCommand) => void>()
+  const report = (c: VoiceCommand) => { commands.set(c.id, c); watchers.forEach((w) => w(structuredClone(c))) }
+  return {
+    async send(transcript, delivery_date) {
+      const c: VoiceCommand = { id: crypto.randomUUID(), transcript, delivery_date, status: 'queued', result: null }
+      commands.set(c.id, c)
+      setTimeout(() => {
+        if (commands.get(c.id)?.status !== 'queued') return
+        report({ ...c, status: 'processing' })
+        setTimeout(() => {
+          const out = applyDemo(read(), c, new Date().toISOString())
+          if (out.status === 'done') write(out.orders)
+          report({ ...c, status: out.status, result: out.result })
+        }, WORK_MS)
+      }, PICKUP_MS)
+      return structuredClone(c)
+    },
+    async get(ids) { return ids.flatMap((id) => { const c = commands.get(id); return c ? [structuredClone(c)] : [] }) },
+    async dismiss(id) {
+      const c = commands.get(id)
+      if (c?.status !== 'queued') return false
+      report({ ...c, status: 'dismissed' })
+      return true
+    },
+    subscribe(onChange) { watchers.add(onChange); return () => { watchers.delete(onChange) } },
+  }
+}
+
 export function createDemoBackend(): Backend {
   const staff = { app_metadata: { role: 'staff' } }
   return {
@@ -143,6 +178,7 @@ export function createDemoBackend(): Backend {
       return () => { listeners.delete(onChange) }
     },
     async ping() { return true },
+    voiceCommands: createDemoVoice(),
     auth: {
       async getUser() { return staff },
       onChange() { return () => {} },
