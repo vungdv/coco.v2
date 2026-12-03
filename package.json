@@ -1,0 +1,15 @@
+{
+  "name": "coco-v2-harness",
+  "private": true,
+  "type": "module",
+  "description": "Shared harness for the two spikes: e2e tests (Playwright), local server, site assembly. Not part of either app.",
+  "scripts": {
+    "assemble": "sh scripts/assemble.sh",
+    "serve": "node scripts/serve.mjs _site 4173",
+    "test:e2e": "sh scripts/e2e-site.sh && playwright test",
+    "scorecard": "node scripts/scorecard.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.0"
+  }
+}

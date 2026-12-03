@@ -1,0 +1,20 @@
+{
+  "name": "coco-v2-b-vite",
+  "private": true,
+  "type": "module",
+  "description": "Spike B: the same Web Components in TypeScript (type annotations only), bundled by Vite.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.119.2"
+  },
+  "devDependencies": {
+    "typescript": "^6.0.3",
+    "vite": "^8.3.8",
+    "vitest": "^5.1.1"
+  }
+}

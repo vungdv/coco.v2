@@ -26,7 +26,7 @@ graph TD
 
 ### domain (pure, from coco)
 
-- `actionsFor({ delivered, quantity }) → RowOp[]`
+- `actionsFor({ delivered, quantity }, extra = []) → RowOp[]`: `extra` lets order-notes put `note` in front without row-commands knowing about it
 - `createSwipe(trayPx, startOpen)` → `{ start, move → { axis, offset }, end → keepOpen }` (LOCK 10 px, OPEN 40 px)
 - `createConfirm(onChange, timers)` → `{ tap(key) → 'armed' | 'confirmed', reset() }` (3 s)
 - `clampQuantity`, `canSave`, `outcome(ApplyResult)`, `rowResultText(result, t)`, `visibleResults(list, now)`

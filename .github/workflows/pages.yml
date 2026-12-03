@@ -1,0 +1,86 @@
+# Test both spikes, build B, assemble the site, run the shared e2e suite and the scorecard, deploy to Pages.
+# Served at https://vungdv.github.io/coco.v2/ (landing + scorecard), /a/ and /b/.
+# Supabase (12-factor): repository variables SUPABASE_URL and SUPABASE_ANON_KEY. Unset → both apps run in demo mode.
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+      SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            spikes/b-vite/package-lock.json
+
+      - name: B · install, type-check, unit tests, build
+        working-directory: spikes/b-vite
+        env:
+          VITE_BASE: /coco.v2/b/
+          VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+        run: |
+          npm ci
+          npm test
+          npm run build
+
+      - name: A · unit tests and JSDoc type-check (no build)
+        working-directory: spikes/a-native
+        run: |
+          npm test
+          npm run typecheck
+
+      - name: Assemble the site
+        run: sh scripts/assemble.sh
+
+      - name: e2e (Playwright, Chromium + WebKit, both spikes)
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium webkit
+          npm run test:e2e
+
+      - name: Scorecard
+        if: ${{ !cancelled() }}
+        run: npm run scorecard
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ failure() }}
+        with:
+          name: playwright-traces
+          path: test-results/
+          retention-days: 7
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -75,7 +75,7 @@ interface Backend {
 ```
 
 - `supabase.js` wraps supabase-js, which is **imported lazily** (`import()`) only in Supabase mode. Its `global.fetch` is the http module's `fetch`, so every request gets a timeout, a `traceparent` header and telemetry.
-- `demo.js` keeps a seeded DB in `localStorage` (`bpb:demo-orders-v2`, same seed as coco). It applies `set_delivered`, `apply_order_command` and `add_order` with the same maths as `place_order_line`, and notifies `onOrdersChange` listeners after each write, as Realtime would.
+- `demo.js` keeps a seeded DB in `localStorage` (same seed as coco, re-seeded when the day changes so the sample orders are always today's). Other tabs of the same app are told through the `storage` event. It applies `set_delivered`, `apply_order_command` and `add_order` with the same maths as `place_order_line`, and notifies `onOrdersChange` listeners after each write, as Realtime would.
 
 ### http
 
@@ -120,7 +120,7 @@ type Locale = 'en' | 'vi';
 interface OpStats { calls: number; errors: number; totalMs: number; maxMs: number }
 ```
 
-**Storage:** `localStorage` keys `bpb:locale`, `bpb:orders:{date}` (orders cache), `bpb:demo-orders-v2` (demo DB). Unchanged from coco, so a phone that used coco keeps its language.
+**Storage:** `localStorage` key `bpb:locale` is shared, so a phone that used coco keeps its language. The orders cache (`bpb:orders:{date}`) and the demo DB are prefixed with the page path (`bpb:{pathname}:…`). coco, A and B share the origin `vungdv.github.io`, and without the prefix demo mode could show real orders cached by coco.
 
 ## Error Handling
 

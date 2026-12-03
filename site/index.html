@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>coco.v2 · two Web Component spikes</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍲</text></svg>">
+  <style>
+    :root { --bg: #FBFAF4; --card: #fff; --fg: #1d1c17; --muted: #6b6a60; --line: #e7e4d6; --head: #f1efe3; --ok: #2f7a3e; --bad: #b3261e; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    main { max-width: 760px; margin: 0 auto; padding: 32px 16px 64px; }
+    h1 { font-size: 1.6rem; margin: 0 0 4px; }
+    h2 { font-size: 1.1rem; margin: 32px 0 8px; }
+    p, li { color: var(--fg); }
+    .muted { color: var(--muted); font-size: .9rem; }
+    .apps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 20px 0 8px; }
+    .app { display: block; padding: 16px; border-radius: 16px; background: var(--card); border: 1px solid var(--line);
+      color: inherit; text-decoration: none; }
+    .app:hover, .app:focus-visible { border-color: var(--fg); }
+    .app b { display: block; font-size: 1.1rem; }
+    .app span { color: var(--muted); font-size: .9rem; }
+    table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 12px; overflow: hidden; font-size: .92rem; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    thead th { background: var(--head); font-size: .8rem; letter-spacing: .02em; }
+    td.n { font-variant-numeric: tabular-nums; }
+    .ok { color: var(--ok); font-weight: 600; }
+    .bad { color: var(--bad); font-weight: 600; }
+    code { background: var(--head); padding: 1px 5px; border-radius: 5px; font-size: .88em; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>coco.v2: two Web Component spikes</h1>
+  <p class="muted">The same kitchen orders app, rebuilt two ways from the specs in <code>specs/</code>.
+    Open both on your phone and compare.</p>
+
+  <div class="apps">
+    <a class="app" href="a/"><b>A · No build</b><span>Plain ES modules and JSDoc. What you see in “view source” is what runs.</span></a>
+    <a class="app" href="b/"><b>B · Vite + TypeScript</b><span>Erasable TypeScript, bundled by Vite. Same features, same tests.</span></a>
+  </div>
+  <p class="muted" id="mode">Both run in <b>demo mode</b>: the orders live in your browser only and start fresh each day.
+    Tick, slide a row left, Edit, Cancel and Delete all work. Open the same app in two tabs to see them stay in sync.</p>
+
+  <h2>What to try</h2>
+  <ul>
+    <li>Tick an order. The counts drop and the row moves down.</li>
+    <li>Slide a row left: <b>Edit</b>, <b>Cancel</b> (tap twice) and <b>Delete</b> (tap twice).</li>
+    <li>Switch EN / VI at the bottom, and step between days with ‹ ›.</li>
+    <li>Add <code>#/health</code> to the URL to see which backend it uses.</li>
+  </ul>
+
+  <h2>Scorecard</h2>
+  <p class="muted" id="when">Loading the measurements…</p>
+  <table id="score" hidden>
+    <thead><tr><th scope="col">Measure</th><th scope="col">A · No build</th><th scope="col">B · Vite + TS</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <p class="muted">Load figures come from headless Chromium on the CI server with no throttling, so compare A with B rather than quoting the numbers.
+    “Start-up JS” is everything fetched before the orders show in demo mode. The Supabase client is only downloaded once a Supabase project is configured.</p>
+
+  <h2>Findings so far</h2>
+  <ul>
+    <li><b>Same behaviour.</b> One e2e suite runs against both apps on phone-sized Chromium and WebKit. It covers the demo flows and the Supabase contracts: the sign-in grant, the orders query, the RPC bodies, and a W3C <code>traceparent</code> on every request.</li>
+    <li><b>A costs more requests and bytes.</b> Each module is its own request and nothing is minified. Over HTTP/2 that is fine on a good connection, but on a weak kitchen phone signal it is the measurable price of “no build”.</li>
+    <li><b>A has one plain-JS trap.</b> In code without semicolons, a line that starts with a JSDoc cast <code>/** @type */ (x)</code> joins onto the line before it. It broke the app the first time it ran in a browser. The fix was to assign every cast to a <code>const</code> first. A lint rule could enforce that.</li>
+    <li><b>B's config is built in.</b> A reads <code>config.json</code> when the page loads. B bakes the Supabase URL in at build time, so every environment, including the test mock, needs its own build.</li>
+    <li><b>Both type-check.</b> A runs <code>tsc --checkJs</code> over its JSDoc, with TypeScript fetched by <code>npx</code> only when the check runs, so it is not counted as an installed package. The type checkers in both caught the same mismatch between Supabase's <code>User</code> and the app's contract.</li>
+    <li><b>Caveat.</b> B was ported from A, so the time each took to build cannot be compared.</li>
+  </ul>
+</main>
+<script type="module">
+  const tbody = document.querySelector('#score tbody')
+  const when = document.querySelector('#when')
+  const kb = (n) => (n == null ? '—' : `${n} KB`)
+  const tests = (r) => (r == null ? 'not run' : r.failed ? `${r.passed} passed, ${r.failed} failed` : `${r.passed} passed`)
+  const rows = [
+    ['Start-up JS (gzip)', (s) => kb(s.load.jsGzipKB)],
+    ['Start-up JS requests', (s) => String(s.load.jsRequests)],
+    ['First orders on screen (median of 5)', (s) => `${s.load.firstOrdersMs} ms`],
+    ['Supabase client, loaded on demand (gzip)', (s) => kb(s.supabaseGzipKB)],
+    ['Source files / non-blank lines', (s) => `${s.source.files} / ${s.source.lines}`],
+    ['UI component lines', (s) => String(s.source.uiLines)],
+    ['Unit tests', (s) => tests(s.unit), (s) => s.unit],
+    ['e2e tests (Chromium + WebKit)', (s) => tests(s.e2e), (s) => s.e2e],
+    ['Packages to install', (s) => String(s.toolchain.packages)],
+    ['Build step', (s) => (s.toolchain.buildStep ? 'tsc + vite build' : 'none')],
+  ]
+  try {
+    const res = await fetch('scorecard.json', { cache: 'no-cache' })
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    const data = await res.json()
+    for (const [label, show, status] of rows) {
+      const tr = document.createElement('tr')
+      const th = document.createElement('th')
+      th.scope = 'row'
+      th.textContent = label
+      tr.append(th)
+      for (const key of ['a', 'b']) {
+        const td = document.createElement('td')
+        td.className = 'n'
+        td.textContent = show(data.spikes[key])
+        const r = status?.(data.spikes[key])
+        if (r) td.classList.add(r.failed ? 'bad' : 'ok')
+        tr.append(td)
+      }
+      tbody.append(tr)
+    }
+    document.querySelector('#score').hidden = false
+    when.textContent = `Measured ${new Date(data.generatedAt).toLocaleString()}${data.commit ? ` at commit ${data.commit}` : ''}.`
+  } catch (e) {
+    when.textContent = `No scorecard yet (${e.message}). It is written by the deploy workflow.`
+  }
+</script>
+</body>
+</html>

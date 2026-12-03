@@ -1,0 +1,67 @@
+// Network calls (AGENTS.md P1.2 resilience): a 10 s timeout and a traceparent header on every Backend
+// request, and retry with exponential backoff + jitter. The Supabase client uses tracedFetch as its fetch.
+import { log, newTrace, record } from './telemetry.ts'
+
+export const TIMEOUT_MS = 10_000
+
+/** AbortSignal.any is Safari 17.4+; the app supports iOS 16, so combine by hand when it's missing. */
+function anySignal(signals: AbortSignal[]): AbortSignal {
+  if ('any' in AbortSignal) return AbortSignal.any(signals)
+  const c = new AbortController()
+  for (const s of signals) {
+    if (s.aborted) { c.abort(s.reason); break }
+    s.addEventListener('abort', () => c.abort(s.reason), { once: true })
+  }
+  return c.signal
+}
+
+/** "POST rpc/set_delivered", "GET rest/orders", "POST auth/token" */
+export function opName(url: string, method: string): string {
+  try {
+    const path = new URL(url).pathname.replace(/^\/(rest|auth|functions)\/v1\//, '$1/').replace(/^rest\/rpc\//, 'rpc/')
+    return `${method.toUpperCase()} ${path}`
+  } catch { return `${method.toUpperCase()} ${url}` }
+}
+
+/** fetch with a timeout, a fresh W3C traceparent and telemetry. */
+export async function tracedFetch(input: RequestInfo | URL, init: RequestInit = {}): Promise<Response> {
+  const { traceId, spanId, traceparent } = newTrace()
+  const req = input instanceof Request ? input : null
+  const headers = new Headers(init.headers ?? req?.headers)
+  headers.set('traceparent', traceparent)
+  const timeout = AbortSignal.timeout(TIMEOUT_MS)
+  const signal = init.signal ? anySignal([init.signal, timeout]) : timeout
+  const method = init.method ?? req?.method ?? 'GET'
+  const op = opName(req ? req.url : String(input), method)
+  const t0 = performance.now()
+  try {
+    const res = await fetch(input, { ...init, headers, signal })
+    record(op, performance.now() - t0, res.ok)
+    if (!res.ok) log('warn', 'http error', { op, status: res.status, trace_id: traceId, span_id: spanId })
+    return res
+  } catch (e) {
+    record(op, performance.now() - t0, false)
+    log('error', 'http failed', { op, error: e instanceof Error ? e.name : String(e), trace_id: traceId, span_id: spanId })
+    throw e
+  }
+}
+
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
+/** Retry with exponential backoff (base × 2ⁿ) plus jitter of up to half the delay. `deps` are for tests. */
+export async function retry<T>(
+  fn: () => Promise<T>, tries = 3, baseMs = 400,
+  { sleep = wait, random = Math.random }: { sleep?: (ms: number) => Promise<unknown>; random?: () => number } = {},
+): Promise<T> {
+  let err: unknown
+  for (let i = 0; i < tries; i++) {
+    try { return await fn() } catch (e) {
+      err = e
+      if (i < tries - 1) {
+        const delay = baseMs * 2 ** i
+        await sleep(delay + random() * delay / 2)
+      }
+    }
+  }
+  throw err
+}

@@ -5,3 +5,6 @@ _site/
 test-results/
 playwright-report/
 .DS_Store
+_site_e2e/
+reports/
+.vitest/

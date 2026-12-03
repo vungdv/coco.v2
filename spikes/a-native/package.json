@@ -1,0 +1,10 @@
+{
+  "name": "coco-v2-a-native",
+  "private": true,
+  "type": "module",
+  "description": "Spike A: no build. The browser runs these files as they are. No dependencies; Node is used only to run tests.",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "typecheck": "npx -y -p typescript@5.9 tsc -p jsconfig.json"
+  }
+}
