@@ -1,0 +1,5 @@
+flow: simple
+version: 0.1.74
+installed_at: 2026-12-03T03:15:03Z
+tools:
+  - claude
