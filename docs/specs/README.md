@@ -31,21 +31,27 @@ For **the chef of Bếp Phương Bắc**, who takes pre-orders on Zalo and order
 
 ## Product flow
 
-How an order reaches the list, and how it leaves the kitchen. Dashed boxes run outside this repo. Each box built here names its capability.
+How an order reaches the list, and how it leaves the kitchen. Rounded yellow boxes are people. Grey dashed boxes run outside this repo. Blue boxes are built here, and each names its capability; the dark blue box is the day's order list that every path leads to.
 
 ```mermaid
 flowchart LR
   customer([Customer])
-  counter([Chef or waiter at the counter])
+  counter([Chef or waiter<br/>at the counter])
   chef([Chef])
   helper([Helper])
-  zalo["Zalo chat"]
-  ai["AI assistant"]
-  list["Day's order list<br/>orders"]
-  walkin["Take a counter order<br/>walk-in"]
-  voice["Say a command<br/>voice-commands"]
-  rowcmd["Change an order on screen<br/>row-commands"]
-  notes["Add a note by voice<br/>order-notes"]
+
+  subgraph outsideBox ["Outside this repo"]
+    zalo["Zalo chat"]
+    ai["AI assistant"]
+  end
+
+  subgraph hereBox ["The app, built here"]
+    walkin["Take a counter order<br/><small>walk-in</small>"]
+    voice["Say a command<br/><small>voice-commands</small>"]
+    rowcmd["Change an order on screen<br/><small>row-commands</small>"]
+    notes["Add a note by voice<br/><small>order-notes</small>"]
+    list["<b>Day's order list</b><br/><small>orders</small>"]
+  end
 
   customer -->|pre-order or note| zalo
   zalo -->|read automatically| ai
@@ -60,10 +66,20 @@ flowchart LR
   chef -->|record a note| notes
   notes --> list
   list -->|what to cook and deliver| helper
-  helper -->|ticks delivered| list
+  helper -.->|ticks delivered| list
 
-  classDef elsewhere stroke-dasharray: 5 5
-  class zalo,ai elsewhere
+  classDef person fill:#fff4d6,stroke:#c98a00,color:#3d2a00
+  classDef here fill:#e3f0ff,stroke:#2f6fcf,color:#0b2a5c
+  classDef key fill:#2f6fcf,stroke:#163d7a,stroke-width:3px,color:#ffffff
+  classDef outside fill:#f3f3f3,stroke:#888888,stroke-dasharray:5 5,color:#333333
+  classDef hereGroup fill:none,stroke:#2f6fcf
+  classDef outsideGroup fill:none,stroke:#999999,stroke-dasharray:5 5
+  class customer,counter,chef,helper person
+  class walkin,voice,rowcmd,notes here
+  class list key
+  class zalo,ai outside
+  class hereBox hereGroup
+  class outsideBox outsideGroup
 
   click list "orders/1.requirements.md"
   click walkin "walk-in/1.requirements.md"
@@ -72,17 +88,29 @@ flowchart LR
   click notes "order-notes/1.requirements.md"
 ```
 
-What staff see happen to an order on the list:
+What staff see happen to an order on the list. Blue is open, green is delivered and red is cancelled.
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Open: an order arrives from Zalo, the counter or a voice command
-  Open --> Cancelled: portions set to 0, or Huỷ
-  Cancelled --> Open: portions added again
+  direction LR
+  [*] --> Open: order arrives<br/>from Zalo, the counter<br/>or a voice command
   Open --> Delivered: a helper ticks it
   Delivered --> Open: unticked
-  Open --> [*]: Xoá, no longer listed
-  Cancelled --> [*]: Xoá, no longer listed
+  Open --> Cancelled: portions set to 0,<br/>or Huỷ
+  Cancelled --> Open: portions added again
+  Open --> [*]: Xoá
+  Cancelled --> [*]: Xoá
+
+  note right of Cancelled
+    Xoá takes the order off the list.
+  end note
+
+  classDef active fill:#e3f0ff,stroke:#2f6fcf,color:#0b2a5c
+  classDef done fill:#e3f6e8,stroke:#2e8b57,color:#0f3d22
+  classDef stopped fill:#fde8e8,stroke:#c0392b,color:#5c1a12
+  class Open active
+  class Delivered done
+  class Cancelled stopped
 ```
 
 ## Story map

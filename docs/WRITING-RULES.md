@@ -61,10 +61,9 @@ A newcomer reads it to learn why the product exists and how its parts fit togeth
   - *built here*, with its build state;
   - *owned by <system>*, linking to that system's spec where one exists;
   - *planned*.
-- **Diagram rule**: plain text is enough for one actor and one channel. Draw the product flow when it involves more than one actor or channel, or any automated actor (an AI assistant, an integration).
-  - Write diagrams as Mermaid in the markdown, so they are diffed and reviewed in the PR like code. Do not use image files.
-  - Give each diagram one question to answer: a `flowchart` for the product flow, and a `stateDiagram` for a lifecycle that users can see (such as an order's states).
-  - Link every node that this repo builds to its capability.
+- **Diagram rule**: plain text is enough for one actor and one channel. Draw the product flow when it involves more than one actor or channel, or any automated actor (an AI assistant, an integration). Draw it as §8 says, and also:
+  - Use a `flowchart` for the product flow, and a `stateDiagram-v2` for a lifecycle that users can see (such as an order's states).
+  - Link every box that this repo builds to its capability.
   - Show what users experience. Containers and protocols belong in the C4 diagrams of the architecture view (§5).
 
 ## 3. Writing functional requirements
@@ -115,6 +114,81 @@ Quality requirements are usually **architecturally significant**: they shape the
 - [ ] The 25010 walk is done, and the quality IDs are linked both ways.
 - [ ] Every structural change or trade-off has an ADR.
 - [ ] The delta is merged, and every changed ID traces to tests.
+
+## 8. Diagrams
+
+Diagrams are Mermaid in the markdown, so they are diffed and reviewed in the PR like code. Do not use image files. The legends below are the one place the style is defined.
+
+- **One question per diagram**: the sentence before the diagram says what it answers. Use a `flowchart` for how parts connect or how work moves, and a `stateDiagram-v2` for a lifecycle. Any other kind of diagram needs a change to this section first.
+- **Colour by role**: give every box and every subgraph one class from the legends below, and copy their `classDef` lines exactly. Use no other colours and no `style` lines. Each fill has its own dark text colour, so the diagram reads in light and dark mode.
+- **Legend in the caption**: the sentence before the diagram also names the colours it uses, in words (for example "grey dashed boxes run outside this repo").
+- **Shapes**: a person is rounded `([…])`, a database is a cylinder `[(…)]`, and browser events through `window` are a circle `((…))`. Everything else is a plain box `[…]`.
+- **Groups**: use a subgraph for boxes that belong together, such as the steps built in this repo, the systems outside it, or a shared module. Give it class `hereGroup` when it holds boxes built here and `outsideGroup` when it holds boxes outside.
+- **Labels**: say what the box is in a few words, then put the capability or code name under it in `<small>`. Break lines at about 25 characters with `<br/>`. Write an element name as `&lt;bpb-name&gt;`.
+- **Arrows**: a solid arrow is an action, a call or data. A dotted arrow `-.->` is a browser event, or a step back to an earlier box. Label an arrow when the reason for it is not obvious.
+- **Links**: a `click` link points to a file that exists, relative to the markdown file.
+- **Layout**: look at the rendered diagram before you open the PR, and try the other direction (`LR` or `TD`) when it is hard to follow.
+
+Legend for flowcharts:
+
+```mermaid
+flowchart LR
+  person(["A person<br/><small>person</small>"])
+
+  subgraph hereBox ["Built in this repo<br/><small>hereGroup</small>"]
+    here["A part of this capability<br/><small>here</small>"]
+    key["The box the diagram<br/>is about<br/><small>key</small>"]
+    neighbour["Another capability<br/>or a shared module<br/><small>neighbour</small>"]
+    event(("window<br/><small>event</small>"))
+  end
+
+  subgraph outsideBox ["Outside this repo<br/><small>outsideGroup</small>"]
+    outside["Another system<br/><small>outside</small>"]
+    db[("Its database<br/><small>outside</small>")]
+  end
+
+  person -->|an action| here
+  here --> key
+  key --> neighbour
+  key -.->|a browser event| event
+  neighbour --> outside
+  outside --> db
+
+  classDef person fill:#fff4d6,stroke:#c98a00,color:#3d2a00
+  classDef here fill:#e3f0ff,stroke:#2f6fcf,color:#0b2a5c
+  classDef key fill:#2f6fcf,stroke:#163d7a,stroke-width:3px,color:#ffffff
+  classDef neighbour fill:#ffffff,stroke:#2f6fcf,color:#0b2a5c
+  classDef outside fill:#f3f3f3,stroke:#888888,stroke-dasharray:5 5,color:#333333
+  classDef event fill:#f3e8ff,stroke:#7e57c2,color:#2e1a5c
+  classDef hereGroup fill:none,stroke:#2f6fcf
+  classDef outsideGroup fill:none,stroke:#999999,stroke-dasharray:5 5
+  class person person
+  class here here
+  class key key
+  class neighbour neighbour
+  class outside,db outside
+  class event event
+  class hereBox hereGroup
+  class outsideBox outsideGroup
+```
+
+Legend for state diagrams:
+
+```mermaid
+stateDiagram-v2
+  direction LR
+  [*] --> Active
+  Active --> Done: finished well
+  Active --> Stopped: stopped or cancelled
+  Stopped --> Active: started again
+
+  classDef active fill:#e3f0ff,stroke:#2f6fcf,color:#0b2a5c
+  classDef done fill:#e3f6e8,stroke:#2e8b57,color:#0f3d22
+  classDef stopped fill:#fde8e8,stroke:#c0392b,color:#5c1a12
+  class Active active
+  class Done done
+  class Stopped stopped
+```
 
 ## References
 
