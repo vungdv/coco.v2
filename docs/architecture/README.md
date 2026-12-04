@@ -20,14 +20,33 @@ The goal, the users and the story map are in [docs/specs/README.md](../specs/REA
 
 ## 3. Context and scope (C4 level 1)
 
+Who and what the order screen works with. Yellow boxes are people, dark blue is this repo, and grey dashed boxes run outside it.
+
 ```mermaid
-graph LR
-  staff([Chef and helpers]) -->|read and change orders| app[Order screen: this repo]
-  owner([Owner]) -->|deploys, checks health, invites staff| app
-  app -->|Auth, REST, RPC, Realtime| db[(Supabase project: coco's data model)]
-  app -->|speech to text| speech[Browser speech recognition]
-  assistant[Assistant] -->|claims voice commands, writes order lines| db
-  zalo[Zalo integration] -->|writes order lines| db
+flowchart LR
+  staff(["Chef and helpers"]) -->|read and change orders| app["Order screen<br/><small>this repo</small>"]
+  owner(["Owner"]) -->|deploys, checks health,<br/>invites staff| app
+
+  subgraph outsideBox ["Outside this repo"]
+    db[("Supabase project<br/><small>coco's data model</small>")]
+    speech["Browser speech recognition"]
+    assistant["Assistant"]
+    zalo["Zalo integration"]
+  end
+
+  app -->|Auth, REST, RPC, Realtime| db
+  app -->|speech to text| speech
+  assistant -->|claims voice commands,<br/>writes order lines| db
+  zalo -->|writes order lines| db
+
+  classDef person fill:#fff4d6,stroke:#c98a00,color:#3d2a00
+  classDef key fill:#2f6fcf,stroke:#163d7a,stroke-width:3px,color:#ffffff
+  classDef outside fill:#f3f3f3,stroke:#888888,stroke-dasharray:5 5,color:#333333
+  classDef outsideGroup fill:none,stroke:#999999,stroke-dasharray:5 5
+  class staff,owner person
+  class app key
+  class db,speech,assistant,zalo outside
+  class outsideBox outsideGroup
 ```
 
 The data model, its RPCs and its row level security belong to coco and do not change here (ADR-0001). Each capability's `2.design.md` lists the contracts it uses.
