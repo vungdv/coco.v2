@@ -1,10 +1,10 @@
-# Order Notes Design Document
+# Order notes: design
 
 ## Overview
 
 Order notes extend the row tray: `<bpb-row-commands>` has an `actions` property, a list of extra tray buttons, each with an `op`, a label key, an `enabled()` check and an `onTap(order)` callback. The app shell (the composition root) sets it to the 🎤 Note action, so row-commands never imports order-notes; the action opens order notes' own `<dialog>` note sheet. Recording uses `listen` from `shared/speech`, the same module the talk bar uses. Saving calls `apply_order_command` with `p_op = 'note'` and `p_note`. The state machine is coco's `lib/noteSheet.ts`, moved unchanged.
 
-## Architecture
+## Architecture (C4 component level)
 
 ```mermaid
 graph TD
@@ -19,22 +19,24 @@ graph TD
 ## Components and Interfaces
 
 - `createNoteSheet(repo, listen, onChange, onResult, opts)` → `{ open(order), start(), finish(), cancel(), save(), close() }`; `NoteState { order, phase: idle | listening | finishing, note, live, error, saving }`; `canSaveNote`, `tooLong` (more than `NOTE_MAX_CHARS`).
-- `listen(Ctor, events)` from `shared/speech` (`lang = 'vi-VN'`); the flow stops it itself after `NOTE_MAX_MS` (R2.1, R2.6). A refused microphone calls `opts.onMicBlocked`, and the store then turns the Note action off (R1.2).
-- Stored once (R3.5): the sheet makes one Command_Id per Note and reuses it when the same Note is saved again; the RPC answers `replayed`.
+- `listen(Ctor, events)` from `shared/speech` (`lang = 'vi-VN'`); the flow stops it itself after `NOTE_MAX_MS` (2.1, 2.6). A refused microphone calls `opts.onMicBlocked`, and the store then turns the Note action off (1.2).
+- Stored once (3.5): the sheet makes one Command_Id per Note and reuses it when the same Note is saved again; the RPC answers `replayed`.
 - The tray action, set by the app shell: `commands.actions = [{ op: 'note', labelKey: 'row.note', enabled: () => !notes.off, onTap: (o) => notes.sheet.open(o) }]`.
-- `<bpb-note-sheet>`: hold the button to record (pointer, or Space/Enter); sliding left past `CANCEL_SLIDE_PX` while holding cancels (R2.4).
+- `<bpb-note-sheet>`: hold the button to record (pointer, or Space/Enter); sliding left past `CANCEL_SLIDE_PX` while holding cancels (2.4).
 
 ## Data Models
+
+None of its own. A Note is stored as an `OrderLine` with `op = 'note'`, `quantity = 0` and the Note as its `message` (orders design). `NoteState` above is the sheet's state while it is open.
 
 ## Contracts
 
 | Use | Contract |
 |---|---|
-| Save (R3.3) | `POST /rest/v1/rpc/apply_order_command {p_order_id, p_op: 'note', p_quantity: null, p_command_id, p_note}` → `ApplyResult`. A note line has quantity 0. Unchanged. |
-| Status → criterion | `created`, `replayed` → R3.4; `not_open`, `no_open_order` → R3.6; `conflict`, network → R3.7 |
-| Result bar (R3.4, R3.6) | DOM event `bpb:row-result {result}` on `window`, shown by row-commands |
+| Save (3.3) | `POST /rest/v1/rpc/apply_order_command {p_order_id, p_op: 'note', p_quantity: null, p_command_id, p_note}` → `ApplyResult`. A note line has quantity 0. Unchanged. |
+| Status → criterion | `created`, `replayed` → 3.4; `not_open`, `no_open_order` → 3.6; `conflict`, network → 3.7 |
+| Result bar (3.4, 3.6) | DOM event `bpb:row-result {result}` on `window`, shown by row-commands |
 | Highlight | DOM event `bpb:order-changed {orderId}` on `window` |
-| Close on date change (R3.8) | DOM event `bpb:date-changed` on `window` |
+| Close on date change (3.8) | DOM event `bpb:date-changed` on `window` |
 
 ## Tuning Values
 
@@ -45,7 +47,7 @@ graph TD
 
 All constants are in `order-notes/domain/note-sheet`.
 
-The 500-character limit (R3.2) is a rule of the data model, kept in requirements; its constant is `NOTE_MAX_CHARS`.
+The 500-character limit (3.2) is a rule of the data model, kept in requirements; its constant is `NOTE_MAX_CHARS`.
 
 ## Messages
 
@@ -69,5 +71,19 @@ The 500-character limit (R3.2) is a rule of the data model, kept in requirements
 
 ## Testing Strategy
 
-- **Unit (ported):** every phase change, E3–E6, command id reuse, a late result after close is ignored.
-- **E2E (Supabase Local, fake recogniser):** S1 record and save shows `✎` and the same total; S2 record again replaces; S4 slide left keeps the old note; S6 mic blocked disables Note only.
+Unit tests are ported from coco. E2E runs on Supabase Local with a fake recogniser.
+
+| Level | Given / When / Then | Verifies |
+|---|---|---|
+| Unit `createNoteSheet` | Every phase change: hold, release, record again, Recording_Limit reached | 2.1, 2.2, 2.3, 2.6 |
+| Unit `createNoteSheet` | Slide left keeps the previous Note (E3); nothing heard keeps it and asks again (E4) | 2.4, 2.5 |
+| Unit `createNoteSheet` | Save is off with no Note, while recording or saving (E6), and when the Note is too long (E5) | 3.1, 3.2 |
+| Unit `createNoteSheet` | Saving the same Note again reuses its Command_Id | 3.5 |
+| Unit `createNoteSheet` | A failed save keeps the sheet and the Note | 3.7 |
+| Unit `createNoteSheet` | A result arriving after the sheet closed is ignored | 3.8 |
+| E2E | Record and save: the row shows `✎` with the same total, and ✓ shows (S1) | 1.1, 1.3, 2.1, 2.2, 3.3, 3.4 |
+| E2E | Record again replaces the Note (S2) | 2.3 |
+| E2E | Slide left keeps the old Note (S4) | 2.4 |
+| E2E | Given a blocked microphone, then only Note is disabled (S6) | 1.2 |
+
+**No test yet:** 3.6.

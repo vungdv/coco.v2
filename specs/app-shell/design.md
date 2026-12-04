@@ -1,12 +1,12 @@
-# App Shell Design Document
+# App shell: design
 
 ## Overview
 
 The shell is plain HTML, CSS and JavaScript with Custom Elements (Web Components). It has no UI framework. It owns the shared services every feature uses: **config**, the **backend** facade (Supabase), **http** (timeout + retry), **telemetry**, **i18n** and **toast**. The page is one custom element, `<bpb-app>`, that shows the screen for the session state and places the feature elements.
 
-This design is the same for both spikes. Only the code that sits between the source and the browser differs (see README: A = no build, B = TypeScript + Vite). Spike B gets its Config from `import.meta.env` at build time; spike A fetches `config.json` at start.
+This design is the same for both spikes. Only the code that sits between the source and the browser differs (ADR-0004: A = no build, B = TypeScript + Vite). Spike B gets its Config from `import.meta.env` at build time; spike A fetches `config.json` at start.
 
-## Architecture
+## Architecture (C4 component level)
 
 ```mermaid
 graph TD
@@ -54,7 +54,7 @@ src/
 ### config
 
 - `loadConfig(): Promise<Config>`. A: `fetch('config.json')`. B: reads `import.meta.env.VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
-- `hasBackend(config)`: both values present. Without them `main` calls `<bpb-app>.showNotConfigured()` and creates no backend (R1.2).
+- `hasBackend(config)`: both values present. Without them `main` calls `<bpb-app>.showNotConfigured()` and creates no backend (1.2).
 
 ### backend (facade)
 
@@ -88,8 +88,8 @@ interface Backend {
 ### i18n
 
 - `locale` store (`EventTarget`, `change`), `t(key, params)`, `setLocale(l)`, `detectLocale(saved, preferred)`, `intlTag`.
-- Locales are `en` and `vi`; `setLocale` writes `<html lang>` (R2.5) and saves the choice (R2.4).
-- Dates use `Intl.DateTimeFormat` with the tag `en-US` or `vi-VN` and `timeZone: 'Asia/Ho_Chi_Minh'` (R2.6). Times use `hourCycle: 'h23'` and print as `HH:mm` (R2.7).
+- Locales are `en` and `vi`; `setLocale` writes `<html lang>` (2.5) and saves the choice (2.4).
+- Dates use `Intl.DateTimeFormat` with the tag `en-US` or `vi-VN` and `timeZone: 'Asia/Ho_Chi_Minh'` (2.6). Times use `hourCycle: 'h23'` and print as `HH:mm` (2.7).
 - Catalogues are the coco catalogues (`en`, `vi`), unchanged. They hold the exact words of every message (see Messages).
 
 ### dom
@@ -102,18 +102,20 @@ interface Backend {
 | Event (on `window`) | detail | Sent by | Used by |
 |---|---|---|---|
 | `bpb:toast` | `{ key }` | any feature | `<bpb-toast>` |
-| `bpb:order-changed` | `{ orderId }` | row-commands (and later walk-in, notes) | orders: highlight + scroll |
-| `bpb:date-changed` | `{ date }` | orders | row-commands: close tray |
+| `bpb:order-changed` | `{ orderId }` | row-commands, order-notes, walk-in, voice-commands | orders: highlight + scroll |
+| `bpb:date-changed` | `{ date }` | orders | row-commands, order-notes, walk-in: close |
+| `bpb:row-result` | `{ result }` | order-notes, walk-in | row-commands: result bar |
+| `bpb:walk-in-name` | `{ heard, date }` | voice-commands (talk bar) | walk-in: open the dialog |
 
 ### `<bpb-app>`
 
 - Renders by session state: loading → text, `signedout` → `<bpb-login-form>`, `setpassword` → `<bpb-set-password-form>`, `denied` → message + Sign out, `ok` → `<bpb-orders-view>` + `<bpb-row-commands>`.
-- Footer: connection status (signed in only, from one `ping()` at start, R4.2), `<bpb-lang-switch>`, Sign out (signed in only).
-- The health link (R4.1) is the hash route `#/health`; it shows one `.health` line.
+- Footer: connection status (signed in only, from one `ping()` at start, 4.2), `<bpb-lang-switch>`, Sign out (signed in only).
+- The health link (4.1) is the hash route `#/health`; it shows one `.health` line.
 
 ### `<bpb-toast>`
 
-- Listens to `bpb:toast`, writes the text into a `role="status"` box (screen readers announce it, R5.1), and hides it after `TOAST_MS`. A new toast restarts the timer (R5.3).
+- Listens to `bpb:toast`, writes the text into a `role="status"` box (screen readers announce it, 5.1), and hides it after `TOAST_MS`. A new toast restarts the timer (5.3).
 
 ### Page and layout (`index.html`, `styles.css`)
 
@@ -173,34 +175,40 @@ Exact English words; Vietnamese is in the `vi` catalogue under the same key.
 
 | Error | Condition | Recovery |
 |---|---|---|
-| Config missing | `config.json` 404, or empty URL or key | "Not configured" message; no Backend call (R1.2) |
+| Config missing | `config.json` 404, or empty URL or key | "Not configured" message; no Backend call (1.2) |
 | Timeout | No answer within the Request_Timeout | Abort, count as error, let the feature retry or show its error |
 | Backend down | Health read fails | Footer "Server unreachable"; `#/health` "Supabase unreachable" |
 | Storage full / blocked | `localStorage` throws | Ignore: caching is best effort |
 
 ## Testing Strategy
 
-**Decision (2026-12-04): unit tests mock the Supabase client; integration tests run against Supabase Local.** There is no demo mode: the app only runs against a Supabase project.
+Unit tests fake the Backend; integration tests run on Supabase Local (ADR-0009, Q-MNT-4). There is no demo mode: the app only runs against a Supabase project.
 
 - **Unit tests** replace the `Backend` facade (`Backend`, `AuthPort`, `VoiceRepo`) with a fake written in the test. That facade is the app's one external boundary (AGENTS.md P3.2), so stores and domain logic are checked deterministically, with no network and no supabase-js. Example: `test/orders-store.test.*`.
 - **Integration tests** are the shared Playwright suite, run with the real supabase-js against Supabase Local: the Supabase CLI's stack in Docker, with coco's `supabase/` folder (migrations, config) at a pinned commit (`scripts/supabase-local.sh`). GoTrue, PostgREST, the RPCs, row level security and Realtime are the real ones (AGENTS.md P1.3 Testing Alignment, P1.4 Dev-Prod Parity). Local development and CI never use a real Supabase project.
   - Each test seeds a delivery date of its own (far in the future) through `place_order_line` with the service role key, and deletes it afterwards (`e2e/support/supabase-local.js`), so tests run in parallel without sharing orders.
   - Staff sign in once through the app's form before the run (`e2e/support/global-setup.js`); tests reuse that session, since GoTrue rate-limits sign-ins. Tests of sign-in itself start signed out.
   - A stand-in Assistant answers voice commands through the Assistant's own RPCs: `claim_voice_command`, `place_order_line` (source `voice`), `finish_voice_command` (`e2e/support/assistant.js`).
-
-### Unit tests (Given/When/Then names)
-
-- `i18n`: detectLocale order; every `vi` key exists; `{param}` filling.
-- `http`: makes `RETRY_TRIES` attempts, backoff doubles from `RETRY_BASE_MS` with jitter, gives the last error.
-- `telemetry`: `traceparent` format; counters.
-- `date`: today in Vietnam at 00:30 local (S5), addDays, formatting.
-- `config`: connects only with both URL and key (R1); voice only when the deployment says `"1"`.
-
-### End-to-end (Playwright, shared by both spikes)
-
-- Sign-in shows the day with no errors; not configured (A only: B's config is built in); `#/health`; language switch re-renders and persists; `<html lang>`; no horizontal scroll when first rendered at each of `CHECKED_WIDTHS`; JS budget; every Backend request carries `traceparent`.
 - Tests take tuning values from the constants above, never from literals, so retuning changes one constant and one row here.
+- Spike A runs unit tests with `node --test`, spike B with Vitest. Both share `e2e/*.spec.js`, with Playwright projects `a` and `b`.
 
-### Test organisation
+### Traceability
 
-- Spike A: `node --test` for unit tests. Spike B: Vitest. Shared: `e2e/*.spec.js` with Playwright projects `a` and `b`.
+| Level | Given / When / Then | Verifies |
+|---|---|---|
+| Unit `config` | Given a Config with only an address or only a key, when the app starts, then it does not connect | 1.1, 1.2 |
+| Unit `config` | Given the deployment sets voice to anything but `"1"`, then voice is off | voice-commands 1.1 |
+| E2E (spike A only; B's Config is built in) | Given no Config, when the page opens, then it says it is not configured | 1.2 |
+| E2E | Given staff, when they sign in, then the day shows with no errors | 1.1 |
+| Unit `i18n` | Given a saved Locale, preferred browser languages, or neither, when the app starts, then the Locale follows that order | 2.1 |
+| Unit `i18n` | Given the `en` catalogue, then every key exists in `vi`, and `{param}`s are filled | 2.3 |
+| E2E | Given any screen, when the user taps VI, then the texts change without a reload, `<html lang>` is `vi`, and the choice survives a reload | 2.2, 2.3, 2.4, 2.5 |
+| Unit `date` | Given 00:30 on 22 Nov in Vietnam, then today is 22 Nov (S5); times print as `HH:mm` | 2.6, 2.7 |
+| E2E | When `#/health` opens, then it says whether the Backend is reached | 4.1 |
+| Unit `http` | Given a call that keeps failing, then it is tried `RETRY_TRIES` times, the backoff doubles from `RETRY_BASE_MS` with jitter, and the last error is returned | Q-REL-1 |
+| Unit `telemetry` | `traceparent` has the W3C format; counters add up | Q-MNT-1 |
+| E2E | Every Backend request carries a `traceparent` header | Q-MNT-1 |
+| E2E | Given each of `CHECKED_WIDTHS`, when the page first renders, then nothing scrolls sideways | Q-UX-1 |
+| CI (`scripts/scorecard.mjs`) | The JavaScript loaded before the list shows is within the budget | Q-PERF-1 |
+
+**No test yet:** 2.8, 4.2, 5.1, 5.2, 5.3.

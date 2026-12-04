@@ -1,10 +1,10 @@
-# Auth Design Document
+# Auth: design
 
 ## Overview
 
-Supabase Auth (email + password, JWT) does the work; this feature only keeps a session store and shows two forms. It uses no custom auth or crypto (AGENTS.md P1.2). The role check reads `app_metadata.role`, which only an admin can set; row level security enforces the same rule on the server, so the check here only chooses the screen.
+Supabase Auth (email + password, JWT) does the work; this feature only keeps a session store and shows two forms. It uses no custom auth or crypto (AGENTS.md P1.2, Q-SEC-2). The role check reads `app_metadata.role`, which only an admin can set; row level security enforces the same rule on the server, so the check here only chooses the screen.
 
-## Architecture
+## Architecture (C4 component level)
 
 ```mermaid
 graph TD
@@ -41,9 +41,9 @@ interface User { app_metadata?: { role?: string } }
 ### `<bpb-login-form>` and `<bpb-set-password-form>`
 
 - Native `<form>`, `required`, `FormData`. The submit button is disabled while busy.
-- Password managers (R2.2): Email is `type=email autocomplete=username`; Password is `autocomplete=current-password`; the new password is `autocomplete=new-password`.
-- The set-password input has `minlength="8"` (R3.2), so the browser enforces the rule before anything is sent.
-- Errors go in a `role="alert"` paragraph, which screen readers announce at once (R2.5).
+- Password managers (2.2): Email is `type=email autocomplete=username`; Password is `autocomplete=current-password`; the new password is `autocomplete=new-password`.
+- The set-password input has `minlength="8"` (3.2), so the browser enforces the rule before anything is sent.
+- Errors go in a `role="alert"` paragraph, which screen readers announce at once (2.5).
 - Both re-render their labels on a locale change.
 
 ## Data Models
@@ -56,15 +56,15 @@ Supabase Auth (GoTrue), unchanged, reached only through supabase-js:
 
 | Use | Request |
 |---|---|
-| Sign in (R2) | `POST /auth/v1/token?grant_type=password {email, password}` |
-| Read the user (R1) | `GET /auth/v1/user` |
-| Set a password (R3) | `PUT /auth/v1/user {password}` |
-| Renew the sign-in (R4.1) | `POST /auth/v1/token?grant_type=refresh_token`, done by supabase-js before the access token expires |
-| Sign out (R4.3) | `POST /auth/v1/logout` |
+| Sign in (2) | `POST /auth/v1/token?grant_type=password {email, password}` |
+| Read the user (1) | `GET /auth/v1/user` |
+| Set a password (3) | `PUT /auth/v1/user {password}` |
+| Renew the sign-in (4.1) | `POST /auth/v1/token?grant_type=refresh_token`, done by supabase-js before the access token expires |
+| Sign out (4.3) | `POST /auth/v1/logout` |
 
 ## Tuning Values
 
-None. The 8-character password minimum is a rule staff see, so it stays in requirements (R3.2).
+None. The 8-character password minimum is a rule staff see, so it stays in requirements (3.2).
 
 ## Messages
 
@@ -85,5 +85,12 @@ None. The 8-character password minimum is a rule staff see, so it stays in requi
 
 ## Testing Strategy
 
-- **Unit:** `stateFor` for every combination (no user, staff, not staff, email link before and after the password is set).
-- **E2E (Supabase Local):** sign-in form shown with no order request (S13); wrong password message in the alert (S14); staff sign-in shows the orders (S1); non-staff sees the no-access message (S16).
+| Level | Given / When / Then | Verifies |
+|---|---|---|
+| Unit `stateFor` | Given no user, staff, a user without the staff role, or an Email_Link before and after the password is set, then the Session_State is the matching one | 1.2, 1.3, 1.4, 3.1, 3.3 |
+| E2E | Given no session, when the page opens, then the sign-in form shows and no order request is made (S13) | 1.2, 2.1 |
+| E2E | Given a wrong password, when the user signs in, then the alert says the email or password is wrong (S14) | 2.4, 2.5 |
+| E2E | Given staff, when they sign in, then the orders of the Selected_Date show without a reload (S1) | 1.3, 2.6 |
+| E2E | Given a user without the staff role, when they sign in, then "no access" shows and no orders are read (S16) | 1.4, Q-SEC-1 |
+
+**No test yet:** 1.1, 2.2, 2.3, 3.2, 3.4, 4.1, 4.2, 4.3.

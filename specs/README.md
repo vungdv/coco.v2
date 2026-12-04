@@ -22,8 +22,8 @@ Activities run left to right in the order of a working day. Capabilities sit und
 | orders | 1 Choose the day · 2 Order list · 3 Stats · 4 Loading · 5 Mark delivered · 6 Live updates · 7 Offline · 8 Highlight | Built in spikes A and B |
 | row-commands | 1 Slide to reveal · 2 Sửa · 3 Confirm · 4 Apply once · 5 Result bar | Built in spikes A and B |
 | order-notes | 1 Open the sheet · 2 Record · 3 Save | Built in spikes A and B |
-| walk-in | 1 Swipe right · 2 Find the customer · 3 Forms · 4 Errors | Built in spikes A and B |
-| voice-commands | 1 Hold to talk · 2 Microphone fallback · 3 Track each command · 4 Voice lines | Built in spikes A and B; off until the deployment turns it on |
+| walk-in | 1 Take the name · 2 Find the customer · 3 Forms · 4 Errors | Built in spikes A and B; needs the talk bar, so off with voice |
+| voice-commands | 1 Hold to talk · 2 Microphone fallback · 3 Track each command · 5 Hand a name to walk-in (4 retired, ADR-0011) | Built in spikes A and B; off until the deployment turns it on |
 
 ## System context (C4 level 1)
 
@@ -44,7 +44,7 @@ The data model, its RPCs and its row level security belong to coco and do not ch
 | Kind | Form | Example |
 |---|---|---|
 | Functional requirement | capability + number | `orders 5`, criterion `orders 5.3` |
-| Quality requirement | `Q-<characteristic>-<n>` | `Q-REL-2` |
+| Quality requirement | `Q-<characteristic>-<n>`: SEC, REL, PERF, CMP, UX, MNT | `Q-REL-2` |
 | Risk or technical debt | `RISK-<n>` | `RISK-4` |
 | Decision | `ADR-<nnnn>` | `ADR-0006` |
 
@@ -56,9 +56,10 @@ Cross-cutting requirements, one file per ISO/IEC 25010 characteristic that appli
 
 | File | Scenarios |
 |---|---|
-| [security.md](quality/security.md) | Q-SEC-1 Only staff · 2 Standard sign-in · 3 Text never markup · 4 No secrets · 5 Separate caches |
+| [security.md](quality/security.md) | Q-SEC-1 Only staff · 2 Standard sign-in · 3 Text never markup · 4 No secrets · 5 Separate caches · 6 Personal data |
 | [reliability.md](quality/reliability.md) | Q-REL-1 Slow Backend · 2 Applied once · 3 Weak signal · 4 Converge on server state · 5 No silent failure |
 | [performance.md](quality/performance.md) | Q-PERF-1 First view within budget · 2 Instant feedback |
+| [compatibility.md](quality/compatibility.md) | Q-CMP-1 Kitchen browsers · 2 Shared origin with coco · 3 Other writers of orders |
 | [interaction.md](quality/interaction.md) | Q-UX-1 One hand, any screen · 2 Target size · 3 Screen readers and keyboard · 4 Slips never lose an order |
 | [maintainability.md](quality/maintainability.md) | Q-MNT-1 Observability · 2 Bounded contexts · 3 Web platform only · 4 Testable without the network |
 | [risks.md](quality/risks.md) | RISK-1 to RISK-8: known gaps, reviewed at each milestone |
@@ -77,3 +78,4 @@ Cross-cutting requirements, one file per ISO/IEC 25010 characteristic that appli
 | [0008](decisions/0008-telemetry-in-memory-until-otlp.md) | Telemetry in memory until an OTLP exporter | accepted |
 | [0009](decisions/0009-no-demo-mode-test-on-supabase-local.md) | No demo mode; test on Supabase Local | accepted |
 | [0010](decisions/0010-living-specs-structure.md) | Organise specs as map, capabilities, quality, ADRs | accepted |
+| [0011](decisions/0011-apply-writing-rules-to-every-spec.md) | Apply the writing rules to every spec; the talk bar's swipe moves to voice-commands | accepted |

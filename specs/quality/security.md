@@ -1,6 +1,6 @@
 # Security (ISO/IEC 25010)
 
-Baseline: OWASP ASVS, level not chosen yet, and no STRIDE threat model yet (RISK-1). Customer data is covered by RISK-2.
+Baseline: OWASP ASVS, level not chosen yet, and no STRIDE threat model yet (RISK-1). Privacy: Vietnam's personal data protection law (Q-SEC-6, RISK-2).
 
 ### Q-SEC-1: Only staff read or change orders
 
@@ -40,4 +40,12 @@ Baseline: OWASP ASVS, level not chosen yet, and no STRIDE threat model yet (RISK
 |---|---|---|---|---|
 | A phone that used coco, spike A and spike B | Opens one of them | All three share the origin `vungdv.github.io` | The orders cache is keyed by page path | No app reads another app's cache |
 
-**Affects:** orders 4.1 · **Verified by:** review (app-shell design, Storage)
+**Affects:** orders 4.1 · **Verified by:** review (app-shell design, Storage) · **See also:** Q-CMP-2
+
+### Q-SEC-6: Customers' personal data is handled lawfully
+
+| Source | Stimulus | Environment | Response | Response measure |
+|---|---|---|---|---|
+| A customer | Their name, order messages and notes are shown to staff, cached on staff phones, and spoken into the browser's speech recognition | Production, in Vietnam | Personal data is used only to cook and deliver the order, and is kept and shared only as the law allows | Not set: needs the owner's assessment (RISK-2) |
+
+**Affects:** orders 4.1 (cache), order-notes 2.1 and voice-commands 1.2 (speech), walk-in 1 (names) · **Verified by:** none yet (RISK-2) · **Baseline:** Vietnam's Law on Personal Data Protection (No. 91/2025/QH15)

@@ -1,12 +1,13 @@
-# Requirements Document
+# App shell: requirements
 
 ## Introduction
 
-The app shell is everything around the features of Bếp Phương Bắc's order screen: loading the configuration and connecting to the backend, the language switch, the page layout on a phone, short messages (toasts), and the shared services (network calls, telemetry) that carry the cross-cutting quality requirements in `specs/quality/`. Every other feature runs inside it.
+The app shell is everything around the features of Bếp Phương Bắc's order screen: loading the configuration and connecting to the backend, the language switch, health and connection status, short messages (toasts), and the shared services (network calls, telemetry, page layout) that carry most of the cross-cutting quality requirements in `specs/quality/`. Every other capability runs inside it.
 
-**Non-goals:** changing the Backend's data model (ADR-0001); sending telemetry anywhere (ADR-0008).
-
-Source of truth: coco at commit 757badda (App.vue, lib/supabase.ts, i18n/, styles.css) and spec.md §5.4, §7, §7.1. Where the old spec and the code disagree, this document follows the code.
+- **Users:** the owner, who deploys the app and checks that it reaches the Backend; the chef and helpers, who read every screen in their own language.
+- **Source of truth:** coco at commit 757badda (App.vue, lib/supabase.ts, i18n/, styles.css) and spec.md §5.4, §7, §7.1. Where they disagree, the code wins (ADR-0002).
+- **Constraints:** configuration comes from the deployment, never from the code (Q-SEC-4); the standard web platform only (ADR-0003); one set of specs for both spikes (ADR-0004).
+- **Non-goals:** changing the Backend's data model (ADR-0001); sending telemetry anywhere (ADR-0008).
 
 ## Glossary
 
@@ -42,7 +43,7 @@ Source of truth: coco at commit 757badda (App.vue, lib/supabase.ts, i18n/, style
 5. WHEN the user taps "EN" or "VI", THE App_Shell SHALL tell the browser and screen readers the page's new language.
 6. THE App_Shell SHALL show dates in the conventions of the active Locale and in Vietnam time.
 7. THE App_Shell SHALL show times of day on the 24-hour clock, as hours and minutes (e.g. 07:15), in both Locales.
-8. THE App_Shell SHALL never translate order data (customer names, messages).
+8. THE App_Shell SHALL NOT translate order data (customer names, messages).
 
 ### Requirement 3: Mobile layout
 
@@ -86,8 +87,9 @@ The ISO/IEC 25010 walk (WRITING-RULES §4). The scenarios are in `specs/quality/
 
 | Characteristic | Requirements |
 |---|---|
+| Functional suitability | The requirements above. `design.md`, Testing Strategy, maps each criterion to its tests and names those without one. |
 | Performance efficiency | Q-PERF-1 |
-| Compatibility | Not stated yet (RISK-5) |
+| Compatibility | Q-CMP-1, Q-CMP-2 |
 | Interaction capability | Q-UX-1, Q-UX-2, Q-UX-3 |
 | Reliability | Q-REL-1 (implemented here, in `http`) |
 | Security | Q-SEC-4 |

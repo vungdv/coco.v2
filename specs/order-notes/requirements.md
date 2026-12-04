@@ -1,12 +1,13 @@
-# Requirements Document
+# Order notes: requirements
 
 ## Introduction
 
 Customers often add a note after ordering ("ít cơm", "giao sau 12h"). The chef records it by voice from the row's tray: 🎤 Ghi chú opens a note sheet; the chef holds to talk, checks the words, and saves. The note is stored as an order line that leaves the total unchanged and shows as "✎ note" under the order.
 
-**Non-goals:** notes from Zalo (Flow 2, server-side); typing a note (without speech the Note button is off, 1.2).
-
-Source of truth: coco at commit 757badda (useNoteSheet.ts, lib/noteSheet.ts, NoteSheet.vue) and spec.v3.3.md Flow 1 (M1–M7, E1–E11). Flow 2 (notes from Zalo) is server-side and not part of this front-end.
+- **Users:** the chef.
+- **Source of truth:** coco at commit 757badda (useNoteSheet.ts, lib/noteSheet.ts, NoteSheet.vue) and spec.v3.3.md Flow 1 (M1–M7, E1–E11).
+- **Constraints:** the browser recognises the speech, in Vietnamese (Q-SEC-6). The button joins the row-commands Tray through its published hook, without either capability importing the other (ADR-0005). A note is a Line with no change in portions, as coco's data model defines it (ADR-0001).
+- **Non-goals:** notes from Zalo (spec v3.3 Flow 2, written on the server); typing a note (without speech the Note button is off, 1.2).
 
 ## Glossary
 
@@ -61,11 +62,12 @@ The ISO/IEC 25010 walk (WRITING-RULES §4). The scenarios are in `specs/quality/
 
 | Characteristic | Requirements |
 |---|---|
+| Functional suitability | The requirements above. `design.md`, Testing Strategy, maps each criterion to its tests and names those without one. |
 | Performance efficiency | Q-PERF-1 |
-| Compatibility | Not stated yet (RISK-5) |
+| Compatibility | Q-CMP-1, Q-CMP-3 |
 | Interaction capability | Q-UX-1, Q-UX-2, Q-UX-4 |
 | Reliability | Q-REL-1, Q-REL-2, Q-REL-5 |
-| Security | Q-SEC-1, Q-SEC-3; speech privacy is open (RISK-2) |
+| Security | Q-SEC-1, Q-SEC-3, Q-SEC-6 |
 | Maintainability | Q-MNT-1, Q-MNT-2, Q-MNT-3, Q-MNT-4 |
 | Flexibility | Not applicable: runs wherever the app shell runs |
 | Safety | Not applicable: the app controls no equipment. A wrong order is a business loss, covered by reliability. |

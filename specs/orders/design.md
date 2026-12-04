@@ -1,10 +1,10 @@
-# Orders Design Document
+# Orders: design
 
 ## Overview
 
 The orders feature is one view element, `<bpb-orders-view>`, backed by an `ordersStore` and the pure `orders/domain` module. The domain code is coco's `lib/orders.ts` (normalise, sort, summarise, line labels) and `lib/date.ts`, moved without behaviour changes. The store keeps one day's orders: it caches them (stale-while-revalidate), applies optimistic toggles and follows the Change_Feed. All data goes through the backend facade's published contracts: the `orders` select, the `set_delivered` RPC and the change feed.
 
-## Architecture
+## Architecture (C4 component level)
 
 ```mermaid
 graph TD
@@ -28,8 +28,8 @@ graph TD
 
 ### dateRoute
 
-- `parse(hash) → date` (invalid → today), `setDate(d)` writes `#/?date=YYYY-MM-DD` (R1.5); listens to `hashchange`; dispatches `bpb:date-changed`.
-- The date picker (R1.4) is a native `<input type="date">` laid over the date text.
+- `parse(hash) → date` (invalid → today), `setDate(d)` writes `#/?date=YYYY-MM-DD` (1.5); listens to `hashchange`; dispatches `bpb:date-changed`.
+- The date picker (1.4) is a native `<input type="date">` laid over the date text.
 
 ### ordersStore (`EventTarget`)
 
@@ -61,9 +61,9 @@ interface OrdersStore extends EventTarget {
 ### `<bpb-order-table>`
 
 - `role="table"` card, header row, one `div.slide[data-slide=id] > div.row[data-id=id]` per order via `renderList`.
-- Each row: checkbox (`aria-label` `orders.markDelivered`, "Mark {name} delivered", R5.6), name + "Cancelled"/"pending" tags + time (`HH:mm`), quantity, message or lines. Voice lines are those with `source = 'voice'`.
+- Each row: checkbox (`aria-label` `orders.markDelivered`, "Mark {name} delivered", 5.6), name + "Cancelled"/"pending" tags + time (`HH:mm`), quantity, message or lines. Voice lines are those with `source = 'voice'`.
 - Row click toggles `.open`. The `.slide` wrapper is the extension point that row-commands uses for the swipe tray.
-- Listens to `bpb:order-changed` (R8): adds `.hl` for `HIGHLIGHT_MS` and `scrollIntoView({ block: 'center' })`.
+- Listens to `bpb:order-changed` (8): adds `.hl` for `HIGHLIGHT_MS` and `scrollIntoView({ block: 'center' })`.
 
 ## Data Models
 
@@ -94,14 +94,14 @@ Unchanged Supabase data model, owned by coco:
 
 | Use | Contract |
 |---|---|
-| Load a day (R2, R4) | `GET /rest/v1/orders?select=id,customer_name,delivery_date,delivered,delivered_at,created_at,order_lines(id,op,quantity,requested_quantity,message,placed_at,source)&delivery_date=eq.{date}&deleted_at=is.null&order=created_at&limit={ORDERS_LIMIT}` |
-| Mark delivered (R5) | `POST /rest/v1/rpc/set_delivered {p_id uuid, p_delivered bool}` |
-| Change_Feed (R6) | Realtime `postgres_changes` on `orders` filtered by `delivery_date=eq.{date}` |
-| Highlight (R8) | DOM event `bpb:order-changed {orderId}` on `window`, sent by other features |
+| Load a day (2, 4) | `GET /rest/v1/orders?select=id,customer_name,delivery_date,delivered,delivered_at,created_at,order_lines(id,op,quantity,requested_quantity,message,placed_at,source)&delivery_date=eq.{date}&deleted_at=is.null&order=created_at&limit={ORDERS_LIMIT}` |
+| Mark delivered (5) | `POST /rest/v1/rpc/set_delivered {p_id uuid, p_delivered bool}` |
+| Change_Feed (6) | Realtime `postgres_changes` on `orders` filtered by `delivery_date=eq.{date}` |
+| Highlight (8) | DOM event `bpb:order-changed {orderId}` on `window`, sent by other features |
 | Date changed | DOM event `bpb:date-changed {date}` on `window`, sent by this feature |
 | Row contract for other features | `.slide[data-slide=id] > .row[data-id][data-name][data-quantity][data-delivered]` |
 
-**Cache:** `localStorage['bpb:orders:{date}']` = `Order[]` (also reads the old v1 shape, as coco does).
+**Cache:** `localStorage['bpb:orders:{date}']` = `Order[]`, with the key prefixed by the page path (app-shell design, Storage; Q-SEC-5). It also reads the old v1 shape, as coco does.
 
 ## Tuning Values
 
@@ -137,6 +137,23 @@ Unchanged Supabase data model, owned by coco:
 
 ## Testing Strategy
 
-- **Unit (ported from coco):** normalise (v1 shape), sort, summarise (V16), lineLabel, showLines, date helpers.
-- **E2E (Supabase Local, both spikes):** S1 sort and stats; S3 date change and URL; Back to today; S8/S9 toggle and persistence after reload; row expand; offline banner and disabled checkboxes; empty day; highlight from `bpb:order-changed`; S7 long text without horizontal scroll.
-- **E2E (Supabase Local; failures injected with `page.route`):** the list request has the contract's query; `set_delivered` is called with `p_id`/`p_delivered`; S10 rollback and toast when it fails.
+| Level | Given / When / Then | Verifies |
+|---|---|---|
+| Unit `normalize` | Given a cache in the old v1 shape, then it reads as `Order[]` | 4.1 |
+| Unit `sortOrders` | Given open, delivered and cancelled Orders, then open come first, then delivered, then cancelled, each oldest first | 2.2 |
+| Unit `summarize` | Given open 5 and 2, delivered 3 and one cancelled (V16), then Orders 2/3 and Portions 7/10 | 3.1, 3.2, 3.3 |
+| Unit `lineLabel`, `showLines` | Given one add Line not from voice, then only its message shows; otherwise every Line shows with its mark and the mic for voice | 2.4, 2.5 |
+| Unit `date` | Given 00:30 on 22 Nov in Vietnam, then the default day is 22 Nov (S5) | 1.1 |
+| E2E | Given the sample day, when it shows, then the rows are sorted and the stats match (S1) | 2.1, 2.2, 3.1, 3.2 |
+| E2E | When the date changes with ‹ ›, the picker, or "Back to today", then the list and the page address follow (S3) | 1.3, 1.4, 1.5, 1.6 |
+| E2E | When a row is tapped, then its text expands | 2.7 |
+| E2E | Given long names and messages, then nothing scrolls sideways (S7) | 2.8 |
+| E2E | When an Order is ticked, then it moves below the Open_Orders and stays ticked after a reload; unticked, it moves back (S8, S9) | 5.1, 5.2, 5.5 |
+| E2E | Given a second tab, when the first ticks an Order, then the second shows it | 6.1 |
+| E2E | Given the phone goes offline, then the banner shows and the checkboxes are disabled | 7.1, 7.2 |
+| E2E | Given a day with no Orders, then the empty message and 0/0 show | 4.4 |
+| E2E | When `bpb:order-changed` names an Order on screen, then its row is highlighted and scrolled into view | 8.1, 8.2 |
+| E2E (failure injected) | The list request has the contract's query; `set_delivered` gets `p_id` and `p_delivered` | Contracts |
+| E2E (failure injected) | Given `set_delivered` keeps failing, when an Order is ticked, then the checkbox goes back and a Toast shows (S10) | 5.3 |
+
+**No test yet:** 1.2, 2.3, 2.6, 4.2, 4.3, 5.4, 5.6, 6.2, 6.3, 6.4, 6.5, 7.3.

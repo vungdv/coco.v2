@@ -1,37 +1,34 @@
-# Implementation Plan
+# App shell: delivery plan
 
-Each task is one vertical slice (AGENTS.md P2.1). Both spikes implement the same tasks. Each spike tracks its own progress in its README.
+Each task is one vertical slice within the app shell (AGENTS.md P2.1): from the page through the shared modules to the Backend, with its tests. Both spikes deliver the same tasks; a box is ticked when both have it.
 
-- [ ] 1. Page and config
-- [ ] 1.1 `index.html` with viewport meta (`viewport-fit=cover`), theme colour, the coco `styles.css`, and `<bpb-app>`
-  - `main.js` loads the Config and connects to Supabase, or shows "not configured"
-  - _Requirements: 1.1, 1.2, Q-UX-1_
-- [ ] 1.2 Supabase Local for development and e2e (`scripts/supabase-local.sh`): coco's schema at a pinned commit, test users, local config for both spikes
-  - Each e2e test seeds its own delivery date with coco's sample day and deletes it afterwards
-  - _Requirements: 1.1_
-- [ ] 1.3 Supabase backend, with supabase-js imported lazily
-  - _Requirements: 1.1, 1.2_
+- [x] 1. The app connects to the Backend the deployment names
+  - Through: `index.html` (viewport with `viewport-fit=cover`, `styles.css`, `<bpb-app>`) → `main.js` → `config` → `backend` (supabase-js imported lazily) → Supabase
+  - Supabase Local for development and e2e (`scripts/supabase-local.sh`): coco's schema at a pinned commit, test users, local config for both spikes; each e2e test seeds and deletes its own delivery date
+  - Without a Config, "not configured" and no Backend call
+  - Tests: unit `config`; e2e sign-in shows the day, not configured
+  - _Requirements: 1.1, 1.2, Q-SEC-4_
 
-- [ ] 2. Shared services
-- [ ] 2.1 `http`: timeout (`TIMEOUT_MS`), retry with backoff and jitter (`RETRY_TRIES`, `RETRY_BASE_MS`), `traceparent`
-  - Unit tests import the constants: attempt count, doubling backoff, last error
+- [x] 2. Every Backend call is time-limited, retried when asked, and traceable
+  - Through: `backend` → `http` (`TIMEOUT_MS`, `RETRY_TRIES`, `RETRY_BASE_MS`, `traceparent`) → `telemetry` (JSON logs with trace ids, per-op counters, no exporter)
+  - Tests: unit `http` and `telemetry`, importing the constants; e2e `traceparent` on every Backend request
   - _Requirements: Q-REL-1, Q-MNT-1_
-- [ ] 2.2 `telemetry`: JSON logs with trace ids, per-op counters, no exporter
-  - _Requirements: Q-MNT-1_
-- [ ] 2.3 `i18n`: locale store, detection, `t()`, `<html lang>`, coco catalogues
-  - Unit tests: detection order, every key translated, params
-  - _Requirements: 2.1, 2.3, 2.4, 2.5, 2.8_
-- [ ] 2.4 `date` helpers in `Asia/Ho_Chi_Minh`
-  - Unit tests: S5 day boundary, addDays, 24-hour times
-  - _Requirements: 2.6, 2.7_
 
-- [ ] 3. Shell elements
-- [ ] 3.1 `<bpb-app>` switching screens by session state, with footer and `#/health`
+- [x] 3. Every screen in Vietnamese or English
+  - Through: `<bpb-lang-switch>` → `i18n` (locale store, detection, `t()`, `<html lang>`, coco's catalogues) → `localStorage` `bpb:locale`; `date` in `Asia/Ho_Chi_Minh`
+  - Tests: unit `i18n` and `date`; e2e language switch
+  - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, Q-CMP-2_
+
+- [x] 4. The owner sees whether the Backend answers
+  - Through: `<bpb-app>` footer and `#/health` → `backend.ping()`
+  - Tests: e2e `#/health`
   - _Requirements: 4.1, 4.2_
-- [ ] 3.2 `<bpb-lang-switch>` and `<bpb-toast>` (`TOAST_MS`)
-  - _Requirements: 2.2, 2.3, 5.1, 5.2, 5.3_
 
-- [ ] 4. Checkpoint: unit tests and the app-shell e2e specs pass on both spikes
-  - Sign-in, not configured, health, language, no horizontal scroll when first rendered at each of `CHECKED_WIDTHS`, JS within the size budget, `traceparent` on Backend calls
-  - Layout values live in `styles.css` custom properties (`--page-max`, `--target`)
-  - _Requirements: 1.2, Q-UX-1, Q-UX-2, Q-MNT-1, Q-PERF-1, Q-MNT-3_
+- [x] 5. Features can show a Toast
+  - Through: `bpb:toast` → `<bpb-toast>` (`role="status"`, `TOAST_MS`)
+  - _Requirements: 5.1, 5.2, 5.3_
+
+- [x] 6. The page fits one hand on any screen, within the size budget
+  - Through: `<bpb-app>` screen switching by session state → `styles.css` (`--page-max`, `--target`, safe-area padding, 16 px inputs)
+  - Tests: e2e no horizontal scroll at each of `CHECKED_WIDTHS`; scorecard JS budget
+  - _Requirements: Q-UX-1, Q-UX-2, Q-PERF-1, Q-MNT-3_

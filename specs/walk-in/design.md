@@ -1,10 +1,10 @@
-# Walk-in Design Document
+# Walk-in: design
 
 ## Overview
 
 Walk-in listens for `bpb:walk-in-name` (sent by the talk bar on a right swipe, with the heard words and the date). It matches the name against the orders on screen, which it reads from the orders table's published row data (`[data-id]`, `data-name`, `data-quantity`, `data-delivered`), never from the orders store. Then it shows a native `<dialog>` with the question, the list or a form. It saves through the `add_order` and `apply_order_command` RPCs and reports the result to the row result bar through `bpb:row-result`. The pure logic is coco's `lib/walkIn.ts` and `lib/nameMatch.ts`, moved unchanged.
 
-## Architecture
+## Architecture (C4 component level)
 
 ```mermaid
 graph TD
@@ -21,8 +21,8 @@ graph TD
 - `createWalkIn(repo, getOrders, onChange, onSaved)` → `{ open(heard, date), choose(order), saveNew(name, n), saveEdit(n), close() }`, with `WalkInState { step: new | confirm | pick | edit, date, saving, error }`.
 - `nameKey(name)`, `findMatches(orders, name)`, `cleanName(heard)`.
 - `<bpb-walk-in>`: one `<dialog>`; content from templates for each step; the form reuses the edit sheet's stepper markup.
-- Stored once (R4.1): the flow keeps one Command_Id per form content and reuses it on a second save of the same content; the RPC answers `replayed`.
-- The right swipe (R1.1) is detected by the talk bar with `SWIPE_PX` from voice-commands, and only on the move that crosses it.
+- Stored once (4.1): the flow keeps one Command_Id per form content and reuses it on a second save of the same content; the RPC answers `replayed`.
+- The right swipe belongs to voice-commands (voice-commands 5); walk-in only listens for `bpb:walk-in-name`.
 
 ## Data Models
 
@@ -34,22 +34,20 @@ interface AddResult { status: 'created' | 'replayed' | 'conflict' | 'exists'; or
 
 | Use | Contract |
 |---|---|
-| Name handed over (R1.1) | DOM event `bpb:walk-in-name {heard, date}` on `window`, sent by the talk bar (voice-commands) |
-| New order (R3.6) | `POST /rest/v1/rpc/add_order {p_delivery_date, p_customer_name, p_quantity, p_command_id}` → `AddResult`. Unchanged. |
-| Edit (R3.7) | `POST /rest/v1/rpc/apply_order_command {p_order_id, p_op: 'set', p_quantity, p_command_id}` → `ApplyResult` |
-| Status → criterion | `created`, `replayed` → R3.8; `exists` → R4.2; `conflict`, `not_open`, network → R4.3 |
+| Name handed over (1.1) | DOM event `bpb:walk-in-name {heard, date}` on `window`, sent by the talk bar (voice-commands 5.1) |
+| New order (3.6) | `POST /rest/v1/rpc/add_order {p_delivery_date, p_customer_name, p_quantity, p_command_id}` → `AddResult`. Unchanged. |
+| Edit (3.7) | `POST /rest/v1/rpc/apply_order_command {p_order_id, p_op: 'set', p_quantity, p_command_id}` → `ApplyResult` |
+| Status → criterion | `created`, `replayed` → 3.8; `exists` → 4.2; `conflict`, `not_open`, network → 4.3 |
 | Day_Orders | read from the orders table's row contract `.row[data-id][data-name][data-quantity][data-delivered]` |
-| Result bar (R3.8) | DOM event `bpb:row-result {result}` on `window`, shown by row-commands |
+| Result bar (3.8) | DOM event `bpb:row-result {result}` on `window`, shown by row-commands |
 | Highlight | DOM event `bpb:order-changed {orderId}` on `window` |
-| Close on date change (R4.4) | DOM event `bpb:date-changed` on `window` |
+| Close on date change (4.4) | DOM event `bpb:date-changed` on `window` |
 
 ## Tuning Values
 
-| Name | Value | Criteria | Why / source | Code constant |
-|---|---|---|---|---|
-| Swipe_Threshold | 80 px | 1.1 | Same as the talk bar's slide-left cancel, so both feel alike; coco | `SWIPE_PX` (voice-commands/domain) |
+None of its own; the swipe's Swipe_Threshold is in voice-commands.
 
-The 1–999 and 0–999 bounds (R3.2, R3.3) are business rules, kept in requirements; the constant is `MAX_QUANTITY` in `walk-in/domain/walk-in`, and the forms keep the number in bounds with `clampQuantity(n, min)`. The 1-second result target (R3.8, F5) is an agreed outcome, also kept in requirements.
+The 1–999 and 0–999 bounds (3.2, 3.3) are business rules, kept in requirements; the constant is `MAX_QUANTITY` in `walk-in/domain/walk-in`, and the forms keep the number in bounds with `clampQuantity(n, min)`. The 1-second result target (3.8, F5) is an agreed outcome, also kept in requirements.
 
 ## Messages
 
@@ -69,5 +67,17 @@ The 1–999 and 0–999 bounds (R3.2, R3.3) are business rules, kept in requirem
 
 ## Testing Strategy
 
-- **Unit (ported):** nameKey rules (titles only leading, accents count), findMatches, every step of the flow, command id reuse.
-- **E2E (Supabase Local, fake recogniser):** new name → form → save → new row and ✓; existing name → question → Yes → edit form → save; Say again closes.
+Unit tests are ported from coco. E2E runs on Supabase Local with a fake recogniser.
+
+| Level | Given / When / Then | Verifies |
+|---|---|---|
+| Unit `nameKey`, `findMatches` | Titles are dropped only when leading; case and word order are ignored; accents count | 2.1, 2.2, 2.3, 2.4 |
+| Unit `createWalkIn` | Given no, one open, one cancelled or several matches, then the new form, the question, the cancelled question or the list | 2.1, 2.2, 2.3, 2.4 |
+| Unit `createWalkIn` | Yes or a pick opens the Edit_Form; Say again closes | 2.5, 2.6 |
+| Unit `createWalkIn` | Saving a new name that now matches asks the question; `exists` asks it for that order | 3.5, 4.2 |
+| Unit `createWalkIn` | Saving the same content again reuses its Command_Id; a failed save keeps the form | 4.1, 4.3 |
+| E2E | A new name → form → Save adds a row and ✓ | 1.1, 2.1, 3.6, 3.8 |
+| E2E | An existing name → question → Yes → Edit_Form → Save changes the total | 2.2, 2.5, 3.7 |
+| E2E | Say again closes and saves nothing | 2.6 |
+
+**No test yet:** 1.3, 3.1, 3.2, 3.3, 3.4, 3.9, 4.4, and the 1-second bound of 3.8 (RISK-8).

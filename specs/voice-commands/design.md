@@ -1,10 +1,10 @@
-# Voice Commands Design Document
+# Voice commands: design
 
 ## Overview
 
 Three parts: **speech** (a wrapper around the browser's `SpeechRecognition` with `lang = 'vi-VN'`, restarted when Safari stops on a pause), the **Talk_Bar** element (pointer gestures: hold, slide left to cancel, swipe right to hand the words to walk-in), and the **command tracker** (send, follow status by Realtime + a Status_Check every `POLL_MS`, dismiss). The web never writes orders for a voice command: it inserts a `voice_commands` row, and the Assistant does the rest (spec v3 E2). The pure parts are coco's `lib/voice.ts`, `lib/speech.ts`, `lib/commandTracker.ts` and `lib/resultText.ts`, moved unchanged.
 
-## Architecture
+## Architecture (C4 component level)
 
 ```mermaid
 graph TD
@@ -31,7 +31,7 @@ interface VoiceRepo {
 ```
 
 - `releaseOutcome(heldMs, slid, transcript) → 'send' | 'cancelled' | 'hint'` (`hint` below `MIN_HOLD_MS` or with no words), `viewOf(tracked, now)` (unclaimed after `UNCLAIMED_MS`, done entries fade after `DONE_VISIBLE_MS`), `applyUpdate(tracked, row, now)` (never backwards: `queued` < `processing` < `done` | `failed`).
-- `<bpb-talk-bar>`: `pointerdown` starts `listen(Ctor, events)` from `shared/speech` and a `MAX_HOLD_MS` timer that releases the hold (R1.7), `pointermove` tracks slide left past `SWIPE_PX` and swipe right past `SWIPE_PX` (only on the move that crosses), `pointerup` stops and decides.
+- `<bpb-talk-bar>`: `pointerdown` starts `listen(Ctor, events)` from `shared/speech` and a `MAX_HOLD_MS` timer that releases the hold (1.7), `pointermove` tracks slide left past `SWIPE_PX` (1.6) and swipe right past `SWIPE_PX`, only on the move that crosses it: with words shown, it stops listening and sends `bpb:walk-in-name` (5.1); with none, it keeps listening (5.2). `pointerup` stops and decides.
 - The backend facade gains `voiceCommands` (Supabase table + Realtime). In e2e, a stand-in plays the Assistant through its own RPCs on Supabase Local (`e2e/support/assistant.js`).
 - Voice_Enabled = `speechCtor() && config.voice === '1'`.
 
@@ -49,14 +49,14 @@ Statuses map to the requirements' words: `queued` = waiting for the Assistant, `
 
 | Use | Contract |
 |---|---|
-| Send (R1.4, R2.2) | insert into `voice_commands` `{transcript, delivery_date}` (RLS: insert own) |
-| Status_Check (R3.7) | select own `voice_commands` rows by id (RLS: select own) |
-| Drop (R3.3) | update `status` to `dismissed` where it is still `queued` (RLS); no row updated → no longer queued |
+| Send (1.4, 2.2) | insert into `voice_commands` `{transcript, delivery_date}` (RLS: insert own) |
+| Status_Check (3.7) | select own `voice_commands` rows by id (RLS: select own) |
+| Drop (3.3) | update `status` to `dismissed` where it is still `queued` (RLS); no row updated → no longer queued |
 | Live progress | Realtime `postgres_changes` UPDATE on `voice_commands` |
-| Voice_Enabled (R1.1) | `speechCtor() && config.voice === '1'` |
-| Order changed (R3.6) | DOM event `bpb:order-changed {orderId}` on `window` |
-| Name to walk-in | DOM event `bpb:walk-in-name {heard, date}` on `window` |
-| Mic denied (R2.1) | `SpeechRecognition` error `not-allowed` or `service-not-allowed` |
+| Voice_Enabled (1.1) | `speechCtor() && config.voice === '1'` |
+| Order changed (3.6) | DOM event `bpb:order-changed {orderId}` on `window` |
+| Name to walk-in (5.1) | DOM event `bpb:walk-in-name {heard, date}` on `window` |
+| Mic denied (2.1) | `SpeechRecognition` error `not-allowed` or `service-not-allowed` |
 
 The table and its RLS are unchanged (owned by coco).
 
@@ -65,7 +65,7 @@ The table and its RLS are unchanged (owned by coco).
 | Name | Value | Criteria | Why / source | Code constant |
 |---|---|---|---|---|
 | Min_Hold | 400 ms | 1.4, 1.5 | Longer than a tap, shorter than any word (E4); coco | `MIN_HOLD_MS` |
-| Swipe_Threshold | 80 px | 1.6 (and walk-in 1.1) | Clearly deliberate on a full-width bar (W16); coco | `SWIPE_PX` |
+| Swipe_Threshold | 80 px | 1.6, 5.1 | Clearly deliberate on a full-width bar (W16); coco | `SWIPE_PX` |
 | Hold_Limit | 15 s | 1.7 | Longer than any command; frees the microphone; coco | `MAX_HOLD_MS` |
 | Pickup_Timeout | 30 s | 3.2 | Longer than the Assistant's usual pick-up (E10) | `UNCLAIMED_MS` |
 | Success_Time | 5 s | 3.4 | Same as the row result bar | `DONE_VISIBLE_MS` |
@@ -100,5 +100,20 @@ The others are in `voice-commands/domain/voice`. The 500-character transcript li
 
 ## Testing Strategy
 
-- **Unit (ported):** releaseOutcome, viewOf, applyUpdate, swipedToName, tracker send/refresh/dismiss, resultText, speech restart and stop timeout with a fake recogniser.
-- **E2E (Supabase Local with `voice: "1"`, fake `SpeechRecognition` injected with `page.addInitScript`):** W1 add by voice, W16 release sends and slide cancels, W17 denied → typed field, result bar ✓ and fade.
+Unit tests are ported from coco. E2E runs on Supabase Local with `voice: "1"`, a fake `SpeechRecognition` injected with `page.addInitScript`, and the stand-in Assistant.
+
+| Level | Given / When / Then | Verifies |
+|---|---|---|
+| Unit `releaseOutcome` | Given a hold just under and at `MIN_HOLD_MS`, with and without words, or slid left, then hint, send or cancelled | 1.4, 1.5, 1.6 |
+| Unit `swipedToName` | Given a right swipe across `SWIPE_PX` with words, then the name is handed over; with no words, nothing | 5.1, 5.2 |
+| Unit `viewOf` | Queued past `UNCLAIMED_MS` shows unclaimed; done entries fade after `DONE_VISIBLE_MS` | 3.2, 3.4 |
+| Unit `applyUpdate` | Late or repeated changes never move progress backwards | 3.8 |
+| Unit `commandTracker` | Send, refresh and dismiss | 1.4, 3.3, 3.7 |
+| Unit `resultText` | Each result and error has its text | 3.4, 3.5 |
+| Unit `speech` | The recogniser restarts after a pause and stops within `STOP_TIMEOUT_MS` | 1.2 |
+| E2E | Hold, say an add command, release: the order changes and ✓ shows, then fades (W1) | 1.4, 3.1, 3.4 |
+| E2E | Release sends; slide left cancels (W16) | 1.4, 1.6 |
+| E2E | Given a denied microphone, then the typed field replaces the Talk_Bar (W17) | 2.1, 2.2 |
+| Unit (app-shell `config`) | Voice is off unless the deployment sets `"1"` | 1.1 |
+
+**No test yet:** 1.3, 1.7, 1.8, 2.3, 3.6.
