@@ -71,14 +71,14 @@ Quality requirements are usually **architecturally significant**: they shape the
 ## 5. Design, decisions and plan
 
 - **`design.md`**: use only the C4 levels you need (context, container, component). Add contracts (OpenAPI, CloudEvents, RFC 9457 errors), data models, Tuning Values (name, value, criteria, why, code constant), error handling and testing strategy. Use arc42 as a checklist, not a template.
-- **Decisions**: write one ADR (MADR format) in `docs/architecture/decisions/` for each trade-off, restructure or architecturally significant choice. ADRs are immutable: supersede an ADR instead of editing it.
+- **Decisions**: write one ADR (MADR format) in `docs/architecture/decisions/` for each trade-off, restructure or architecturally significant choice. ADRs are immutable: supersede an ADR instead of editing it. The one edit allowed is the Status line, to say which ADR supersedes it (MADR).
 - **`tasks.md`**: vertical slices within one bounded context (AGENTS.md P2). Each task names the requirement IDs it delivers.
 
 ## 6. Changing the system
 
 - **Delta first**: write a change as ADDED / MODIFIED / REMOVED / RENAMED requirements against the specs it affects (the OpenSpec style). Merge the delta into the specs in the same PR as the code, so `main` always describes the running system.
 - **Impact analysis**: before a change, trace the affected IDs through design, code and tests.
-- **Restructuring**: when a change crosses capabilities or moves a boundary, write the ADR first, then one delta per capability. Update the map. Moved requirements keep their IDs and note where they came from.
+- **Restructuring**: when a change crosses capabilities or moves a boundary, write the ADR first, then one delta per capability. Update the map. A requirement moved within a capability keeps its ID. One moved to another capability takes the next free number there, since IDs are scoped to their capability. Either way it notes where it came from ("was walk-in 1.1"), and the old ID is retired, not reused.
 - **Retiring**: a REMOVED requirement states why in the PR or ADR, and its tests are removed with it.
 
 ## 7. Self-check before approval

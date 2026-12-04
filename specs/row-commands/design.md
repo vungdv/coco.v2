@@ -132,7 +132,7 @@ Unit tests are ported from coco. They import the constants above, so their names
 | Unit `createConfirm` | Given one tap, then armed; a second tap within `CONFIRM_MS`, then confirmed; at `CONFIRM_MS` or on reset, then disarmed | 3.1, 3.2, 3.3 |
 | Unit `clampQuantity`, `canSave` | The number stays in 0–999; Save is off at the current total | 2.2, 2.5 |
 | Unit `outcome`, `rowResultText` | Each RPC status maps to its entry and text | 5.2, 5.4, 5.5, 5.6 |
-| Unit `visibleResults` | Successes go after `DONE_VISIBLE_MS`; at most `MAX_RESULTS` show | 5.3, 5.8 |
+| Unit `visibleResults` | Successes go after `DONE_VISIBLE_MS`; failures stay; at most `MAX_RESULTS` show | 5.3, 5.7, 5.8 |
 | Unit `rowTracker` | Given a Command in flight, then a second one for that order is refused; a failing send is tried `SEND_TRIES` times with the same Command_Id | 4.1, 4.2, 4.3 |
 | E2E | A horizontal slide opens the Tray, a vertical drag doesn't, and only one Tray is open (v4 R14) | 1.1, 1.3, 1.4 |
 | E2E | A delivered row doesn't slide; a cancelled row has no Huỷ (v4 F7, v4 R7) | 1.6, 1.7 |
@@ -142,4 +142,4 @@ Unit tests are ported from coco. They import the constants above, so their names
 | E2E (failure injected) | The request body is `{p_order_id, p_op, p_quantity, p_command_id}`; a failed first attempt is retried with the same `p_command_id` | 4.1, 4.2 |
 | E2E (failure injected) | Given the RPC answers `not_open`, then ⚠ says the order was already delivered or deleted | 5.4 |
 
-**No test yet:** 1.5, 2.3, 2.4, 2.7, 4.4, 5.1, 5.7, 5.9.
+**No test yet:** 1.5, 2.3, 2.4, 2.7, 4.4, 5.1, 5.9; dismissing with ✕ in 5.7.

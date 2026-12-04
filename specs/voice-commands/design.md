@@ -105,15 +105,18 @@ Unit tests are ported from coco. E2E runs on Supabase Local with `voice: "1"`, a
 | Level | Given / When / Then | Verifies |
 |---|---|---|
 | Unit `releaseOutcome` | Given a hold just under and at `MIN_HOLD_MS`, with and without words, or slid left, then hint, send or cancelled | 1.4, 1.5, 1.6 |
-| Unit `swipedToName` | Given a right swipe across `SWIPE_PX` with words, then the name is handed over; with no words, nothing | 5.1, 5.2 |
+| Unit `swipedToName` | Given a move that crosses `SWIPE_PX` to the right, then it counts once; reaching it, going left or resting past it does not | 5.1 (the threshold only) |
 | Unit `viewOf` | Queued past `UNCLAIMED_MS` shows unclaimed; done entries fade after `DONE_VISIBLE_MS` | 3.2, 3.4 |
 | Unit `applyUpdate` | Late or repeated changes never move progress backwards | 3.8 |
 | Unit `commandTracker` | Send, refresh and dismiss | 1.4, 3.3, 3.7 |
 | Unit `resultText` | Each result and error has its text | 3.4, 3.5 |
 | Unit `speech` | The recogniser restarts after a pause and stops within `STOP_TIMEOUT_MS` | 1.2 |
+| Unit `speech` | Given a recognition error other than a refused microphone, then it reports failed | 2.3 (the report, not the Toast) |
 | E2E | Hold, say an add command, release: the order changes and ✓ shows, then fades (W1) | 1.4, 3.1, 3.4 |
 | E2E | Release sends; slide left cancels (W16) | 1.4, 1.6 |
 | E2E | Given a denied microphone, then the typed field replaces the Talk_Bar (W17) | 2.1, 2.2 |
+| E2E (walk-in suite) | Say a name and swipe right: walk-in's form opens with that name | 5.1 |
+| E2E (walk-in suite) | Swipe right before any words: the bubble stays and no form opens | 5.2 |
 | Unit (app-shell `config`) | Voice is off unless the deployment sets `"1"` | 1.1 |
 
-**No test yet:** 1.3, 1.7, 1.8, 2.3, 3.6.
+**No test yet:** 1.3, 1.7, 1.8, 3.6; the Toast of 2.3; that 5.1 sends nothing to the Assistant.

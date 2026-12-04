@@ -58,7 +58,7 @@ Each capability's `design.md` describes its own flows.
 
 ## 7. Deployment view
 
-- **Deployed site:** GitHub Pages ([pages.yml](../../.github/workflows/pages.yml)) serves spike A at `/a/` and spike B at `/b/`. They use the Supabase project set in the repository variables (12-factor).
+- **Deployed site:** GitHub Pages ([pages.yml](../../.github/workflows/pages.yml)) serves `https://vungdv.github.io/coco.v2/`: a landing page and the scorecard at the root, spike A at `/coco.v2/a/` and spike B at `/coco.v2/b/`. They use the Supabase project set in the repository variables (12-factor).
 - **Local development and CI:** Supabase Local, with coco's migrations at a pinned commit. They never use a real Supabase project (ADR-0009, Q-MNT-4).
 
 ## 8. Cross-cutting concepts

@@ -23,7 +23,7 @@ describe('Name_Match', () => {
     const list = [order('1', 'Lê Hương', 7, true), order('2', 'Hương Lê'), order('3', 'Lan')]
     expect(findMatches(list, 'Lê Hương').map((o) => o.id)).toEqual(['2'])
   })
-  it('Given nothing but punctuation, Then nothing matches and the name is empty (R1.2, R1.3)', () => {
+  it('Given nothing but punctuation, Then nothing matches and the name is empty (R1.3)', () => {
     expect(findMatches([order('1', 'Lan')], ' . ')).toEqual([])
     expect(cleanName(' . ')).toBe('')
   })
@@ -130,7 +130,7 @@ describe('walk-in flow: edge cases and failures', () => {
     expect(t.walk.state).toBeNull()
     expect(t.saved).toHaveLength(1)
   })
-  it('Given no words, Then nothing opens (R1.2)', () => {
+  it('Given no words, Then nothing opens (R1.1)', () => {
     const t = setup()
     t.walk.open('  ', D)
     expect(t.walk.state).toBeNull()

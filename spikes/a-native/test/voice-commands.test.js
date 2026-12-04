@@ -56,7 +56,7 @@ describe('hold to talk (R1.4–R1.6)', () => {
   })
 })
 
-describe('swipe right to walk-in (walk-in R1.1, R1.2)', () => {
+describe('swipe right to walk-in: the threshold crossing (R5.1)', () => {
   it('Given a move that crosses the Swipe_Threshold to the right, Then it fires', () => {
     assert.equal(swipedToName(100, 100 + SWIPE_PX - 30, 100 + SWIPE_PX + 1), true)
   })

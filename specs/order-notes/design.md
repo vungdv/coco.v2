@@ -79,6 +79,7 @@ Unit tests are ported from coco. E2E runs on Supabase Local with a fake recognis
 | Unit `createNoteSheet` | Slide left keeps the previous Note (E3); nothing heard keeps it and asks again (E4) | 2.4, 2.5 |
 | Unit `createNoteSheet` | Save is off with no Note, while recording or saving (E6), and when the Note is too long (E5) | 3.1, 3.2 |
 | Unit `createNoteSheet` | Saving the same Note again reuses its Command_Id | 3.5 |
+| Unit `createNoteSheet` | Given the order was delivered or deleted meanwhile, then the sheet closes and ⚠ says so | 3.6 |
 | Unit `createNoteSheet` | A failed save keeps the sheet and the Note | 3.7 |
 | Unit `createNoteSheet` | A result arriving after the sheet closed is ignored | 3.8 |
 | E2E | Record and save: the row shows `✎` with the same total, and ✓ shows (S1) | 1.1, 1.3, 2.1, 2.2, 3.3, 3.4 |
@@ -86,4 +87,4 @@ Unit tests are ported from coco. E2E runs on Supabase Local with a fake recognis
 | E2E | Slide left keeps the old Note (S4) | 2.4 |
 | E2E | Given a blocked microphone, then only Note is disabled (S6) | 1.2 |
 
-**No test yet:** 3.6.
+**No test yet:** none.

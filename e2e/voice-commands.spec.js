@@ -19,7 +19,7 @@ test.describe('voice-commands (fake recogniser)', () => {
     await page.mouse.up()
     await expect(voiceResults(page)).toContainText('Honey = 7 portions')
     await expect(row(page, 'Honey').locator('.c-qty')).toHaveText('7')
-    await expect(row(page, 'Honey').locator('.by-voice')).toHaveCount(1) // R4.1: the line is marked as voice
+    await expect(row(page, 'Honey').locator('.by-voice')).toHaveCount(1) // orders R2.5: the line is marked as voice
   })
 
   test('Given a hold, When the finger slides left past the Swipe_Threshold and lets go, Then nothing is sent (R1.6)', async ({ page, day }) => {

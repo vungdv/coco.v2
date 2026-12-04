@@ -29,8 +29,8 @@ export const MAX_TRANSCRIPT = 500    // data model rule: the longest stored tran
 export const slidToCancel = (startX, x) => startX - x > SWIPE_PX
 
 /**
- * Walk-in R1.1: true only on the move that crosses the Swipe_Threshold to the right, so a finger resting
- * there doesn't fire later (walk-in R1.2).
+ * R5.1: true only on the move that crosses the Swipe_Threshold to the right, so a finger resting
+ * there doesn't fire again.
  * @param {number} startX @param {number} fromX @param {number} x
  */
 export const swipedToName = (startX, fromX, x) => fromX - startX <= SWIPE_PX && x - startX > SWIPE_PX

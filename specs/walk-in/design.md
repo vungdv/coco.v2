@@ -72,12 +72,14 @@ Unit tests are ported from coco. E2E runs on Supabase Local with a fake recognis
 | Level | Given / When / Then | Verifies |
 |---|---|---|
 | Unit `nameKey`, `findMatches` | Titles are dropped only when leading; case and word order are ignored; accents count | 2.1, 2.2, 2.3, 2.4 |
+| Unit `cleanName` | Given nothing but punctuation, then the name is empty | 1.3 |
+| Unit `clampQuantity` | The New_Order_Form allows 1 to 999; the Edit_Form allows 0 to 999 | 3.2, 3.3 |
 | Unit `createWalkIn` | Given no, one open, one cancelled or several matches, then the new form, the question, the cancelled question or the list | 2.1, 2.2, 2.3, 2.4 |
 | Unit `createWalkIn` | Yes or a pick opens the Edit_Form; Say again closes | 2.5, 2.6 |
 | Unit `createWalkIn` | Saving a new name that now matches asks the question; `exists` asks it for that order | 3.5, 4.2 |
 | Unit `createWalkIn` | Saving the same content again reuses its Command_Id; a failed save keeps the form | 4.1, 4.3 |
-| E2E | A new name → form → Save adds a row and ✓ | 1.1, 2.1, 3.6, 3.8 |
-| E2E | An existing name → question → Yes → Edit_Form → Save changes the total | 2.2, 2.5, 3.7 |
+| E2E | A new name → form with the name and 1 → Save adds a row and ✓ | 1.1, 2.1, 3.2, 3.6, 3.8 |
+| E2E | An existing name → question → Yes → Edit_Form at the current total → Save changes the total | 2.2, 2.5, 3.3, 3.7 |
 | E2E | Say again closes and saves nothing | 2.6 |
 
-**No test yet:** 1.3, 3.1, 3.2, 3.3, 3.4, 3.9, 4.4, and the 1-second bound of 3.8 (RISK-8).
+**No test yet:** 3.1, 3.4, 3.9, 4.4; trailing punctuation and extra spaces in 1.3; editing the name in 3.2 and the fixed name in 3.3; the 1-second bound of 3.8 (RISK-8).

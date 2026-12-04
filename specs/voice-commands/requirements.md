@@ -90,7 +90,7 @@ The ISO/IEC 25010 walk (WRITING-RULES §4). The scenarios are in `docs/architect
 | Functional suitability | The requirements above. `design.md`, Testing Strategy, maps each criterion to its tests and names those without one. |
 | Performance efficiency | Q-PERF-1 |
 | Compatibility | Q-CMP-1, Q-CMP-3 |
-| Interaction capability | Q-UX-1, Q-UX-2, Q-UX-4 |
+| Interaction capability | Q-UX-1, Q-UX-2, Q-UX-3, Q-UX-4 |
 | Reliability | Q-REL-1, Q-REL-3, Q-REL-4, Q-REL-5 |
 | Security | Q-SEC-1, Q-SEC-3, Q-SEC-6 |
 | Maintainability | Q-MNT-1, Q-MNT-2, Q-MNT-3, Q-MNT-4 |
