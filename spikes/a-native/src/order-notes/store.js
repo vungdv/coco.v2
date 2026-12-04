@@ -1,4 +1,4 @@
-// Order notes store (specs/order-notes): the note sheet flow, wired to the backend, speech and the event contracts.
+// Order notes store (docs/specs/order-notes): the note sheet flow, wired to the backend, speech and the event contracts.
 // `off` is R1.2: no speech recognition, or the microphone is blocked (by permission, or a refusal heard while recording).
 import { emit, EVENTS, on } from '../shared/events.js'
 import { listen, micPermission } from '../shared/speech.js'

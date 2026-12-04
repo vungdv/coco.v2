@@ -1,4 +1,4 @@
-// Language: saved choice, then the browser's languages, else English (specs/app-shell R2).
+// Language: saved choice, then the browser's languages, else English (docs/specs/app-shell R2).
 // `locale` is an EventTarget: elements listen to 'change' and re-translate themselves.
 import { readGlobal, writeGlobal } from '../storage.ts'
 import { en, vi, type MessageKey, type Messages } from './messages.ts'

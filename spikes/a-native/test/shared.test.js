@@ -1,4 +1,4 @@
-// specs/app-shell R1, R2; Q-REL-1, Q-MNT-1. Date and i18n tests ported from coco; http and telemetry are new.
+// docs/specs/app-shell R1, R2; Q-REL-1, Q-MNT-1. Date and i18n tests ported from coco; http and telemetry are new.
 import './helpers.js'
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'

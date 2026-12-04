@@ -1,4 +1,4 @@
-// specs/walk-in: name matching and the walk-in flow (ported from coco nameMatch.test.ts and walkIn.test.ts).
+// docs/specs/walk-in: name matching and the walk-in flow (ported from coco nameMatch.test.ts and walkIn.test.ts).
 import { describe, expect, it, vi } from 'vitest'
 import { cleanName, findMatches, nameKey } from '../src/walk-in/domain/name-match.ts'
 import {

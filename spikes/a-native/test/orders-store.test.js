@@ -1,4 +1,4 @@
-// specs/orders R5, R6 (S8): the orders store keeps a tick on screen while it saves, whatever order the
+// docs/specs/orders R5, R6 (S8): the orders store keeps a tick on screen while it saves, whatever order the
 // server's answers arrive in. Realtime can report the change before the RPC itself answers.
 import './helpers.js'
 import assert from 'node:assert/strict'

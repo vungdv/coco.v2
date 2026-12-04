@@ -1,4 +1,4 @@
-// Published DOM contracts between features (specs/app-shell/2.design.md, "events").
+// Published DOM contracts between features (docs/specs/app-shell/2.design.md, "events").
 // Features never import each other; they talk through these events on `window`.
 
 export const EVENTS = Object.freeze({

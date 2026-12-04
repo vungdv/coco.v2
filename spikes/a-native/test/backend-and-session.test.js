@@ -1,4 +1,4 @@
-// specs/auth R1, R3: which screen a session shows.
+// docs/specs/auth R1, R3: which screen a session shows.
 import './helpers.js'
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'

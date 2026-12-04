@@ -1,4 +1,4 @@
-// EN / VI switch (specs/app-shell R2).
+// EN / VI switch (docs/specs/app-shell R2).
 import { locale, locales, setLocale, t } from '../../shared/i18n/index.ts'
 
 export class BpbLangSwitch extends HTMLElement {

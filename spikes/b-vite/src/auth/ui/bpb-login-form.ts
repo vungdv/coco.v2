@@ -1,4 +1,4 @@
-// Sign-in form (specs/auth R2). A native <form>: the browser checks `required` and `type=email`.
+// Sign-in form (docs/specs/auth R2). A native <form>: the browser checks `required` and `type=email`.
 import { $, template } from '../../shared/dom.ts'
 import { applyI18n, locale, t, type MessageKey } from '../../shared/i18n/index.ts'
 import type { SessionStore } from '../session.ts'

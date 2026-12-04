@@ -1,4 +1,4 @@
-// specs/orders R2, R3. Ported from coco lib/orders.test.ts.
+// docs/specs/orders R2, R3. Ported from coco lib/orders.test.ts.
 import { describe, expect, it } from 'vitest'
 import { lineLabel, normalize, showLines, sortOrders, summarize, type LineOp, type OrderLine } from '../src/orders/domain/orders.ts'
 

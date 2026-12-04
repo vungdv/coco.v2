@@ -19,7 +19,7 @@ Generate a technical design document based on approved requirements. This is Pha
 
 ### Initial Generation
 
-1. **Read requirements** from `specs/{feature}/1.requirements.md`
+1. **Read requirements** from `docs/specs/{feature}/1.requirements.md`
 2. **Research codebase** if needed:
    - Identify existing patterns and conventions
    - Check existing project standards if available
@@ -31,7 +31,7 @@ Generate a technical design document based on approved requirements. This is Pha
    - Data Models (with validation rules)
    - Error Handling (recovery strategies)
    - Testing Strategy
-4. **Write file** to `specs/{feature}/2.design.md`
+4. **Write file** to `docs/specs/{feature}/2.design.md`
 5. **Ask for approval**: "Does the design look good? If so, we can move on to the implementation plan."
 
 ### Update Flow
@@ -60,7 +60,7 @@ Generate a technical design document based on approved requirements. This is Pha
    - Specify recovery strategies
 
 5. **Tuning Values**
-   - Every value kept out of requirements (see `specs/WRITING-RULES.md`) gets a row: name, value, criteria, why, code constant
+   - Every value kept out of requirements (see `docs/WRITING-RULES.md`) gets a row: name, value, criteria, why, code constant
 
 6. **Approval Gate**
    - Do NOT proceed to Tasks phase without explicit approval
@@ -68,7 +68,7 @@ Generate a technical design document based on approved requirements. This is Pha
 
 ## Output
 
-- **File**: `specs/{feature-name}/2.design.md`
+- **File**: `docs/specs/{feature-name}/2.design.md`
 - **Approval Prompt**: "Does the design look good? If so, we can move on to the implementation plan."
 
 ## Design Sections Checklist

@@ -1,4 +1,4 @@
-// Set a password from an invite or recovery email (specs/auth R3). The browser enforces minlength.
+// Set a password from an invite or recovery email (docs/specs/auth R3). The browser enforces minlength.
 import { $, template } from '../../shared/dom.ts'
 import { applyI18n, locale, t } from '../../shared/i18n/index.ts'
 import type { SessionStore } from '../session.ts'

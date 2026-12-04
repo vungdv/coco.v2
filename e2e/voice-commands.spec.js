@@ -1,4 +1,4 @@
-// specs/voice-commands, against Supabase Local with a fake recogniser: hold, speak, let go. The stand-in
+// docs/specs/voice-commands, against Supabase Local with a fake recogniser: hold, speak, let go. The stand-in
 // Assistant (support/assistant.js) applies it through coco's Assistant RPCs; the result comes back over Realtime.
 import { MIN_HOLD_MS, SWIPE_PX } from '../spikes/a-native/src/voice-commands/domain/voice.js'
 import { expect, openApp, row, test } from './support/fixtures.js'

@@ -1,12 +1,12 @@
 # Bếp Phương Bắc: architecture
 
-The architect's view of the order screen, in the order of [arc42](https://arc42.org/)'s twelve sections. The product view (goals, users, story map, capabilities) is in [specs/README.md](../../specs/README.md). How both are written and changed is in [specs/WRITING-RULES.md](../../specs/WRITING-RULES.md).
+The architect's view of the order screen, in the order of [arc42](https://arc42.org/)'s twelve sections. The product view (goals, users, story map, capabilities) is in [docs/specs/README.md](../specs/README.md). How both are written and changed is in [docs/WRITING-RULES.md](../WRITING-RULES.md).
 
 A section that is short here points to where its content lives. arc42 is a checklist, not a template (WRITING-RULES §5).
 
 ## 1. Introduction and goals
 
-The goal, the users and the story map are in [specs/README.md](../../specs/README.md). The top quality goals are the scenarios in §10, mainly Q-REL-2 (applied once), Q-UX-1 (one hand, any screen) and Q-SEC-1 (only staff).
+The goal, the users and the story map are in [docs/specs/README.md](../specs/README.md). The top quality goals are the scenarios in §10, mainly Q-REL-2 (applied once), Q-UX-1 (one hand, any screen) and Q-SEC-1 (only staff).
 
 ## 2. Constraints
 
@@ -42,13 +42,13 @@ One building block per capability (bounded context). Each `2.design.md` holds it
 
 | Capability | Design |
 |---|---|
-| app-shell | [2.design.md](../../specs/app-shell/2.design.md): config, backend facade, http, telemetry, i18n, toast, events |
-| auth | [2.design.md](../../specs/auth/2.design.md) |
-| orders | [2.design.md](../../specs/orders/2.design.md) |
-| row-commands | [2.design.md](../../specs/row-commands/2.design.md) |
-| order-notes | [2.design.md](../../specs/order-notes/2.design.md) |
-| walk-in | [2.design.md](../../specs/walk-in/2.design.md) |
-| voice-commands | [2.design.md](../../specs/voice-commands/2.design.md) |
+| app-shell | [2.design.md](../specs/app-shell/2.design.md): config, backend facade, http, telemetry, i18n, toast, events |
+| auth | [2.design.md](../specs/auth/2.design.md) |
+| orders | [2.design.md](../specs/orders/2.design.md) |
+| row-commands | [2.design.md](../specs/row-commands/2.design.md) |
+| order-notes | [2.design.md](../specs/order-notes/2.design.md) |
+| walk-in | [2.design.md](../specs/walk-in/2.design.md) |
+| voice-commands | [2.design.md](../specs/voice-commands/2.design.md) |
 
 The events that join capabilities are listed in app-shell's design (Events).
 
@@ -63,7 +63,7 @@ Each capability's `2.design.md` describes its own flows.
 
 ## 8. Cross-cutting concepts
 
-Shared services live in app-shell: backend facade, http (timeout and retry), telemetry (W3C Trace Context, ADR-0008), i18n and toast. See [app-shell design](../../specs/app-shell/2.design.md). The scenarios they serve are in §10.
+Shared services live in app-shell: backend facade, http (timeout and retry), telemetry (W3C Trace Context, ADR-0008), i18n and toast. See [app-shell design](../specs/app-shell/2.design.md). The scenarios they serve are in §10.
 
 ## 9. Architecture decisions
 
@@ -84,6 +84,7 @@ One MADR record per decision, in [decisions/](decisions/). ADRs are immutable: a
 | [0011](decisions/0011-apply-writing-rules-to-every-spec.md) | Apply the writing rules to every spec; the talk bar's swipe moves to voice-commands | accepted |
 | [0012](decisions/0012-architecture-view-in-arc42.md) | Quality requirements, risks and ADRs move to an arc42 architecture view | accepted |
 | [0013](decisions/0013-number-spec-files-in-reading-order.md) | Number a capability's spec files in reading order | accepted |
+| [0014](decisions/0014-specs-under-docs.md) | Keep the product view and the writing rules under `docs/`, beside the architecture view | accepted |
 
 ## 10. Quality requirements
 
@@ -104,4 +105,4 @@ Cross-cutting requirements as SEI scenarios, one file per ISO/IEC 25010 characte
 
 ## 12. Glossary
 
-Each capability has its own glossary (its ubiquitous language) in its `1.requirements.md`. The ID forms are in [specs/README.md](../../specs/README.md#ids).
+Each capability has its own glossary (its ubiquitous language) in its `1.requirements.md`. The ID forms are in [docs/specs/README.md](../specs/README.md#ids).

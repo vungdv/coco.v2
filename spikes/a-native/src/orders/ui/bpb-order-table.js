@@ -1,4 +1,4 @@
-// The order list (specs/orders R2, R5, R8). One row per order, updated by key so a row keeps its element.
+// The order list (docs/specs/orders R2, R5, R8). One row per order, updated by key so a row keeps its element.
 // Published row contract (used by row-commands without importing this file):
 //   .slide[data-slide=id] > .row[data-id][data-name][data-quantity][data-delivered]
 import { formatTime } from '../../shared/date.js'
@@ -34,7 +34,7 @@ const linesView = template(`<ul class="msg lines"></ul>`)
 const lineView = template(`<li><b class="delta"></b> <span class="text"></span> <time class="time"></time></li>`)
 const micView = template(`<span class="by-voice" role="img"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></span>`)
 
-export const HIGHLIGHT_MS = 2_500 // Highlight_Time (specs/orders design)
+export const HIGHLIGHT_MS = 2_500 // Highlight_Time (docs/specs/orders design)
 
 export class BpbOrderTable extends HTMLElement {
   /** @type {Order[]} */

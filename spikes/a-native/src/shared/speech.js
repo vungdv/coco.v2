@@ -1,5 +1,5 @@
 // Browser speech to text (Web Speech API, vi-VN), shared by voice-commands and order-notes.
-// Moved from coco lib/speech.ts without behaviour changes (specs/voice-commands design).
+// Moved from coco lib/speech.ts without behaviour changes (docs/specs/voice-commands design).
 
 /**
  * @typedef {{ readonly isFinal: boolean, readonly 0: { transcript: string } }} RecognitionResult
@@ -16,7 +16,7 @@
  * @typedef {{ stop(): Promise<string>, abort(): void }} Recording
  */
 
-// Tuning Values (specs/voice-commands design)
+// Tuning Values (docs/specs/voice-commands design)
 export const STOP_TIMEOUT_MS = 2_000 // some browsers never end a stopped recognition: give up waiting after this
 
 /** The browser's recogniser, or null when it has none. @returns {RecognitionCtor | null} */

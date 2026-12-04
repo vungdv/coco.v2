@@ -1,4 +1,4 @@
-// The orders screen (specs/orders): offline banner, date bar, stats, then skeleton / error / empty / table.
+// The orders screen (docs/specs/orders): offline banner, date bar, stats, then skeleton / error / empty / table.
 import { todayVN } from '../../shared/date.js'
 import { template } from '../../shared/dom.js'
 import { applyI18n, locale, t } from '../../shared/i18n/index.js'
@@ -6,7 +6,7 @@ import { setDate } from '../store.js'
 import './bpb-date-bar.js'
 import './bpb-order-table.js'
 
-export const SKELETON_ROWS = 5 // placeholder rows while a day loads (specs/orders design, Tuning Values)
+export const SKELETON_ROWS = 5 // placeholder rows while a day loads (docs/specs/orders design, Tuning Values)
 const SKELETON_ROW = '<div class="row skel"><span class="bar"></span><span class="bar"></span><span class="bar"></span></div>'
 
 const view = template(`

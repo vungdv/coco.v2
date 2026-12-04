@@ -1,4 +1,4 @@
-// specs/row-commands, against Supabase Local: slide or use the keyboard button, then Edit, Cancel (two taps) or Delete.
+// docs/specs/row-commands, against Supabase Local: slide or use the keyboard button, then Edit, Cancel (two taps) or Delete.
 import { expect, openApp, rowResults, openCommands, row, settled, slide, stats, test } from './support/fixtures.js'
 
 const tray = (page, name) => slide(page, name).locator('.tray')

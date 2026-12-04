@@ -7,9 +7,9 @@ Execute implementation tasks from an approved 3.tasks.md file. This is the post-
 ## Preconditions
 
 - All three spec files exist:
-  - `specs/{feature}/1.requirements.md`
-  - `specs/{feature}/2.design.md`
-  - `specs/{feature}/3.tasks.md`
+  - `docs/specs/{feature}/1.requirements.md`
+  - `docs/specs/{feature}/2.design.md`
+  - `docs/specs/{feature}/3.tasks.md`
 - Tasks have been approved by user
 
 ## Trigger Conditions

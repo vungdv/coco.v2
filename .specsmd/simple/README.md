@@ -84,7 +84,7 @@ Or ask: "What's the next task for user-auth?"
 ## Output Structure
 
 ```text
-specs/
+docs/specs/
 └── {feature-name}/
     ├── 1.requirements.md  # Phase 1: What to build
     ├── 2.design.md        # Phase 2: How to build it
@@ -152,7 +152,7 @@ src/flows/simple/
 | **Output** | 3 markdown files | Full artifact hierarchy |
 | **DDD Stages** | Not included | Full DDD stages in Construction |
 | **Bolts** | No concept | Time-boxed execution sessions |
-| **Hierarchy** | Flat (specs/) | Nested (intents/units/stories) |
+| **Hierarchy** | Flat (docs/specs/) | Nested (intents/units/stories) |
 | **Overhead** | Minimal | Significant structure |
 
 ## Tips for Success

@@ -1,4 +1,4 @@
-// The commands sent from this screen: send, follow, dismiss (specs/voice-commands R3).
+// The commands sent from this screen: send, follow, dismiss (docs/specs/voice-commands R3).
 // Framework-free so it can be tested with a fake repo; moved from coco lib/commandTracker.ts.
 import { applyUpdate, isPending, MAX_TRANSCRIPT, viewOf, type Tracked, type VoiceCommand, type VoiceRepo } from './domain/voice.ts'
 

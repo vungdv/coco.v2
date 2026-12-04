@@ -1,4 +1,4 @@
-// The backend facade (specs/app-shell/2.design.md). Features only see this interface, never supabase-js.
+// The backend facade (docs/specs/app-shell/2.design.md). Features only see this interface, never supabase-js.
 // Supabase's client is imported lazily: a page with no config never downloads it.
 
 /**
@@ -21,7 +21,7 @@
  */
 
 /**
- * Voice commands (specs/voice-commands design, Data Models): the web stores what was said; the Assistant applies it.
+ * Voice commands (docs/specs/voice-commands design, Data Models): the web stores what was said; the Assistant applies it.
  * @typedef {'queued' | 'processing' | 'done' | 'failed' | 'dismissed'} CommandStatus
  * @typedef {{ op?: 'add' | 'reduce' | 'set' | 'cancel' | 'delete', order_id?: string, customer_name?: string,
  *   quantity?: number, delta?: number, error?: string, detail?: string, candidates?: string[] }} CommandResult

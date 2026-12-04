@@ -1,4 +1,4 @@
-// Voice commands store (specs/voice-commands): sends commands, follows them, and decides talk bar vs typed field.
+// Voice commands store (docs/specs/voice-commands): sends commands, follows them, and decides talk bar vs typed field.
 // The date on screen comes from the app shell (getDate / showDate), so this context never imports orders.
 import type { Backend } from '../shared/backend/index.ts'
 import { emit, EVENTS } from '../shared/events.ts'

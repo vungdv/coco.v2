@@ -1,4 +1,4 @@
-// The page (specs/app-shell): one screen per session state, the footer, the health line.
+// The page (docs/specs/app-shell): one screen per session state, the footer, the health line.
 // The shell is the only place that knows every feature: it creates their stores and places their elements.
 import { $, template } from '../../shared/dom.js'
 import { applyI18n, locale, t } from '../../shared/i18n/index.js'
@@ -46,7 +46,7 @@ export class BpbApp extends HTMLElement {
   health = null
   /** @type {string} the screen on show */
   #shown = ''
-  /** Voice_Enabled (specs/voice-commands R1.1), decided at start from the config and the browser. */
+  /** Voice_Enabled (docs/specs/voice-commands R1.1), decided at start from the config and the browser. */
   voice = false
   /** @type {{ orders: OrdersStore, rows: RowCommandsStore, notes: NotesStore, walkIn: WalkInStore,
    *   voice: VoiceStore | null } | null} */

@@ -1,4 +1,4 @@
-// Voice command results (specs/voice-commands R3): Sending… → Assistant is working… → ✓ (fades) or ⚠ (stays until ✕).
+// Voice command results (docs/specs/voice-commands R3): Sending… → Assistant is working… → ✓ (fades) or ⚠ (stays until ✕).
 // A command the Assistant hasn't picked up offers "Drop".
 import { formatTime } from '../../shared/date.ts'
 import { $, renderList, template } from '../../shared/dom.ts'

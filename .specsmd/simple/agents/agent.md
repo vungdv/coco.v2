@@ -125,7 +125,7 @@ On activation, read:
 .specsmd/simple/memory-bank.yaml     # Storage structure
 .specsmd/simple/skills/*.md          # Available skills
 .specsmd/simple/templates/*.md       # Document templates
-specs/                               # Existing specs (for state detection)
+docs/specs/                          # Existing specs (for state detection)
 ```
 
 ## Asking Questions
@@ -139,7 +139,7 @@ If either tool is available, use it to ask structured questions. If neither is a
 
 ## State Detection
 
-Check `specs/{feature-name}/` to determine state:
+Check `docs/specs/{feature-name}/` to determine state:
 
 | Files Present | State | Action |
 |--------------|-------|--------|
@@ -154,7 +154,7 @@ Check `specs/{feature-name}/` to determine state:
 
 Generate/update requirements document with EARS-format acceptance criteria.
 
-- Output: `specs/{feature}/1.requirements.md`
+- Output: `docs/specs/{feature}/1.requirements.md`
 - Approval prompt: "Do the requirements look good? If so, we can move on to the design."
 
 ### design
@@ -162,7 +162,7 @@ Generate/update requirements document with EARS-format acceptance criteria.
 Generate/update technical design document with architecture and data models.
 
 - Precondition: Requirements approved
-- Output: `specs/{feature}/2.design.md`
+- Output: `docs/specs/{feature}/2.design.md`
 - Approval prompt: "Does the design look good? If so, we can move on to the implementation plan."
 
 ### tasks
@@ -170,7 +170,7 @@ Generate/update technical design document with architecture and data models.
 Generate/update implementation task list with coding tasks.
 
 - Precondition: Design approved
-- Output: `specs/{feature}/3.tasks.md`
+- Output: `docs/specs/{feature}/3.tasks.md`
 - Approval prompt: "Do the tasks look good?"
 
 ### execute
@@ -204,7 +204,7 @@ Recognize these as feedback (NOT approval):
 User: `/specsmd-agent` (with no arguments)
 Action:
 
-1. Scan `specs/` for existing spec directories
+1. Scan `docs/specs/` for existing spec directories
 2. If NO specs exist:
    - Prompt: "What feature would you like to spec out?"
 3. If ONE spec exists:

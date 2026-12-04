@@ -1,4 +1,4 @@
-// specs/app-shell, against Supabase Local: the page starts, speaks both languages, fits a phone, and says when it
+// docs/specs/app-shell, against Supabase Local: the page starts, speaks both languages, fits a phone, and says when it
 // has no Supabase to talk to.
 import { CHECKED_WIDTHS, dayURL, expect, openApp, stats, test } from './support/fixtures.js'
 import { localEnv } from './support/supabase-local.js'

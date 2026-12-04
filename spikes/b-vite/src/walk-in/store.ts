@@ -1,4 +1,4 @@
-// Walk-in store (specs/walk-in): listens for the name the talk bar hands over, runs the flow, saves through the RPCs.
+// Walk-in store (docs/specs/walk-in): listens for the name the talk bar hands over, runs the flow, saves through the RPCs.
 // The Day_Orders are read from the orders table's published row contract, never from the orders store.
 import type { Backend } from '../shared/backend/index.ts'
 import { emit, EVENTS, on } from '../shared/events.ts'
