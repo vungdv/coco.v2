@@ -19,7 +19,6 @@ const view = template(`
       <div><dt data-i18n="stats.orders"></dt><dd><span class="ol"></span><small class="ot"></small></dd></div>
       <div><dt data-i18n="stats.portions"></dt><dd><span class="pl"></span><small class="pt"></small></dd></div>
     </dl>
-    <p class="demo" hidden data-i18n="app.demoData"></p>
     <div class="card skeleton" aria-busy="true" hidden>
       ${SKELETON_ROW.repeat(SKELETON_ROWS)}
     </div>
@@ -64,7 +63,6 @@ export class BpbOrdersView extends HTMLElement {
     el('.ot').textContent = `/${sum.orders}`
     el('.pl').textContent = String(sum.portionsLeft)
     el('.pt').textContent = `/${sum.portions}`
-    el('.demo').hidden = s.backend.mode !== 'demo'
 
     const orders = s.orders
     const mode = s.loading ? 'skeleton' : s.error ? 'error' : orders.length ? 'table' : 'empty'

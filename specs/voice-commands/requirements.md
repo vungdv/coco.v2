@@ -2,7 +2,9 @@
 
 ## Introduction
 
-The chef holds a talk bar at the bottom of the screen, says a command such as "Lê Hương, 4 suất", and lets go. Speech becomes text in the browser; the text is stored as a voice command, and the Assistant (a separate system) turns it into order lines. The result bar shows what happened. The talk bar is off in production until the Assistant handles commands, and on in demo mode, where a local stand-in answers.
+The chef holds a talk bar at the bottom of the screen, says a command such as "Lê Hương, 4 suất", and lets go. Speech becomes text in the browser; the text is stored as a voice command, and the Assistant (a separate system) turns it into order lines. The result bar shows what happened. The talk bar is off until the deployment turns it on, once the Assistant handles commands.
+
+**Non-goals:** turning text into order lines (the Assistant does that); speech in languages other than Vietnamese.
 
 Source of truth: coco at commit 757badda (TalkBar.vue, TypedCommand.vue, CommandResults.vue, useVoiceCommands.ts, lib/voice.ts, lib/speech.ts, lib/commandTracker.ts, lib/voiceRepo.ts, lib/demoVoice.ts) and spec.v3.md (E1–E10, W1–W18).
 
@@ -13,7 +15,7 @@ Source of truth: coco at commit 757badda (TalkBar.vue, TypedCommand.vue, Command
 - **Transcript**: the text the browser recognises from Vietnamese speech.
 - **Voice_Command**: a stored command with its Transcript, its date and its progress: waiting for the Assistant, being worked on, done, failed, or dropped by the chef.
 - **Assistant**: the separate system that picks up waiting Voice_Commands through the Voice Command API.
-- **Voice_Enabled**: speech recognition exists in the browser AND (demo mode OR the deployment turns voice on).
+- **Voice_Enabled**: speech recognition exists in the browser AND the deployment turns voice on.
 - **Min_Hold**: the shortest hold that counts as speaking; longer than an accidental tap.
 - **Swipe_Threshold**: how far the finger must slide sideways on the Talk_Bar to cancel (left) or to hand the name to walk-in (right); far enough that holding still never triggers it.
 - **Hold_Limit**: the longest a hold may run; longer than any spoken command, short enough that a forgotten hold does not keep the microphone on.
@@ -70,3 +72,18 @@ Source of truth: coco at commit 757badda (TalkBar.vue, TypedCommand.vue, Command
 #### Acceptance Criteria
 
 1. THE Voice_Commands SHALL have order lines that came from voice marked with a mic icon (shown by the orders list, Requirement 2.5 there).
+
+## Quality
+
+The ISO/IEC 25010 walk (WRITING-RULES §4). The scenarios are in `specs/quality/`.
+
+| Characteristic | Requirements |
+|---|---|
+| Performance efficiency | Q-PERF-1 |
+| Compatibility | Not stated yet (RISK-5) |
+| Interaction capability | Q-UX-1, Q-UX-2, Q-UX-4 |
+| Reliability | Q-REL-1, Q-REL-3, Q-REL-4, Q-REL-5 |
+| Security | Q-SEC-1, Q-SEC-3; speech privacy is open (RISK-2) |
+| Maintainability | Q-MNT-1, Q-MNT-2, Q-MNT-3, Q-MNT-4 |
+| Flexibility | Not applicable: runs wherever the app shell runs |
+| Safety | Not applicable: the app controls no equipment. A wrong order is a business loss, covered by reliability. |

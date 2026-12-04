@@ -6,7 +6,7 @@
   - _Requirements: 1.1, 1.2, 1.3, 1.7, 2.2, 2.5, 3.1, 3.2, 3.3, 5.2, 5.3, 5.4, 5.5, 5.6, 5.8_
 - [ ] 1.2 Port `rowTracker` with the `apply_order_command` RPC (`SEND_TRIES`, `SEND_BACKOFF_MS`) and its unit tests
   - _Requirements: 4.1, 4.2, 4.3_
-- [ ] 1.3 `apply_order_command` in the demo backend (same maths as coco's `applyLocal`)
+- [ ] 1.3 `apply_order_command`: coco's RPC, exercised on Supabase Local
   - _Requirements: 4.1_
 
 - [ ] 2. Gestures and tray
@@ -21,4 +21,4 @@
 - [ ] 3.2 `<bpb-row-results>` and the `bpb:order-changed` event
   - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 5.8, 5.9_
 
-- [ ] 4. Checkpoint: row-commands e2e passes on both spikes (demo and mocked Supabase)
+- [ ] 4. Checkpoint: row-commands e2e passes on both spikes (Supabase Local)

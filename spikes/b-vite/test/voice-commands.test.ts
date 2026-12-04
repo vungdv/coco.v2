@@ -1,8 +1,6 @@
-// specs/voice-commands: the hold decision, command tracking, wording, speech and the demo Assistant
+// specs/voice-commands: the hold decision, command tracking, wording and speech
 // (ported from coco voice.test.ts). Boundaries use the Tuning Values constants.
 import { describe, expect, it, vi } from 'vitest'
-import { applyDemo, parseDemo } from '../src/shared/backend/demo-assistant.ts'
-import type { Row } from '../src/shared/backend/demo.ts'
 import { translate, type MessageKey } from '../src/shared/i18n/index.ts'
 import { listen, speechCtor, STOP_TIMEOUT_MS, type Recognition } from '../src/shared/speech.ts'
 import { createCommandTracker } from '../src/voice-commands/command-tracker.ts'
@@ -220,35 +218,5 @@ describe('speech (R1.2, R2.1, R2.3)', () => {
       await vi.advanceTimersByTimeAsync(1)
       expect(done).toBe('Lê Hương')
     } finally { vi.useRealTimers() }
-  })
-})
-
-describe('demo Assistant (R3.4, R3.5 in demo mode)', () => {
-  const order = (name: string, qty: number, id = name): Row => ({ id, customer_name: name, delivery_date: '2026-11-28',
-    delivered: false, delivered_at: null, created_at: 'c', deleted_at: null,
-    order_lines: [{ id: `${id}1`, op: 'add', quantity: qty, requested_quantity: qty, message: '', placed_at: '1' }] })
-  const run = (transcript: string, orders = [order('Lê Hương', 7), order('Hương Giang', 2)]) =>
-    applyDemo(orders, row({ transcript }), '2')
-  const total = (o: Row) => o.order_lines.reduce((n, l) => n + l.quantity, 0)
-
-  it('Given the command forms, Then each is read', () => {
-    expect(['Lê Hương, 4 suất', 'Lê Hương thêm 2', 'Lê Hương bớt 1', 'Lê Hương, huỷ đơn', 'Lê Hương, xoá đơn']
-      .map((s) => parseDemo(s)?.op)).toEqual(['set', 'add', 'reduce', 'cancel', 'delete'])
-  })
-  it('Given an open order of 7, When set to 4, Then a voice line of −3 lands on the same order', () => {
-    const r = run('lê hương, 4 suất')
-    const o = r.orders.find((x) => x.id === 'Lê Hương')!
-    expect([total(o), r.result.delta, o.order_lines.at(-1)?.source]).toEqual([4, -3, 'voice'])
-  })
-  it('Given delete, Then the order is marked deleted; an ambiguous, unknown or unclear command changes nothing', () => {
-    expect(run('Lê Hương, xoá đơn').orders.find((o) => o.id === 'Lê Hương')?.deleted_at).toBeTruthy()
-    expect(run('Hương, huỷ đơn').result.error).toBe('ambiguous')
-    expect(run('Minh bớt 1').result.error).toBe('not_found')
-    expect(run('ừ để anh xem').result.error).toBe('not_understood')
-  })
-  it('Given an order for "Anh Minh", When "Minh Anh, 2 suất" is said, Then it is another customer', () => {
-    const r = run('Minh Anh, 2 suất', [order('Anh Minh', 8)])
-    expect(r.orders.map((o) => [o.customer_name, total(o)])).toEqual([['Anh Minh', 8], ['Minh Anh', 2]])
-    expect(run('Minh thêm 1', [order('Anh Minh', 8)]).result.quantity).toBe(9)
   })
 })

@@ -10,7 +10,7 @@
 - [x] 2. Data
 - [x] 2.1 `voiceCommands` in the Supabase backend (insert, select own, dismiss, Realtime)
   - _Requirements: 3.3, 3.7_
-- [x] 2.2 The demo stand-in Assistant (`parseDemo`) over the demo DB
+- [x] 2.2 A stand-in Assistant for e2e over the Assistant's RPCs on Supabase Local (`e2e/support/assistant.js`)
   - _Requirements: 3.4, 3.5_
 
 - [x] 3. UI

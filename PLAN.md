@@ -46,11 +46,12 @@ site/index.html         landing page + scorecard
 ```
 
 - **E2E tests** come from the requirements (Given/When/Then, P3.2). They run with a `BASE_URL` setting, so the same tests run against both spikes.
-- **Demo mode:** both spikes run without Supabase using localStorage data, as coco does, so CI is deterministic. `?demo` forces demo mode on the live site.
+- **No demo mode (decided 2026-12-04):** both spikes run only against a Supabase project; with no config they say they are not configured.
+- **Testing (decided 2026-12-04): mock the Supabase client for unit tests; Supabase Local for integration tests.** Unit tests replace the `Backend` facade with a fake. The e2e suite runs the real supabase-js against [Supabase Local](https://supabase.com/docs/guides/local-development/cli/getting-started) with coco's `supabase/` folder at a pinned commit (`scripts/supabase-local.sh`). Local development and CI never use a real Supabase project; only the deployed site is configured from the repository variables.
 - **The workflow** runs on push to `main`:
   1. Build A: copy the files and write `config.json` from repo variables.
   2. Build B: `npm ci`, `vitest`, `vite build`, size check.
-  3. Run the e2e tests against both builds, in demo mode, on a local server.
+  3. Start Supabase Local (Docker), then run the e2e tests against both builds on a local server.
   4. Upload one Pages artifact (`site/` + `a/` + `b/`) and deploy.
   - **No migrate job:** this repo never touches the database. Migrations stay in coco.
 - **One-time setup:** in the coco.v2 repo settings, set Pages source to *GitHub Actions*, and add the repo variables `SUPABASE_URL` and `SUPABASE_ANON_KEY`.

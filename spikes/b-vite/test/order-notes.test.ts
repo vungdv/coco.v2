@@ -1,11 +1,9 @@
-// specs/order-notes: the note sheet flow (ported from coco noteSheet.test.ts) and the note op in the demo backend.
+// specs/order-notes: the note sheet flow (ported from coco noteSheet.test.ts).
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   canSaveNote, createNoteSheet, NOTE_MAX_CHARS, NOTE_MAX_MS, type ApplyAnswer, type NoteCommand, type NoteResult, type NoteState,
 } from '../src/order-notes/domain/note-sheet.ts'
 import { rowResultText } from '../src/row-commands/domain/row-commands.ts'
-import { createDemoBackend } from '../src/shared/backend/demo.ts'
-import { todayVN } from '../src/shared/date.ts'
 import { translate, type MessageKey } from '../src/shared/i18n/index.ts'
 import type { SpeechEvents } from '../src/shared/speech.ts'
 
@@ -184,28 +182,5 @@ describe('saving (R3.3–R3.8)', () => {
     expect(mics[0].aborted).toBe(true)
     expect(sheet.state).toBeNull()
     expect(sent).toEqual([])
-  })
-})
-
-describe('the note on the order, demo backend (R3.3, R3.5)', () => {
-  beforeEach(() => localStorage.clear())
-  const note = { p_order_id: 'demo-1', p_op: 'note', p_quantity: null, p_command_id: 'n1', p_note: 'ít cơm' }
-  type Row = { id: string; order_lines: { op: string; quantity: number; message: string }[] }
-  type Answer = { status: string; order: { quantity: number } }
-
-  it('Given an order, When a note is added, Then its total is unchanged and the line is a note', async () => {
-    const b = createDemoBackend()
-    const before = (await b.listOrders(todayVN()) as Row[]).find((o) => o.id === 'demo-1')!
-    const r = await b.rpc<Answer>('apply_order_command', note)
-    const after = (await b.listOrders(todayVN()) as Row[]).find((o) => o.id === 'demo-1')!
-    expect(r.status).toBe('created')
-    expect(r.order.quantity).toBe(before.order_lines.reduce((n, l) => n + l.quantity, 0))
-    expect(after.order_lines.at(-1)).toMatchObject({ op: 'note', quantity: 0, message: 'ít cơm' })
-  })
-  it('Given the same note command again, Then it is a replay; with other text, a conflict', async () => {
-    const b = createDemoBackend()
-    await b.rpc('apply_order_command', note)
-    expect((await b.rpc<Answer>('apply_order_command', note)).status).toBe('replayed')
-    expect((await b.rpc<Answer>('apply_order_command', { ...note, p_note: 'khác' })).status).toBe('conflict')
   })
 })

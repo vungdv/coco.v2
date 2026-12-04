@@ -1,104 +1,119 @@
 # Spec Writing Rules
 
-These rules decide what goes in `requirements.md` and what goes in `design.md`. They apply to every feature in `specs/`. The specsmd agent loads them in the requirements and design phases.
+How we write, organise and change specs. The specsmd agent loads these rules in every phase.
 
-**In one line:** `requirements.md` says **what the user gets and why**. `design.md` says **how it works and by how much**.
+## 1. Purpose
 
-## 1. The tweak test
+A spec answers three questions for anyone who joins later:
 
-Check every number, name, format or code in an acceptance criterion with these questions, in order:
+1. **Intent**: why the capability exists, and for whom.
+2. **Context**: the constraints, sources and decisions it was built under.
+3. **Plan**: how it is designed and delivered.
 
-| # | Question | If yes |
-|---|---|---|
-| 1 | Would the chef or the owner **notice or object** if this changed a little? | Keep it in requirements. It is a business rule or an agreed outcome. |
-| 2 | Does a **standard or platform convention** already define it (WCAG, iOS/Android swipe actions, ISO dates)? | Name the standard or convention in requirements. Put the value in design. |
-| 3 | Is it only there to make the behaviour **feel right or work** (thresholds, sizes, delays, retries, names in the code)? | Move it to design.md's **Tuning Values** or **Contracts**. In requirements, describe the behaviour. |
+Specs are **living documentation** (docs-as-code): they describe the system as it runs today and change in the same PR as the code. History lives in ADRs and git.
 
-Examples:
-- 40 px → 50 px to open a tray: nobody notices, so it moves to design.
-- 999 → 99 maximum portions: orders get lost, so it stays in requirements.
-- 3 s → 4 s to confirm a delete: nobody notices, so it moves to design.
+We manage two kinds of requirement differently:
 
-## 2. What stays in requirements.md
+- **Functional**: what an end user can see and do. These belong to one capability.
+- **Quality**: security, reliability, performance, observability and so on. These cut across capabilities and often appear only as the product grows.
 
-- **Business rules:** "portions from 0 to 999", "a delivered order cannot be changed", "cancel needs a second tap".
-- **Domain terms the user knows:** order, portion, tray, business day in Vietnam time, the button labels Sửa / Huỷ / Xoá.
-- **Outcomes the user can see or feel**, including agreed targets: "each command is applied once, even when the network repeats it", "at most 150 KB of JavaScript before the list shows" (an agreed budget, M5).
-- **The meaning of each message:** "tell the chef the order was already delivered or deleted". Quote exact words only when the words themselves are the requirement, such as button labels.
-- **Trace tags to the old specs:** (R14), (F7). They are IDs, not implementation.
+## 2. Structure: big picture and decomposition
 
-## 3. What moves to design.md
-
-| Kind of detail | Requirements say (example from this repo) | Design holds |
-|---|---|---|
-| Gesture and layout sizes | "slides a row left past the Open_Threshold" | `40 px`, `10 px` direction lock, `72 px` per button |
-| Feel timings | "within the Confirm_Window", "highlight the row briefly" | `3 s`, `2.5 s`, `3.5 s` toast |
-| Retry and timeout mechanics | "try again automatically without applying the Command twice" | 3 attempts, 400 ms base backoff, 10 s timeout |
-| API, RPC and event names | "tell the orders list which order changed" | `apply_order_command`, `bpb:order-changed` |
-| Error and status codes | "IF the order was already delivered or deleted" | `not_open`, `no_open_order`, `conflict` |
-| Markup, CSS and browser APIs | "screen readers announce it", "password managers can fill it", "content stays clear of the notch" | `role="status"`, `autocomplete=…`, `viewport-fit=cover`, `Intl.DateTimeFormat` |
-| Storage and URL formats | "the selected date survives a reload and can be shared as a link" | `#/?date=YYYY-MM-DD`, `localStorage` keys |
-| Implementation identity | "each command is applied once" | Command_Id (UUID), source files, the coco commit |
-
-A glossary term that exists only for the code, such as Command_Id, also moves to design.md.
-
-## 4. Keeping criteria testable without numbers
-
-Removing a number must not make a criterion vague ("quickly", "far enough"). Use one of these instead:
-
-1. **A named quality.** Add a glossary term that says what the value is for, and put its value in design.md:
-   `**Open_Threshold**: how far a row must slide before it stays open; far enough that a scroll never opens it by accident.`
-2. **A named convention.** "THE Row_Commands SHALL reveal row actions the way mobile mail apps do", plus criteria for each part we test.
-3. **A named standard.** "THE App_Shell SHALL meet WCAG 2.2 success criterion 2.5.5 Target Size (Enhanced)" instead of "44 × 44 px".
-
-Tests still use exact values. Each Given/When/Then test comes from a criterion and imports the value from the constant that design.md names. It tests just under and just over the boundary. Retuning a value then changes one constant and one design row, and neither the requirement nor the test name.
-
-## 5. Tuning Values table in design.md
-
-Every value moved out of requirements gets one row, so nothing is lost and every number can be traced (P1.3):
-
-```markdown
-## Tuning Values
-
-| Name | Value | Criteria | Why / source | Code constant |
-|---|---|---|---|---|
-| Open_Threshold | 40 px | 1.1, 1.2 | Common swipe-action feel; coco | `OPEN_PX` |
-| Direction lock | 10 px | 1.3 | Lets vertical scroll win early (R14) | `LOCK_PX` |
-| Tray button width | 72 px | — (visual) | Above the touch-target minimum | `TRAY_BUTTON_PX` |
-| Confirm_Window | 3 s | 3.2, 3.3 | Enough time for a second tap (R5) | `CONFIRM_MS` |
+```
+specs/
+  README.md              map: goals → activities → capabilities
+  <capability>/          one bounded context
+    requirements.md      intent, context, glossary, stories, criteria
+    design.md            structure, contracts, tuning values, tests
+    tasks.md             delivery plan in vertical slices
+  quality/               cross-cutting requirements, by ISO/IEC 25010
+  decisions/             ADRs
+  WRITING-RULES.md
 ```
 
-Names, payloads and status codes of RPCs and events go under design.md's **Contracts**, not in this table.
+- **Map** (`README.md`): a user story map (Jeff Patton). Goals and user activities run across; capabilities sit under the activity they serve, with a link and status. It is the one-page big picture.
+- **Capability**: one DDD bounded context with one ubiquitous language (its Glossary), matching a module boundary in the code.
+- **Decompose** a capability when it serves more than one map activity or needs two glossaries. Split along design seams; requirements keep their IDs.
+- **Requirement**: a user story (INVEST) with acceptance criteria. Split a story that is too big to deliver in one vertical slice.
 
-## 6. Worked example: row-commands, Requirement 1
+## 3. Writing functional requirements
 
-**Before**
+- **Introduction**: the problem, the users, the source of truth, constraints and **non-goals**.
+- **Criteria**: write them in EARS form (WHEN / WHILE / IF … THE … SHALL). Each criterion must meet the ISO/IEC/IEEE 29148 qualities: necessary, unambiguous, singular, feasible, verifiable.
+- **IDs**: every requirement and criterion gets a stable ID scoped to its capability (`orders 1.2`). Never renumber, and never reuse a retired ID. Tests name the IDs they verify (BDD Given/When/Then).
+- **The tweak test** (what goes where): keep a value in `requirements.md` only if a user or the owner would notice or object if it changed a little. If a standard already defines the value, name the standard. Everything else goes to `design.md` (Tuning Values, Contracts): thresholds, timings, retries, API and event names, error codes, markup, storage formats. Replace the value with a Glossary term that says what it is for, so the criterion stays testable.
 
-> 1. WHEN the chef drags a row left and releases it more than 40 px from its start, THE Row_Commands SHALL keep the Tray open (72 px per button).
-> 2. WHEN the chef releases a row less than 40 px from its start, THE Row_Commands SHALL close the Tray.
-> 3. WHEN a drag has moved 10 px mostly vertically, THE Row_Commands SHALL let the list scroll and SHALL NOT open the Tray (R14).
-> 8. THE Row_Commands SHALL give each row a "Commands for {name}" button that opens the same Tray from the keyboard.
+## 4. Quality requirements
 
-**After**
+Quality requirements are usually **architecturally significant**: they shape the structure, and they cost the most when found late. Requirements and architecture grow together (the Twin Peaks model), so expect to find new ones.
 
-> Glossary: **Open_Threshold**: how far a row must slide before it stays open; far enough that a scroll never opens it by accident.
->
-> 1. WHEN the chef slides a row left past the Open_Threshold and lets go, THE Row_Commands SHALL keep the Tray open.
-> 2. WHEN the chef lets go of a row before the Open_Threshold, THE Row_Commands SHALL close the Tray.
-> 3. WHEN the chef's drag is mostly vertical, THE Row_Commands SHALL scroll the list and SHALL NOT open the Tray (R14).
-> 8. THE Row_Commands SHALL let a keyboard user open the same Tray on any row.
+- **Catalogue**: `specs/quality/` has one file per ISO/IEC 25010:2023 characteristic that applies, such as `security.md`, `reliability.md`, `performance.md` and `interaction.md`. Observability goes in `maintainability.md`.
+- **Form**: write each one as a quality attribute scenario (SEI): source, stimulus, environment, response, **response measure**. Give it an ID (`Q-SEC-3`).
+- **Baselines**: cite a standard instead of rewriting it:
+  - Security: OWASP ASVS (state the level) and a STRIDE threat model.
+  - Reliability and performance: SLIs and SLOs with an error budget (Google SRE).
+  - Observability: OpenTelemetry and W3C Trace Context.
+  - Accessibility: WCAG 2.2 AA.
+  - Privacy: the data protection law that applies.
+- **Link**: each capability's `requirements.md` lists the quality IDs that constrain it. Each quality requirement lists the capabilities it affects.
+- **Verify**: back every quality requirement with an automated check where we can (a fitness function: test, budget, lint or alert). Otherwise name the review that checks it.
 
-`40 px`, `10 px`, `72 px` and the button's accessible name "Commands for {name}" move to design.md (Tuning Values and Components).
+### Finding the hidden ones
 
-## 7. Self-check before asking for approval
+- **When a capability starts**: walk the 25010 characteristics. For each one, link an existing requirement, add a new one, or write "not applicable" with a reason.
+- **When the context changes**: re-walk the list. Triggers include a milestone, an incident or postmortem, a new integration or data type, more users or more data, and a new regulation.
+- **When we find a gap**: add it to `quality/`, record it as a risk or technical debt (arc42 §11) until met, and raise an ADR if it changes the structure.
 
-- [ ] Every number in requirements.md passes question 1 of the tweak test, or is a cited standard.
-- [ ] No code names in requirements.md: no backticks except quoted user-facing words.
-- [ ] Every term that replaced a number is in the Glossary, and its value is in design.md's Tuning Values.
-- [ ] Every Tuning Values row names the criteria it serves.
+## 5. Design, decisions and plan
 
-This command lists the places that need a look (each hit needs a judgement, not an automatic fix):
+- **`design.md`**: use only the C4 levels you need (context, container, component). Add contracts (OpenAPI, CloudEvents, RFC 9457 errors), data models, Tuning Values (name, value, criteria, why, code constant), error handling and testing strategy. Use arc42 as a checklist, not a template.
+- **Decisions**: write one ADR (MADR format) in `decisions/` for each trade-off, restructure or architecturally significant choice. ADRs are immutable: supersede an ADR instead of editing it.
+- **`tasks.md`**: vertical slices within one bounded context (AGENTS.md P2). Each task names the requirement IDs it delivers.
 
-```sh
-grep -nE '[0-9]+ ?(px|ms|s|seconds|KB|attempts|times)\b|`[^`]+`' specs/*/requirements.md
-```
+## 6. Changing the system
+
+- **Delta first**: write a change as ADDED / MODIFIED / REMOVED / RENAMED requirements against the specs it affects (the OpenSpec style). Merge the delta into the specs in the same PR as the code, so `main` always describes the running system.
+- **Impact analysis**: before a change, trace the affected IDs through design, code and tests.
+- **Restructuring**: when a change crosses capabilities or moves a boundary, write the ADR first, then one delta per capability. Update the map. Moved requirements keep their IDs and note where they came from.
+- **Retiring**: a REMOVED requirement states why in the PR or ADR, and its tests are removed with it.
+
+## 7. Self-check before approval
+
+- [ ] Intent, context and non-goals are clear; the map links the capability.
+- [ ] Every criterion is EARS, passes 29148 and the tweak test, and has a stable ID.
+- [ ] The 25010 walk is done, and the quality IDs are linked both ways.
+- [ ] Every structural change or trade-off has an ADR.
+- [ ] The delta is merged, and every changed ID traces to tests.
+
+## References
+
+**Purpose and structure (§1–2)**
+- Living documentation: C. Martraire, *Living Documentation*, Addison-Wesley, 2019. Docs-as-code: [Write the Docs](https://www.writethedocs.org/guide/docs-as-code/).
+- User story map: J. Patton, *User Story Mapping*, O'Reilly, 2014.
+- Bounded context: E. Evans, *Domain-Driven Design*, Addison-Wesley, 2003; [Fowler, BoundedContext](https://martinfowler.com/bliki/BoundedContext.html).
+- INVEST: [B. Wake, 2003](https://xp123.com/articles/invest-in-good-stories-and-smart-tasks/).
+
+**Functional requirements (§3)**
+- [ISO/IEC/IEEE 29148:2018](https://www.iso.org/standard/72089.html), Requirements engineering.
+- EARS: A. Mavin et al., "Easy Approach to Requirements Syntax", RE'09; [alistairmavin.com/ears](https://alistairmavin.com/ears/).
+- Given/When/Then: [Fowler](https://martinfowler.com/bliki/GivenWhenThen.html); [Gherkin reference](https://cucumber.io/docs/gherkin/reference/).
+
+**Quality requirements (§4)**
+- [ISO/IEC 25010:2023](https://www.iso.org/standard/78176.html), Product quality model.
+- Twin Peaks: B. Nuseibeh, "Weaving Together Requirements and Architectures", *IEEE Computer* 34(3), 2001.
+- ASRs: L. Chen, M. A. Babar, B. Nuseibeh, ["Characterizing Architecturally Significant Requirements"](https://eprints.lancs.ac.uk/id/eprint/64499), *IEEE Software* 30(2), 2013.
+- Quality attribute scenarios: L. Bass, P. Clements, R. Kazman, *Software Architecture in Practice*, 4th ed., Addison-Wesley, 2021.
+- Fitness functions: N. Ford, R. Parsons, P. Kua, *Building Evolutionary Architectures*, 2nd ed., O'Reilly, 2022.
+- [OWASP ASVS](https://owasp.org/www-project-application-security-verification-standard/); STRIDE: A. Shostack, *Threat Modeling*, Wiley, 2014.
+- SLOs and error budgets: [Google SRE Book, ch. 4](https://sre.google/sre-book/service-level-objectives/).
+- [OpenTelemetry](https://opentelemetry.io/docs/specs/otel/); [W3C Trace Context](https://www.w3.org/TR/trace-context/).
+- [WCAG 2.2](https://www.w3.org/TR/WCAG22/).
+
+**Design and decisions (§5)**
+- [C4 model](https://c4model.com/); [arc42](https://arc42.org/), incl. [§11 Risks and Technical Debt](https://docs.arc42.org/section-11/).
+- [OpenAPI](https://spec.openapis.org/oas/latest.html); [CloudEvents](https://cloudevents.io/); [RFC 9457 Problem Details](https://www.rfc-editor.org/rfc/rfc9457).
+- ADRs: [M. Nygard, 2011](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions); [MADR](https://adr.github.io/madr/).
+
+**Changing the system (§6)**
+- Delta specs: [OpenSpec](https://github.com/Fission-AI/OpenSpec).
+- Project principles: [AGENTS.md](../AGENTS.md).

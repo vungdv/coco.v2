@@ -4,6 +4,8 @@
 
 A walk-in customer orders at the counter. The chef holds the talk bar, says the customer's name and swipes right: the app opens a form to type the number of portions and saves the order directly, without the Assistant. If the name already has an order that day, the app asks whether it is the same customer and edits that order instead.
 
+**Non-goals:** going through the Assistant; changing delivered orders.
+
 Source of truth: coco at commit 757badda (useWalkIn.ts, lib/walkIn.ts, lib/nameMatch.ts, WalkInDialog.vue, WalkInForm.vue, WalkInQuestion.vue) and spec.v3.2.md (G1–G5, N1–N5, F1–F6, U1–U4, A1–A2).
 
 ## Glossary
@@ -65,3 +67,18 @@ Source of truth: coco at commit 757badda (useWalkIn.ts, lib/walkIn.ts, lib/nameM
 2. IF another phone has meanwhile created an order with that name, THEN THE Walk_In SHALL save nothing and ask the question for that order (U3).
 3. IF saving fails, THEN THE Walk_In SHALL keep the form open with its values and show the reason (U4).
 4. WHEN the date on screen changes, THE Walk_In SHALL close the form.
+
+## Quality
+
+The ISO/IEC 25010 walk (WRITING-RULES §4). The scenarios are in `specs/quality/`.
+
+| Characteristic | Requirements |
+|---|---|
+| Performance efficiency | Q-PERF-1, Q-PERF-2 |
+| Compatibility | Not stated yet (RISK-5) |
+| Interaction capability | Q-UX-1, Q-UX-2, Q-UX-4 |
+| Reliability | Q-REL-1, Q-REL-2, Q-REL-5 |
+| Security | Q-SEC-1, Q-SEC-3 |
+| Maintainability | Q-MNT-1, Q-MNT-2, Q-MNT-3, Q-MNT-4 |
+| Flexibility | Not applicable: runs wherever the app shell runs |
+| Safety | Not applicable: the app controls no equipment. A wrong order is a business loss, covered by reliability. |

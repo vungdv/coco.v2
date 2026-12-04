@@ -1,10 +1,25 @@
-// specs/app-shell R2, R6, R7. Date and i18n tests ported from coco; http and telemetry are new.
+// specs/app-shell R1, R2, R6, R7. Date and i18n tests ported from coco; http and telemetry are new.
 import { describe, expect, it } from 'vitest'
+import { hasBackend, voiceOn } from '../src/shared/config.ts'
 import { addDays, formatLong, formatParts, formatTime, isValidDate, todayVN } from '../src/shared/date.ts'
 import { opName, retry, RETRY_BASE_MS, RETRY_TRIES } from '../src/shared/http.ts'
 import { detectLocale, translate } from '../src/shared/i18n/index.ts'
 import { en, vi, type MessageKey } from '../src/shared/i18n/messages.ts'
 import { newTrace, record, snapshot } from '../src/shared/telemetry.ts'
+
+describe('config (R1; voice-commands R1.1)', () => {
+  const sb = { supabaseUrl: 'https://x.supabase.co', supabaseAnonKey: 'k' }
+  it('Given a Supabase address and key, Then the app connects; missing either, Then it is not configured (R1.1, R1.2)', () => {
+    expect(hasBackend(sb)).toBe(true)
+    expect(hasBackend({ supabaseUrl: sb.supabaseUrl })).toBe(false)
+    expect(hasBackend({ supabaseAnonKey: 'k', supabaseUrl: '' })).toBe(false)
+  })
+  it('Given the browser can listen, Then voice is on only when the deployment says voice "1"', () => {
+    expect(voiceOn({ ...sb, voice: '1' }, true)).toBe(true)
+    expect(voiceOn(sb, true)).toBe(false)
+    expect(voiceOn({ ...sb, voice: '1' }, false)).toBe(false)
+  })
+})
 
 describe('date (R2.6, R2.7)', () => {
   it('Given 17:30 UTC on 21 Nov, When computing today, Then Vietnam is already 22 Nov (S5)', () => {

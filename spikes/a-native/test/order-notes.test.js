@@ -1,11 +1,9 @@
-// specs/order-notes: the note sheet flow (ported from coco noteSheet.test.ts) and the note op in the demo backend.
+// specs/order-notes: the note sheet flow (ported from coco noteSheet.test.ts).
 import './helpers.js'
 import assert from 'node:assert/strict'
 import { afterEach, beforeEach, describe, it, mock } from 'node:test'
 import { canSaveNote, createNoteSheet, NOTE_MAX_CHARS, NOTE_MAX_MS } from '../src/order-notes/domain/note-sheet.js'
 import { rowResultText } from '../src/row-commands/domain/row-commands.js'
-import { createDemoBackend } from '../src/shared/backend/demo.js'
-import { todayVN } from '../src/shared/date.js'
 import { translate } from '../src/shared/i18n/index.js'
 
 const order = { id: 'o1', customer_name: 'Lê Hương', quantity: 7 }
@@ -188,26 +186,5 @@ describe('saving (R3.3–R3.8)', () => {
     assert.equal(mics[0].aborted, true)
     assert.equal(sheet.state, null)
     assert.deepEqual(sent, [])
-  })
-})
-
-describe('the note on the order, demo backend (R3.3, R3.5)', () => {
-  beforeEach(() => localStorage.clear())
-  const note = { p_order_id: 'demo-1', p_op: 'note', p_quantity: null, p_command_id: 'n1', p_note: 'ít cơm' }
-
-  it('Given an order, When a note is added, Then its total is unchanged and the line is a note', async () => {
-    const b = createDemoBackend()
-    const before = (await b.listOrders(todayVN())).find((o) => o.id === 'demo-1')
-    const r = await b.rpc('apply_order_command', note)
-    const after = (await b.listOrders(todayVN())).find((o) => o.id === 'demo-1')
-    assert.equal(r.status, 'created')
-    assert.equal(r.order.quantity, before.order_lines.reduce((n, l) => n + l.quantity, 0))
-    assert.partialDeepStrictEqual(after.order_lines.at(-1), { op: 'note', quantity: 0, message: 'ít cơm' })
-  })
-  it('Given the same note command again, Then it is a replay; with other text, a conflict', async () => {
-    const b = createDemoBackend()
-    await b.rpc('apply_order_command', note)
-    assert.equal((await b.rpc('apply_order_command', note)).status, 'replayed')
-    assert.equal((await b.rpc('apply_order_command', { ...note, p_note: 'khác' })).status, 'conflict')
   })
 })

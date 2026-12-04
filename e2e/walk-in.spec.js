@@ -1,6 +1,6 @@
-// specs/walk-in, demo mode with a fake recogniser: say the name, swipe right, fill in the number, save.
+// specs/walk-in, against Supabase Local with a fake recogniser: say the name, swipe right, fill in the number, save.
 import { SWIPE_PX } from '../spikes/a-native/src/voice-commands/domain/voice.js'
-import { expect, rowResults, row, stats, test } from './support/fixtures.js'
+import { expect, openApp, rowResults, row, stats, test } from './support/fixtures.js'
 import { fakeSpeech, press, say } from './support/speech.js'
 
 /** Hold the talk bar, say a name, swipe right past the Swipe_Threshold. */
@@ -11,11 +11,10 @@ async function sayName(page, name) {
   await page.mouse.up()
 }
 
-test.describe('walk-in (demo mode, fake recogniser)', () => {
-  test.beforeEach(async ({ page }) => {
+test.describe('walk-in (fake recogniser)', () => {
+  test.beforeEach(async ({ page, day }) => {
     await fakeSpeech(page)
-    await page.goto('./?demo')
-    await expect(stats(page).first()).toHaveText('3/3')
+    await openApp(page, day)
   })
 
   test('Given a new name, When the form is saved, Then a new order appears and the result bar reports it (R1.1, R2.1, R3.2, R3.6, R3.8)', async ({ page }) => {

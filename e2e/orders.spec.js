@@ -1,11 +1,8 @@
-// specs/orders, demo mode: the day's list, delivering, moving between days, and other tabs keeping up.
-import { expect, row, stats, test } from './support/fixtures.js'
+// specs/orders, against Supabase Local: the day's list, delivering, moving between days, and other tabs keeping up.
+import { expect, openApp, row, stats, test } from './support/fixtures.js'
 
-test.describe('orders (demo mode)', () => {
-  test.beforeEach(async ({ page }) => {
-    await page.goto('./?demo')
-    await expect(stats(page).first()).toHaveText('3/3')
-  })
+test.describe('orders', () => {
+  test.beforeEach(async ({ page, day }) => { await openApp(page, day) })
 
   test('Given the day, Then open orders come first by time and the cancelled one is last (R2.2)', async ({ page }) => {
     await expect(page.locator('.slide > .row .n')).toHaveText(['Honey', 'Chị Lan', 'Anh Minh', 'Cô Hạnh'])
@@ -22,7 +19,7 @@ test.describe('orders (demo mode)', () => {
     await expect(stats(page).first()).toHaveText('3/3')
   })
 
-  test('Given today, When Next day then Back to today, Then the URL and list follow the date (R1)', async ({ page }) => {
+  test('Given a day, When Next day then Back to today, Then the URL and list follow the date (R1)', async ({ page }) => {
     const today = new URL(page.url()).hash
     await page.getByRole('button', { name: 'Next day' }).click()
     await expect(page).toHaveURL(/#\/\?date=\d{4}-\d{2}-\d{2}/)
@@ -31,7 +28,7 @@ test.describe('orders (demo mode)', () => {
     await expect(page.getByText('Today', { exact: true })).toBeVisible()
   })
 
-  test('Given two tabs, When one delivers an order, Then the other updates without a reload (R5)', async ({ page, context }) => {
+  test('Given two tabs, When one delivers an order, Then the other updates over Realtime without a reload (R5)', async ({ page, context }) => {
     const other = await context.newPage()
     await other.goto(page.url())
     await expect(stats(other).first()).toHaveText('3/3')

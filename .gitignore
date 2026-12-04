@@ -8,3 +8,8 @@ playwright-report/
 _site_e2e/
 reports/
 .vitest/
+.coco/
+.env.supabase-local
+spikes/a-native/config.json
+spikes/b-vite/.env.development.local
+spikes/b-vite/.env.local

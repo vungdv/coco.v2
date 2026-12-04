@@ -6,10 +6,13 @@
   "scripts": {
     "assemble": "sh scripts/assemble.sh",
     "serve": "node scripts/serve.mjs _site 4173",
+    "supabase:start": "sh scripts/supabase-local.sh",
+    "supabase:stop": "supabase stop --workdir .coco",
     "test:e2e": "sh scripts/e2e-site.sh && playwright test",
     "scorecard": "node scripts/scorecard.mjs"
   },
   "devDependencies": {
-    "@playwright/test": "^1.58.0"
+    "@playwright/test": "^1.58.0",
+    "supabase": "3.5.0"
   }
 }

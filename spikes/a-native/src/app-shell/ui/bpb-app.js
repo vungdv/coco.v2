@@ -59,14 +59,23 @@ export class BpbApp extends HTMLElement {
   start({ backend, fromEmailLink, voice }) {
     this.backend = backend
     this.voice = voice
-    this.session = new SessionStore(backend.auth, { demo: backend.mode === 'demo', fromEmailLink })
+    this.session = new SessionStore(backend.auth, { fromEmailLink })
     this.replaceChildren(view())
     this.querySelector('.signout')?.addEventListener('click', () => this.session.signOut())
     this.session.addEventListener('change', this.#render)
     locale.addEventListener('change', this.#render)
     this.session.init()
     this.render()
-    if (backend.mode === 'supabase') backend.ping().then((ok) => { this.health = ok; this.render() })
+    backend.ping().then((ok) => { this.health = ok; this.render() })
+  }
+
+  /** R1.2: no Supabase address or key, so there is nothing to connect to. */
+  showNotConfigured() {
+    const p = document.createElement('div')
+    p.className = 'center'
+    p.dataset.i18n = 'app.notConfigured'
+    this.replaceChildren(p)
+    applyI18n(this)
   }
 
   render() {
@@ -74,7 +83,7 @@ export class BpbApp extends HTMLElement {
     const state = this.session.state
     if (state !== this.#shown) this.#showScreen(state)
 
-    const signedIn = this.backend.mode === 'supabase' && state === 'ok'
+    const signedIn = state === 'ok'
     const status = /** @type {HTMLElement} */ (this.querySelector('.status'))
     status.hidden = !(signedIn && this.health !== null)
     status.classList.toggle('bad', this.health === false)
@@ -83,7 +92,7 @@ export class BpbApp extends HTMLElement {
 
     const healthLine = /** @type {HTMLElement} */ (this.querySelector('.health'))
     healthLine.hidden = !location.hash.startsWith('#/health')
-    healthLine.textContent = t(this.backend.mode === 'demo' ? 'health.demo' : this.health ? 'health.ok' : 'health.bad')
+    healthLine.textContent = t(this.health ? 'health.ok' : 'health.bad')
     const screen = /** @type {HTMLElement} */ (this.querySelector('.screen'))
     if (state === 'loading' || state === 'denied') applyI18n(screen)
   }

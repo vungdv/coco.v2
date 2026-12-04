@@ -70,4 +70,4 @@ The 1–999 and 0–999 bounds (R3.2, R3.3) are business rules, kept in requirem
 ## Testing Strategy
 
 - **Unit (ported):** nameKey rules (titles only leading, accents count), findMatches, every step of the flow, command id reuse.
-- **E2E (demo, fake recogniser):** new name → form → save → new row and ✓; existing name → question → Yes → edit form → save; Say again closes.
+- **E2E (Supabase Local, fake recogniser):** new name → form → save → new row and ✓; existing name → question → Yes → edit form → save; Say again closes.

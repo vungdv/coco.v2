@@ -23,6 +23,3 @@ export function readGlobal(key) {
 export function writeGlobal(key, value) {
   try { localStorage.setItem(key, value) } catch { /* ignore */ }
 }
-
-/** The storage key for a namespaced entry, e.g. to match `storage` events from other tabs. */
-export const storageKey = (key) => ns + key

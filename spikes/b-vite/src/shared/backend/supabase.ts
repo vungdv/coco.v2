@@ -45,7 +45,6 @@ export function createSupabaseBackend({ supabaseUrl, supabaseAnonKey }: { supaba
   }
 
   return {
-    mode: 'supabase',
     async listOrders(date) {
       const { data, error } = await sb.from('orders').select(ORDER_COLUMNS)
         .eq('delivery_date', date).is('deleted_at', null).order('created_at').limit(ORDERS_LIMIT)

@@ -1,10 +1,7 @@
-// specs/walk-in: name matching and the walk-in flow (ported from coco nameMatch.test.ts and walkIn.test.ts),
-// and add_order in the demo backend.
+// specs/walk-in: name matching and the walk-in flow (ported from coco nameMatch.test.ts and walkIn.test.ts).
 import './helpers.js'
 import assert from 'node:assert/strict'
-import { beforeEach, describe, it, mock } from 'node:test'
-import { createDemoBackend } from '../src/shared/backend/demo.js'
-import { todayVN } from '../src/shared/date.js'
+import { describe, it, mock } from 'node:test'
 import { cleanName, findMatches, nameKey } from '../src/walk-in/domain/name-match.js'
 import { clampQuantity, createWalkIn, MAX_QUANTITY } from '../src/walk-in/domain/walk-in.js'
 
@@ -154,17 +151,5 @@ describe('the forms keep the number in bounds (R3.2, R3.3)', () => {
   })
   it('Given the edit form, Then it allows zero, and a non-number reads as the minimum', () => {
     assert.deepEqual([clampQuantity(-1, 0), clampQuantity(0, 0), clampQuantity(Number.NaN, 0)], [0, 0, 0])
-  })
-})
-
-describe('add_order in the demo backend (R3.6, R4.1, R4.2)', () => {
-  beforeEach(() => localStorage.clear())
-  const c = { p_delivery_date: todayVN(), p_customer_name: 'Lan', p_quantity: 2, p_command_id: 'k' }
-  it('Given a new name, Then it is created once, the same command replays, and the same name answers exists', async () => {
-    const b = createDemoBackend()
-    assert.equal((await b.rpc('add_order', c)).status, 'created')
-    assert.equal((await b.rpc('add_order', c)).status, 'replayed')
-    assert.equal((await b.rpc('add_order', { ...c, p_command_id: 'k2', p_customer_name: 'lan' })).status, 'exists')
-    assert.equal((await b.listOrders(todayVN())).filter((o) => o.customer_name === 'Lan').length, 1)
   })
 })

@@ -21,20 +21,18 @@ export const openedFromEmailLink = (hash = location.hash) => /[#&]type=(invite|r
 export class SessionStore extends EventTarget {
   /**
    * @param {import('../shared/backend/index.js').AuthPort} auth
-   * @param {{ demo: boolean, fromEmailLink: boolean }} opts
+   * @param {{ fromEmailLink: boolean }} opts
    */
-  constructor(auth, { demo, fromEmailLink }) {
+  constructor(auth, { fromEmailLink }) {
     super()
     this.auth = auth
     this.fromEmailLink = fromEmailLink
     this.passwordSet = false
     /** @type {SessionState} */
-    this.state = demo ? 'ok' : 'loading'
-    this.demo = demo
+    this.state = 'loading'
   }
 
   init() {
-    if (this.demo) return
     this.auth.getUser().then((u) => this.#apply(u))
     this.auth.onChange((u) => this.#apply(u)) // token refresh is silent; a failed refresh gives null (S15)
   }

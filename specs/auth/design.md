@@ -13,7 +13,6 @@ graph TD
   setpw["&lt;bpb-set-password-form&gt;"] --> store
   store --> port[backend.auth]
   port -->|supabase-js| SA[(Supabase Auth)]
-  port -->|demo| D[always staff]
 ```
 
 ## Components and Interfaces
@@ -87,4 +86,4 @@ None. The 8-character password minimum is a rule staff see, so it stays in requi
 ## Testing Strategy
 
 - **Unit:** `stateFor` for every combination (no user, staff, not staff, email link before and after the password is set).
-- **E2E (mocked Supabase, `page.route`):** sign-in form shown with no order request (S13); wrong password message in the alert (S14); staff sign-in shows the orders (S1); non-staff sees the no-access message (S16).
+- **E2E (Supabase Local):** sign-in form shown with no order request (S13); wrong password message in the alert (S14); staff sign-in shows the orders (S1); non-staff sees the no-access message (S16).

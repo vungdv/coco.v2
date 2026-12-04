@@ -2,7 +2,7 @@
 
 ## Overview
 
-The shell is plain HTML, CSS and JavaScript with Custom Elements (Web Components). It has no UI framework. It owns the shared services every feature uses: **config**, the **backend** facade (Supabase or demo), **http** (timeout + retry), **telemetry**, **i18n** and **toast**. The page is one custom element, `<bpb-app>`, that shows the screen for the session state and places the feature elements.
+The shell is plain HTML, CSS and JavaScript with Custom Elements (Web Components). It has no UI framework. It owns the shared services every feature uses: **config**, the **backend** facade (Supabase), **http** (timeout + retry), **telemetry**, **i18n** and **toast**. The page is one custom element, `<bpb-app>`, that shows the screen for the session state and places the feature elements.
 
 This design is the same for both spikes. Only the code that sits between the source and the browser differs (see README: A = no build, B = TypeScript + Vite). Spike B gets its Config from `import.meta.env` at build time; spike A fetches `config.json` at start.
 
@@ -27,14 +27,13 @@ graph TD
   orders --> backend
   rows --> backend
   backend -->|supabase-js, lazy| Supabase[(Supabase)]
-  backend -->|localStorage| Demo[(Demo DB)]
 ```
 
 **Folder layout (both spikes):**
 
 ```
 src/
-├── main.js                 start: load config, pick backend, define elements
+├── main.js                 start: load config, connect to Supabase (or say it is not configured), define elements
 ├── shared/                 config · backend/ · http · telemetry · i18n/ · dom · events · date
 ├── app-shell/ui/           bpb-app · bpb-lang-switch · bpb-toast
 ├── auth/                   store · ui/
@@ -48,20 +47,19 @@ src/
 - **Features talk only through published contracts:** the Backend contracts (PostgREST select on `orders`, the RPCs, Realtime changes) and DOM events on `window` (`bpb:*`, see below).
 - **Stores are `EventTarget`s:** each dispatches `change`; elements subscribe in `connectedCallback` and unsubscribe in `disconnectedCallback`.
 - **Markup comes from `<template>` + `textContent`:** data is never put into `innerHTML`, so there is no XSS.
-- **Demo mode implements the same contracts** as Supabase, so features cannot tell them apart (AGENTS.md P1.3 Testing Alignment).
+- **Features never see supabase-js:** they use the `Backend` facade only, so unit tests replace it with a fake at that one boundary (see Testing Strategy).
 
 ## Components and Interfaces
 
 ### config
 
-- `loadConfig(): Promise<Config>`. A: `fetch('config.json')` (404 or empty values → demo). B: reads `import.meta.env.VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
-- The demo link (R1.3) is the query parameter `?demo` in `location.search`; it forces demo.
+- `loadConfig(): Promise<Config>`. A: `fetch('config.json')`. B: reads `import.meta.env.VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
+- `hasBackend(config)`: both values present. Without them `main` calls `<bpb-app>.showNotConfigured()` and creates no backend (R1.2).
 
 ### backend (facade)
 
 ```typescript
 interface Backend {
-  mode: 'supabase' | 'demo';
   /** GET /rest/v1/orders?select=…&delivery_date=eq.{date}&deleted_at=is.null&order=created_at&limit=500 */
   listOrders(date: string): Promise<RawOrder[]>;
   /** POST /rest/v1/rpc/{name}. Names: set_delivered, apply_order_command, add_order. */
@@ -74,8 +72,7 @@ interface Backend {
 }
 ```
 
-- `supabase.js` wraps supabase-js, which is **imported lazily** (`import()`) only in Supabase mode. Its `global.fetch` is the http module's `fetch`, so every request gets a timeout, a `traceparent` header and telemetry.
-- `demo.js` keeps a seeded DB in `localStorage` (same seed as coco, re-seeded when the day changes so the sample orders are always today's). Other tabs of the same app are told through the `storage` event. It applies `set_delivered`, `apply_order_command` and `add_order` with the same maths as `place_order_line`, and notifies `onOrdersChange` listeners after each write, as Realtime would.
+- `supabase.js` wraps supabase-js, which is **imported lazily** (`import()`), so a page with no Config never downloads it. Its `global.fetch` is the http module's `fetch`, so every request gets a timeout, a `traceparent` header and telemetry.
 
 ### http
 
@@ -85,7 +82,7 @@ interface Backend {
 ### telemetry
 
 - `newTrace(): { traceparent, traceId, spanId }` (`crypto.getRandomValues`). The header is W3C Trace Context `traceparent: 00-<32 hex trace id>-<16 hex span id>-01`.
-- `log(level, msg, fields)` → `console[level](JSON.stringify({ ts, level, msg, trace_id, span_id, ...fields }))`: one JSON object per line (R7.2, R7.3).
+- `log(level, msg, fields)` → `console[level](JSON.stringify({ ts, level, msg, trace_id, span_id, ...fields }))`: one JSON object per line (Q-MNT-1).
 - `record(op, ms, ok)` → in-memory counters `{ calls, errors, totalMs, maxMs }` per op. `snapshot()` returns them. An exporter can subscribe later (Grafana Cloud, OTLP/HTTP).
 
 ### i18n
@@ -120,15 +117,15 @@ interface Backend {
 
 ### Page and layout (`index.html`, `styles.css`)
 
-- `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">`, and the page padding adds `env(safe-area-inset-*)` on every side (R3.6).
-- `.page` and the talk bar use `max-width: var(--page-max)` and `margin: 0 auto` (R3.3).
-- Buttons, checkboxes and nav cells use `var(--target)` as their minimum size (R3.4).
-- Text inputs use a font size of at least 16 px, the size below which iOS Safari zooms on focus (R3.5).
+- `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">`, and the page padding adds `env(safe-area-inset-*)` on every side (Q-UX-1).
+- `.page` and the talk bar use `max-width: var(--page-max)` and `margin: 0 auto` (Q-UX-1).
+- Buttons, checkboxes and nav cells use `var(--target)` as their minimum size (Q-UX-2).
+- Text inputs use a font size of at least 16 px, the size below which iOS Safari zooms on focus (Q-UX-1).
 
 ## Data Models
 
 ```typescript
-interface Config { supabaseUrl?: string; supabaseAnonKey?: string } // empty → demo
+interface Config { supabaseUrl?: string; supabaseAnonKey?: string; voice?: string } // URL or key empty → not configured
 type Locale = 'en' | 'vi';
 interface OpStats { calls: number; errors: number; totalMs: number; maxMs: number }
 ```
@@ -141,24 +138,24 @@ interface OpStats { calls: number; errors: number; totalMs: number; maxMs: numbe
 
 **Config:** A reads `config.json` (`{ supabaseUrl, supabaseAnonKey }`), written by CI from the repository variables `SUPABASE_URL` and `SUPABASE_ANON_KEY`. B reads `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` at build time.
 
-**Storage:** `localStorage` key `bpb:locale` is shared, so a phone that used coco keeps its language. The orders cache (`bpb:orders:{date}`) and the demo DB are prefixed with the page path (`bpb:{pathname}:…`). coco, A and B share the origin `vungdv.github.io`, and without the prefix demo mode could show real orders cached by coco.
+**Storage:** `localStorage` key `bpb:locale` is shared, so a phone that used coco keeps its language. The orders cache (`bpb:orders:{date}`) is prefixed with the page path (`bpb:{pathname}:…`). coco, A and B share the origin `vungdv.github.io`, and without the prefix one app could show orders cached by another.
 
 ## Tuning Values
 
 | Name | Value | Criteria | Why / source | Code constant |
 |---|---|---|---|---|
-| Request_Timeout | 10 s | 6.1 | Above a slow 4G round trip, below the point where the screen feels frozen (P1.2) | `TIMEOUT_MS` (shared/http) |
-| Default retry attempts | 3 | 6.2, 6.3 | Rides out a short signal drop; features may pass their own | `RETRY_TRIES` (shared/http) |
-| Default backoff base | 400 ms | 6.2 | Waits 400 ms then 800 ms (+ up to half as jitter) | `RETRY_BASE_MS` (shared/http) |
-| Jitter | up to half the delay | 6.2 | Spreads retries from phones that failed together | `retry()` (shared/http) |
+| Request_Timeout (Q-REL-1) | 10 s | Q-REL-1 | Above a slow 4G round trip, below the point where the screen feels frozen (P1.2) | `TIMEOUT_MS` (shared/http) |
+| Default retry attempts | 3 | Q-REL-1 | Rides out a short signal drop; features may pass their own | `RETRY_TRIES` (shared/http) |
+| Default backoff base | 400 ms | Q-REL-1 | Waits 400 ms then 800 ms (+ up to half as jitter) | `RETRY_BASE_MS` (shared/http) |
+| Jitter | up to half the delay | Q-REL-1 | Spreads retries from phones that failed together | `retry()` (shared/http) |
 | Toast_Time | 3.5 s | 5.2, 5.3 | Long enough to read one short sentence; coco | `TOAST_MS` (app-shell/ui/bpb-toast) |
-| Smallest_Phone | 360 px | 3.1 | Narrowest Android phones in use; coco M1 | `CHECKED_WIDTHS[0]` (e2e/support/fixtures) |
-| Checked widths | 360, 390, 430, 768, 1280 px | 3.2 | Small Android, iPhone, large iPhone, tablet, desktop | `CHECKED_WIDTHS` (e2e/support/fixtures) |
-| Column width | 720 px | 3.3 | Keeps rows phone-like on tablets and desktops | `--page-max` (styles.css) |
-| Target size | 44 × 44 px | 3.4 | WCAG 2.2 SC 2.5.5 (Enhanced) | `--target` (styles.css) |
-| Input font size | 16 px | 3.5 | iOS Safari zooms on focus below 16 px | `.when input`, `.login input` (styles.css) |
+| Smallest_Phone (Q-UX-1) | 360 px | Q-UX-1 | Narrowest Android phones in use; coco M1 | `CHECKED_WIDTHS[0]` (e2e/support/fixtures) |
+| Checked widths | 360, 390, 430, 768, 1280 px | Q-UX-1 | Small Android, iPhone, large iPhone, tablet, desktop | `CHECKED_WIDTHS` (e2e/support/fixtures) |
+| Column width | 720 px | Q-UX-1 | Keeps rows phone-like on tablets and desktops | `--page-max` (styles.css) |
+| Target size | 44 × 44 px | Q-UX-2 | WCAG 2.2 SC 2.5.5 (Enhanced) | `--target` (styles.css) |
+| Input font size | 16 px | Q-UX-1 | iOS Safari zooms on focus below 16 px | `.when input`, `.login input` (styles.css) |
 
-The 150 KB budget (R8.1) is an agreed target, not a tuning value: it stays in requirements and is checked by `scripts/scorecard.mjs`.
+The 150 KB budget is an agreed target, not a tuning value: it is Q-PERF-1, checked by `scripts/scorecard.mjs`.
 
 ## Messages
 
@@ -166,8 +163,7 @@ Exact English words; Vietnamese is in the `vi` catalogue under the same key.
 
 | Criterion | Meaning | Key | English |
 |---|---|---|---|
-| 1.4 | The data is demo data | `app.demoData` | Showing demo data |
-| 4.1 | Demo mode | `health.demo` | Demo mode (no Supabase configured) |
+| 1.2 | Not configured | `app.notConfigured` | This app is not configured: Supabase address or key missing. |
 | 4.1 | Backend reached | `health.ok` | Supabase connected |
 | 4.1 | Backend not reached | `health.bad` | Supabase unreachable |
 | 4.2 | Backend answered | `app.connected` | Connected |
@@ -177,12 +173,20 @@ Exact English words; Vietnamese is in the `vi` catalogue under the same key.
 
 | Error | Condition | Recovery |
 |---|---|---|
-| Config missing | `config.json` 404, or empty values | Demo mode |
+| Config missing | `config.json` 404, or empty URL or key | "Not configured" message; no Backend call (R1.2) |
 | Timeout | No answer within the Request_Timeout | Abort, count as error, let the feature retry or show its error |
 | Backend down | Health read fails | Footer "Server unreachable"; `#/health` "Supabase unreachable" |
 | Storage full / blocked | `localStorage` throws | Ignore: caching is best effort |
 
 ## Testing Strategy
+
+**Decision (2026-12-04): unit tests mock the Supabase client; integration tests run against Supabase Local.** There is no demo mode: the app only runs against a Supabase project.
+
+- **Unit tests** replace the `Backend` facade (`Backend`, `AuthPort`, `VoiceRepo`) with a fake written in the test. That facade is the app's one external boundary (AGENTS.md P3.2), so stores and domain logic are checked deterministically, with no network and no supabase-js. Example: `test/orders-store.test.*`.
+- **Integration tests** are the shared Playwright suite, run with the real supabase-js against Supabase Local: the Supabase CLI's stack in Docker, with coco's `supabase/` folder (migrations, config) at a pinned commit (`scripts/supabase-local.sh`). GoTrue, PostgREST, the RPCs, row level security and Realtime are the real ones (AGENTS.md P1.3 Testing Alignment, P1.4 Dev-Prod Parity). Local development and CI never use a real Supabase project.
+  - Each test seeds a delivery date of its own (far in the future) through `place_order_line` with the service role key, and deletes it afterwards (`e2e/support/supabase-local.js`), so tests run in parallel without sharing orders.
+  - Staff sign in once through the app's form before the run (`e2e/support/global-setup.js`); tests reuse that session, since GoTrue rate-limits sign-ins. Tests of sign-in itself start signed out.
+  - A stand-in Assistant answers voice commands through the Assistant's own RPCs: `claim_voice_command`, `place_order_line` (source `voice`), `finish_voice_command` (`e2e/support/assistant.js`).
 
 ### Unit tests (Given/When/Then names)
 
@@ -190,10 +194,11 @@ Exact English words; Vietnamese is in the `vi` catalogue under the same key.
 - `http`: makes `RETRY_TRIES` attempts, backoff doubles from `RETRY_BASE_MS` with jitter, gives the last error.
 - `telemetry`: `traceparent` format; counters.
 - `date`: today in Vietnam at 00:30 local (S5), addDays, formatting.
+- `config`: connects only with both URL and key (R1); voice only when the deployment says `"1"`.
 
 ### End-to-end (Playwright, shared by both spikes)
 
-- Demo banner; `#/health`; language switch re-renders and persists; `<html lang>`; no horizontal scroll when first rendered at each of `CHECKED_WIDTHS`; JS budget; every Backend request carries `traceparent` (against a mocked Supabase).
+- Sign-in shows the day with no errors; not configured (A only: B's config is built in); `#/health`; language switch re-renders and persists; `<html lang>`; no horizontal scroll when first rendered at each of `CHECKED_WIDTHS`; JS budget; every Backend request carries `traceparent`.
 - Tests take tuning values from the constants above, never from literals, so retuning changes one constant and one row here.
 
 ### Test organisation

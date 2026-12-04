@@ -20,9 +20,9 @@
   - _Requirements: 1.2, 1.3, 1.4, 1.6_
 - [ ] 3.2 `<bpb-order-table>` with keyed rows, lines, tags, expand, checkbox
   - _Requirements: 2.1, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 5.6, 7.2_
-- [ ] 3.3 `<bpb-orders-view>` with stats, demo note, skeleton (`SKELETON_ROWS`), error, empty, offline banner
+- [ ] 3.3 `<bpb-orders-view>` with stats, skeleton (`SKELETON_ROWS`), error, empty, offline banner
   - _Requirements: 3.1, 3.2, 4.2, 4.3, 4.4, 7.1_
 - [ ] 3.4 Highlight (`HIGHLIGHT_MS`) and scroll on `bpb:order-changed`
   - _Requirements: 8.1, 8.2_
 
-- [ ] 4. Checkpoint: orders e2e passes on both spikes (demo and mocked Supabase)
+- [ ] 4. Checkpoint: orders e2e passes on both spikes (Supabase Local)

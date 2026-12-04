@@ -37,7 +37,6 @@ body {
 .stats dt { font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
 .stats dd { margin: 2px 0 0; font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .stats small { font-size: .6em; color: var(--muted); font-weight: 600; }
-.demo { margin: -6px 0 12px; color: var(--muted); font-style: italic; font-size: .85rem; text-align: center; }
 .btn {
   position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: var(--target); padding: 0 16px;
   border: 1.5px solid var(--fg); border-radius: 10px; background: transparent; color: var(--fg); font: inherit; font-weight: 600; cursor: pointer;
