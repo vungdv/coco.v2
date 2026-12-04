@@ -15,19 +15,19 @@ Goal: `specs/` describes coco as it works today, with no reference to a framewor
 ```
 specs/
 └── {feature-name}/        app-shell · auth · orders · row-commands · order-notes · walk-in · voice-commands
-    ├── requirements.md    # What to build
-    ├── design.md          # How to build it
-    └── tasks.md           # Step-by-step plan
+    ├── 1.requirements.md  # What to build
+    ├── 2.design.md        # How to build it
+    └── 3.tasks.md         # Step-by-step plan
 ```
 
 1. Install with `npx specsmd@latest install` → choose **Simple**. This adds `.specsmd/` and `/specsmd-agent`.
-2. Keep a read-only copy of coco outside this repo, pinned to one commit. Each `requirements.md` cites that commit.
+2. Keep a read-only copy of coco outside this repo, pinned to one commit. Each `1.requirements.md` cites that commit.
 3. Run `/specsmd-agent Create <feature-name> spec` once per feature, in this order:
    `app-shell` → `auth` → `orders` → `row-commands` → `order-notes` → `walk-in` → `voice-commands`
 4. Each feature goes through three gates, and you approve each one:
-   - **requirements.md**: EARS criteria merged from `spec.md` … `v4`. Where the spec and the code disagree, the **code wins**, and the difference is noted.
-   - **design.md**: describes the architecture both approaches share (from README): element tree, store, events, and published contracts (the Supabase RPCs and tables it uses, unchanged). Nothing that applies to only one approach goes here.
-   - **tasks.md**: one vertical slice per task (P2.1), each linked to the requirements it covers. Tasks don't depend on either approach, and each spike tracks which tasks it has done in its own README.
+   - **1.requirements.md**: EARS criteria merged from `spec.md` … `v4`. Where the spec and the code disagree, the **code wins**, and the difference is noted.
+   - **2.design.md**: describes the architecture both approaches share (from README): element tree, store, events, and published contracts (the Supabase RPCs and tables it uses, unchanged). Nothing that applies to only one approach goes here.
+   - **3.tasks.md**: one vertical slice per task (P2.1), each linked to the requirements it covers. Tasks don't depend on either approach, and each spike tracks which tasks it has done in its own README.
 
 **Done when:** all 7 feature folders have approved specs, and every requirement maps to at least one task.
 

@@ -15,7 +15,7 @@ Activities run left to right in the order of a working day. Capabilities sit und
 | | Set up the app | Get in | Follow the day | Change orders |
 |---|---|---|---|---|
 | **User tasks** | Connect to the backend · choose a language · check health · read short messages | Sign in · set a password from an invite · stay signed in for a shift | Pick a day · read the list and totals · tick delivered · see other phones' changes · work with a weak signal | Change an order on screen · add a note by voice · take a walk-in order · say a command to the Assistant |
-| **Capabilities** | [app-shell](app-shell/requirements.md) | [auth](auth/requirements.md) | [orders](orders/requirements.md) | [row-commands](row-commands/requirements.md) · [order-notes](order-notes/requirements.md) · [walk-in](walk-in/requirements.md) · [voice-commands](voice-commands/requirements.md) |
+| **Capabilities** | [app-shell](app-shell/1.requirements.md) | [auth](auth/1.requirements.md) | [orders](orders/1.requirements.md) | [row-commands](row-commands/1.requirements.md) · [order-notes](order-notes/1.requirements.md) · [walk-in](walk-in/1.requirements.md) · [voice-commands](voice-commands/1.requirements.md) |
 
 | Capability | Requirements | Status |
 |---|---|---|

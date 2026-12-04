@@ -30,7 +30,7 @@ graph LR
   zalo[Zalo integration] -->|writes order lines| db
 ```
 
-The data model, its RPCs and its row level security belong to coco and do not change here (ADR-0001). Each capability's `design.md` lists the contracts it uses.
+The data model, its RPCs and its row level security belong to coco and do not change here (ADR-0001). Each capability's `2.design.md` lists the contracts it uses.
 
 ## 4. Solution strategy
 
@@ -38,23 +38,23 @@ The decisions that shape the solution are ADR-0003 (web platform), ADR-0004 (no 
 
 ## 5. Building block view
 
-One building block per capability (bounded context). Each `design.md` holds its C4 component view, contracts and tuning values.
+One building block per capability (bounded context). Each `2.design.md` holds its C4 component view, contracts and tuning values.
 
 | Capability | Design |
 |---|---|
-| app-shell | [design.md](../../specs/app-shell/design.md): config, backend facade, http, telemetry, i18n, toast, events |
-| auth | [design.md](../../specs/auth/design.md) |
-| orders | [design.md](../../specs/orders/design.md) |
-| row-commands | [design.md](../../specs/row-commands/design.md) |
-| order-notes | [design.md](../../specs/order-notes/design.md) |
-| walk-in | [design.md](../../specs/walk-in/design.md) |
-| voice-commands | [design.md](../../specs/voice-commands/design.md) |
+| app-shell | [2.design.md](../../specs/app-shell/2.design.md): config, backend facade, http, telemetry, i18n, toast, events |
+| auth | [2.design.md](../../specs/auth/2.design.md) |
+| orders | [2.design.md](../../specs/orders/2.design.md) |
+| row-commands | [2.design.md](../../specs/row-commands/2.design.md) |
+| order-notes | [2.design.md](../../specs/order-notes/2.design.md) |
+| walk-in | [2.design.md](../../specs/walk-in/2.design.md) |
+| voice-commands | [2.design.md](../../specs/voice-commands/2.design.md) |
 
 The events that join capabilities are listed in app-shell's design (Events).
 
 ## 6. Runtime view
 
-Each capability's `design.md` describes its own flows.
+Each capability's `2.design.md` describes its own flows.
 
 ## 7. Deployment view
 
@@ -63,7 +63,7 @@ Each capability's `design.md` describes its own flows.
 
 ## 8. Cross-cutting concepts
 
-Shared services live in app-shell: backend facade, http (timeout and retry), telemetry (W3C Trace Context, ADR-0008), i18n and toast. See [app-shell design](../../specs/app-shell/design.md). The scenarios they serve are in §10.
+Shared services live in app-shell: backend facade, http (timeout and retry), telemetry (W3C Trace Context, ADR-0008), i18n and toast. See [app-shell design](../../specs/app-shell/2.design.md). The scenarios they serve are in §10.
 
 ## 9. Architecture decisions
 
@@ -83,10 +83,11 @@ One MADR record per decision, in [decisions/](decisions/). ADRs are immutable: a
 | [0010](decisions/0010-living-specs-structure.md) | Organise specs as map, capabilities, quality, ADRs | accepted; where quality and ADRs live superseded by ADR-0012 |
 | [0011](decisions/0011-apply-writing-rules-to-every-spec.md) | Apply the writing rules to every spec; the talk bar's swipe moves to voice-commands | accepted |
 | [0012](decisions/0012-architecture-view-in-arc42.md) | Quality requirements, risks and ADRs move to an arc42 architecture view | accepted |
+| [0013](decisions/0013-number-spec-files-in-reading-order.md) | Number a capability's spec files in reading order | accepted |
 
 ## 10. Quality requirements
 
-Cross-cutting requirements as SEI scenarios, one file per ISO/IEC 25010 characteristic that applies, in [quality/](quality/). Each capability's `requirements.md` ends with its 25010 walk, which links these IDs.
+Cross-cutting requirements as SEI scenarios, one file per ISO/IEC 25010 characteristic that applies, in [quality/](quality/). Each capability's `1.requirements.md` ends with its 25010 walk, which links these IDs.
 
 | File | Scenarios |
 |---|---|
@@ -103,4 +104,4 @@ Cross-cutting requirements as SEI scenarios, one file per ISO/IEC 25010 characte
 
 ## 12. Glossary
 
-Each capability has its own glossary (its ubiquitous language) in its `requirements.md`. The ID forms are in [specs/README.md](../../specs/README.md#ids).
+Each capability has its own glossary (its ubiquitous language) in its `1.requirements.md`. The ID forms are in [specs/README.md](../../specs/README.md#ids).

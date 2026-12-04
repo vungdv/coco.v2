@@ -22,6 +22,6 @@ Covers co-existence (sharing a phone and an origin with coco) and interoperabili
 
 | Source | Stimulus | Environment | Response | Response measure |
 |---|---|---|---|---|
-| Zalo, the Assistant, coco, or another phone | Writes to the same orders while this app is in use | coco's production Supabase project | This app reads and writes only through coco's tables, RPCs and Realtime, unchanged. Order lines are only ever appended, so no writer overwrites another's lines. The `delivered` flag is set in place, so the last write wins; every phone then converges on the server's value (Q-REL-4). | This repo has no migrations. Every Backend call is a contract listed in a `design.md`. |
+| Zalo, the Assistant, coco, or another phone | Writes to the same orders while this app is in use | coco's production Supabase project | This app reads and writes only through coco's tables, RPCs and Realtime, unchanged. Order lines are only ever appended, so no writer overwrites another's lines. The `delivered` flag is set in place, so the last write wins; every phone then converges on the server's value (Q-REL-4). | This repo has no migrations. Every Backend call is a contract listed in a `2.design.md`. |
 
 **Affects:** auth, orders, row-commands, order-notes, walk-in, voice-commands · **Verified by:** integration tests on Supabase Local with coco's migrations at a pinned commit (ADR-0009) · **Decision:** ADR-0001

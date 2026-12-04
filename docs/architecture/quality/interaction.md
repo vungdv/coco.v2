@@ -2,7 +2,7 @@
 
 Baseline: WCAG 2.2 AA, plus SC 2.5.5 Target Size (Enhanced) by choice. No automated audit yet (RISK-6).
 
-Glossary: **Smallest_Phone** is the narrowest phone screen the kitchen uses. Values are in `app-shell/design.md`, Tuning Values.
+Glossary: **Smallest_Phone** is the narrowest phone screen the kitchen uses. Values are in `app-shell/2.design.md`, Tuning Values.
 
 ### Q-UX-1: One hand, any screen
 

@@ -24,7 +24,7 @@ describe('tray actions (R1.6, R1.7)', () => {
   })
 })
 
-// Tuning values come from the constants design.md names, so retuning one never renames a test.
+// Tuning values come from the constants 2.design.md names, so retuning one never renames a test.
 describe('slide to reveal (R1.1–R1.3, R14)', () => {
   const trayPx = 3 * BUTTON_PX // Sửa, Huỷ, Xoá
   /** Drag a closed row straight left by `px`. */

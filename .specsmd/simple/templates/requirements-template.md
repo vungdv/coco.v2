@@ -1,6 +1,6 @@
 # Requirements Template
 
-Use this template when generating requirements.md for a feature spec.
+Use this template when generating 1.requirements.md for a feature spec.
 
 ---
 
@@ -70,7 +70,7 @@ Before finalizing requirements, verify each criterion passes these checks:
 | Rule | Check | Bad Example | Good Example |
 |------|-------|-------------|--------------|
 | **Singular** | One capability per criterion (no "and") | "System SHALL log and notify" | "System SHALL log" + "System SHALL notify" |
-| **Complete** | All conditions stated | "System SHALL respond quickly" | "System SHALL close the Tray when released before the Open_Threshold" (value in design.md, see `specs/WRITING-RULES.md`) |
+| **Complete** | All conditions stated | "System SHALL respond quickly" | "System SHALL close the Tray when released before the Open_Threshold" (value in 2.design.md, see `specs/WRITING-RULES.md`) |
 | **Verifiable** | Can be tested/measured | "System SHALL be user-friendly" | "System SHALL complete checkout in ≤3 clicks" |
 | **Unambiguous** | Only one interpretation | "System SHALL handle large files" | "System SHALL handle files up to 100MB" |
 | **Consistent** | No conflicts with other requirements | Req 1: "Always online" + Req 2: "Offline mode" | Reconcile or clarify conditions |
@@ -81,5 +81,5 @@ Before finalizing requirements, verify each criterion passes these checks:
 2. **2-5 acceptance criteria per requirement** - Not too few, not too many
 3. **Active voice** - "System SHALL display" not "Message is displayed"
 4. **No vague terms** - Avoid "quickly", "adequate", "user-friendly"
-5. **Objective, not technical** - Keep only numbers a user or owner would notice changing; move thresholds, timings, retries, API/event names and markup to design.md (see `specs/WRITING-RULES.md`)
+5. **Objective, not technical** - Keep only numbers a user or owner would notice changing; move thresholds, timings, retries, API/event names and markup to 2.design.md (see `specs/WRITING-RULES.md`)
 6. **One thought per criterion** - Break complex behaviors into multiple criteria

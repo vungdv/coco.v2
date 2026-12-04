@@ -17,16 +17,16 @@ Generate a requirements document for a feature using EARS (Easy Approach to Requ
 1. **Parse feature idea** from user input
 2. **Derive feature name** in kebab-case (e.g., "user-authentication")
 3. **Create directory** at `specs/{feature-name}/`
-4. **Generate requirements.md** following the template:
+4. **Generate 1.requirements.md** following the template:
    - Introduction (2-3 sentences)
    - Glossary (3-10 domain terms)
    - Requirements (3-7 user stories with EARS acceptance criteria)
-5. **Write file** to `specs/{feature-name}/requirements.md`
+5. **Write file** to `specs/{feature-name}/1.requirements.md`
 6. **Ask for approval**: "Do the requirements look good? If so, we can move on to the design."
 
 ### Update Flow (Existing Spec)
 
-1. **Read existing** `requirements.md`
+1. **Read existing** `1.requirements.md`
 2. **Apply user feedback** - modify specific sections as requested
 3. **Write updated file**
 4. **Ask for approval again**
@@ -53,11 +53,11 @@ Generate a requirements document for a feature using EARS (Easy Approach to Requ
 
 5. **Objective, Not Technical**
    - Follow `specs/WRITING-RULES.md`: apply the tweak test to every number, name and format
-   - Technical values go to design.md (Tuning Values, Contracts); requirements name the behaviour
+   - Technical values go to 2.design.md (Tuning Values, Contracts); requirements name the behaviour
 
 ## Output
 
-- **File**: `specs/{feature-name}/requirements.md`
+- **File**: `specs/{feature-name}/1.requirements.md`
 - **Approval Prompt**: "Do the requirements look good? If so, we can move on to the design."
 
 ## Example Generation

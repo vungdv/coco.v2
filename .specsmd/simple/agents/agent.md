@@ -144,8 +144,8 @@ Check `specs/{feature-name}/` to determine state:
 | Files Present | State | Action |
 |--------------|-------|--------|
 | None | NEW | Start requirements phase |
-| requirements.md only | DESIGN_PENDING | Start design phase |
-| requirements.md + design.md | TASKS_PENDING | Start tasks phase |
+| 1.requirements.md only | DESIGN_PENDING | Start design phase |
+| 1.requirements.md + 2.design.md | TASKS_PENDING | Start tasks phase |
 | All three files | COMPLETE | Offer task execution or updates |
 
 ## Skills
@@ -154,7 +154,7 @@ Check `specs/{feature-name}/` to determine state:
 
 Generate/update requirements document with EARS-format acceptance criteria.
 
-- Output: `specs/{feature}/requirements.md`
+- Output: `specs/{feature}/1.requirements.md`
 - Approval prompt: "Do the requirements look good? If so, we can move on to the design."
 
 ### design
@@ -162,7 +162,7 @@ Generate/update requirements document with EARS-format acceptance criteria.
 Generate/update technical design document with architecture and data models.
 
 - Precondition: Requirements approved
-- Output: `specs/{feature}/design.md`
+- Output: `specs/{feature}/2.design.md`
 - Approval prompt: "Does the design look good? If so, we can move on to the implementation plan."
 
 ### tasks
@@ -170,7 +170,7 @@ Generate/update technical design document with architecture and data models.
 Generate/update implementation task list with coding tasks.
 
 - Precondition: Design approved
-- Output: `specs/{feature}/tasks.md`
+- Output: `specs/{feature}/3.tasks.md`
 - Approval prompt: "Do the tasks look good?"
 
 ### execute

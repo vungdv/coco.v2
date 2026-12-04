@@ -2,7 +2,7 @@
 
 Baseline: named resilience patterns (AGENTS.md P1.2). No SLIs, SLOs or error budget yet (RISK-3).
 
-Glossary: **Request_Timeout** is how long the app waits for the Backend before giving up on a request. It is long enough for a slow 4G answer, and short enough that the screen never seems frozen. Values are in `app-shell/design.md`, Tuning Values.
+Glossary: **Request_Timeout** is how long the app waits for the Backend before giving up on a request. It is long enough for a slow 4G answer, and short enough that the screen never seems frozen. Values are in `app-shell/2.design.md`, Tuning Values.
 
 ### Q-REL-1: The Backend is slow or silent
 

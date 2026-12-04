@@ -23,12 +23,12 @@ We manage two kinds of requirement differently:
 specs/                   product view: one folder per capability, nothing else
   README.md              map: goals → activities → capabilities
   <capability>/          one bounded context
-    requirements.md      intent, context, glossary, stories, criteria
-    design.md            structure, contracts, tuning values, tests
-    tasks.md             delivery plan in vertical slices
+    1.requirements.md    intent, context, glossary, stories, criteria
+    2.design.md          structure, contracts, tuning values, tests
+    3.tasks.md           delivery plan in vertical slices
   WRITING-RULES.md
 docs/architecture/       architecture view, in arc42 order (ISO/IEC/IEEE 42010)
-  README.md              arc42 §1–12: constraints, context, building blocks → design.md
+  README.md              arc42 §1–12: constraints, context, building blocks → 2.design.md
   quality/               §10 cross-cutting requirements, by ISO/IEC 25010
   risks.md               §11 risks and technical debt
   decisions/             §9 ADRs
@@ -45,7 +45,7 @@ docs/architecture/       architecture view, in arc42 order (ISO/IEC/IEEE 42010)
 - **Introduction**: the problem, the users, the source of truth, constraints and **non-goals**.
 - **Criteria**: write them in EARS form (WHEN / WHILE / IF … THE … SHALL). Each criterion must meet the ISO/IEC/IEEE 29148 qualities: necessary, unambiguous, singular, feasible, verifiable.
 - **IDs**: every requirement and criterion gets a stable ID scoped to its capability (`orders 1.2`). Never renumber, and never reuse a retired ID. Tests name the IDs they verify (BDD Given/When/Then).
-- **The tweak test** (what goes where): keep a value in `requirements.md` only if a user or the owner would notice or object if it changed a little. If a standard already defines the value, name the standard. Everything else goes to `design.md` (Tuning Values, Contracts): thresholds, timings, retries, API and event names, error codes, markup, storage formats. Replace the value with a Glossary term that says what it is for, so the criterion stays testable.
+- **The tweak test** (what goes where): keep a value in `1.requirements.md` only if a user or the owner would notice or object if it changed a little. If a standard already defines the value, name the standard. Everything else goes to `2.design.md` (Tuning Values, Contracts): thresholds, timings, retries, API and event names, error codes, markup, storage formats. Replace the value with a Glossary term that says what it is for, so the criterion stays testable.
 
 ## 4. Quality requirements
 
@@ -59,7 +59,7 @@ Quality requirements are usually **architecturally significant**: they shape the
   - Observability: OpenTelemetry and W3C Trace Context.
   - Accessibility: WCAG 2.2 AA.
   - Privacy: the data protection law that applies.
-- **Link**: each capability's `requirements.md` lists the quality IDs that constrain it. Each quality requirement lists the capabilities it affects.
+- **Link**: each capability's `1.requirements.md` lists the quality IDs that constrain it. Each quality requirement lists the capabilities it affects.
 - **Verify**: back every quality requirement with an automated check where we can (a fitness function: test, budget, lint or alert). Otherwise name the review that checks it.
 
 ### Finding the hidden ones
@@ -70,9 +70,9 @@ Quality requirements are usually **architecturally significant**: they shape the
 
 ## 5. Design, decisions and plan
 
-- **`design.md`**: use only the C4 levels you need (context, container, component). Add contracts (OpenAPI, CloudEvents, RFC 9457 errors), data models, Tuning Values (name, value, criteria, why, code constant), error handling and testing strategy. Use arc42 as a checklist, not a template.
+- **`2.design.md`**: use only the C4 levels you need (context, container, component). Add contracts (OpenAPI, CloudEvents, RFC 9457 errors), data models, Tuning Values (name, value, criteria, why, code constant), error handling and testing strategy. Use arc42 as a checklist, not a template.
 - **Decisions**: write one ADR (MADR format) in `docs/architecture/decisions/` for each trade-off, restructure or architecturally significant choice. ADRs are immutable: supersede an ADR instead of editing it. The one edit allowed is the Status line, to say which ADR supersedes it (MADR).
-- **`tasks.md`**: vertical slices within one bounded context (AGENTS.md P2). Each task names the requirement IDs it delivers.
+- **`3.tasks.md`**: vertical slices within one bounded context (AGENTS.md P2). Each task names the requirement IDs it delivers.
 
 ## 6. Changing the system
 
