@@ -119,7 +119,7 @@ The orders screen shows what the kitchen must deliver on one day and lets staff 
 
 ## Quality
 
-The ISO/IEC 25010 walk (WRITING-RULES §4). The scenarios are in `specs/quality/`.
+The ISO/IEC 25010 walk (WRITING-RULES §4). The scenarios are in `docs/architecture/quality/`.
 
 | Characteristic | Requirements |
 |---|---|

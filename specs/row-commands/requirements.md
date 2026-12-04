@@ -91,7 +91,7 @@ When an order is already on screen, the chef changes it by sliding its row to th
 
 ## Quality
 
-The ISO/IEC 25010 walk (WRITING-RULES §4). The scenarios are in `specs/quality/`.
+The ISO/IEC 25010 walk (WRITING-RULES §4). The scenarios are in `docs/architecture/quality/`.
 
 | Characteristic | Requirements |
 |---|---|

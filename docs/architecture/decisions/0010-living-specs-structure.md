@@ -1,6 +1,6 @@
 # ADR-0010: Organise specs as a map, capabilities, a quality catalogue and ADRs
 
-- Status: accepted
+- Status: accepted; where the quality catalogue and the ADRs live is superseded by ADR-0012
 - Date: 2026-12-04
 
 ## Context and Problem Statement

@@ -83,7 +83,7 @@ Moved from walk-in 1.1 and 1.2 (ADR-0011).
 
 ## Quality
 
-The ISO/IEC 25010 walk (WRITING-RULES §4). The scenarios are in `specs/quality/`.
+The ISO/IEC 25010 walk (WRITING-RULES §4). The scenarios are in `docs/architecture/quality/`.
 
 | Characteristic | Requirements |
 |---|---|

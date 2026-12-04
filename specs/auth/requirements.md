@@ -66,7 +66,7 @@ Only kitchen staff may see or change orders. Staff sign in with an email and a p
 
 ## Quality
 
-The ISO/IEC 25010 walk (WRITING-RULES §4). The scenarios are in `specs/quality/`.
+The ISO/IEC 25010 walk (WRITING-RULES §4). The scenarios are in `docs/architecture/quality/`.
 
 | Characteristic | Requirements |
 |---|---|

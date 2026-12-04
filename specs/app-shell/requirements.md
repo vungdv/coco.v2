@@ -2,7 +2,7 @@
 
 ## Introduction
 
-The app shell is everything around the features of Bếp Phương Bắc's order screen: loading the configuration and connecting to the backend, the language switch, health and connection status, short messages (toasts), and the shared services (network calls, telemetry, page layout) that carry most of the cross-cutting quality requirements in `specs/quality/`. Every other capability runs inside it.
+The app shell is everything around the features of Bếp Phương Bắc's order screen: loading the configuration and connecting to the backend, the language switch, health and connection status, short messages (toasts), and the shared services (network calls, telemetry, page layout) that carry most of the cross-cutting quality requirements in `docs/architecture/quality/`. Every other capability runs inside it.
 
 - **Users:** the owner, who deploys the app and checks that it reaches the Backend; the chef and helpers, who read every screen in their own language.
 - **Source of truth:** coco at commit 757badda (App.vue, lib/supabase.ts, i18n/, styles.css) and spec.md §5.4, §7, §7.1. Where they disagree, the code wins (ADR-0002).
@@ -47,7 +47,7 @@ The app shell is everything around the features of Bếp Phương Bắc's order 
 
 ### Requirement 3: Mobile layout
 
-REMOVED 2026-12-04: moved to Q-UX-1 and Q-UX-2 in `quality/interaction.md` (ADR-0010). The ID is retired and is not reused.
+REMOVED 2026-12-04: moved to Q-UX-1 and Q-UX-2 in `docs/architecture/quality/interaction.md` (ADR-0010). The ID is retired and is not reused.
 
 ### Requirement 4: Health and connection status
 
@@ -70,20 +70,20 @@ REMOVED 2026-12-04: moved to Q-UX-1 and Q-UX-2 in `quality/interaction.md` (ADR-
 
 ### Requirement 6: Resilient network calls
 
-REMOVED 2026-12-04: moved to Q-REL-1 in `quality/reliability.md` (ADR-0010). The ID is retired and is not reused.
+REMOVED 2026-12-04: moved to Q-REL-1 in `docs/architecture/quality/reliability.md` (ADR-0010). The ID is retired and is not reused.
 
 ### Requirement 7: Observability
 
-REMOVED 2026-12-04: moved to Q-MNT-1 in `quality/maintainability.md` (ADR-0010). The ID is retired and is not reused.
+REMOVED 2026-12-04: moved to Q-MNT-1 in `docs/architecture/quality/maintainability.md` (ADR-0010). The ID is retired and is not reused.
 
 ### Requirement 8: Size budget
 
-REMOVED 2026-12-04: moved to Q-PERF-1 in `quality/performance.md` and Q-MNT-3 in `quality/maintainability.md` (ADR-0010). The ID is retired and is not reused.
+REMOVED 2026-12-04: moved to Q-PERF-1 in `docs/architecture/quality/performance.md` and Q-MNT-3 in `docs/architecture/quality/maintainability.md` (ADR-0010). The ID is retired and is not reused.
 
 
 ## Quality
 
-The ISO/IEC 25010 walk (WRITING-RULES §4). The scenarios are in `specs/quality/`.
+The ISO/IEC 25010 walk (WRITING-RULES §4). The scenarios are in `docs/architecture/quality/`.
 
 | Characteristic | Requirements |
 |---|---|
