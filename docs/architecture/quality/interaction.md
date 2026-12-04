@@ -2,7 +2,7 @@
 
 Baseline: WCAG 2.2 AA, plus SC 2.5.5 Target Size (Enhanced) by choice. No automated audit yet (RISK-6).
 
-Glossary: **Smallest_Phone** is the narrowest phone screen the kitchen uses. Values are in `app-shell/design.md`, Tuning Values.
+Glossary: **Smallest_Phone** is the narrowest phone screen the kitchen uses. Values are in `app-shell/2.design.md`, Tuning Values.
 
 ### Q-UX-1: One hand, any screen
 
@@ -26,7 +26,7 @@ Glossary: **Smallest_Phone** is the narrowest phone screen the kitchen uses. Val
 |---|---|---|---|---|
 | A screen-reader or keyboard user | Uses any screen | Any | Every control has a name. Status messages and errors are announced. Every gesture has a keyboard way. | WCAG 2.2 AA, notably SC 2.1.1, 4.1.2 and 4.1.3 |
 
-**Affects:** orders 5.6; row-commands 1.8; auth 2.5; app-shell 5.1 · **Verified by:** e2e: the keyboard button opens the tray (row-commands 1.8), and a wrong password is reported (auth 2.4); no full audit (RISK-6)
+**Affects:** all capabilities; stated in orders 5.6, row-commands 1.8, auth 2.5 and app-shell 5.1. The talk bar's hold and swipes (voice-commands 1, 5) have no stated keyboard way (RISK-6). · **Verified by:** e2e: the keyboard button opens the tray (row-commands 1.8), and a wrong password is reported (auth 2.4); no full audit (RISK-6)
 
 ### Q-UX-4: A slip never loses an order
 

@@ -6,8 +6,8 @@ Generate an implementation plan with coding tasks based on the approved design. 
 
 ## Preconditions
 
-- `requirements.md` exists and is approved
-- `design.md` exists and is approved
+- `1.requirements.md` exists and is approved
+- `2.design.md` exists and is approved
 
 ## Trigger Conditions
 
@@ -20,18 +20,18 @@ Generate an implementation plan with coding tasks based on the approved design. 
 ### Initial Generation
 
 1. **Read both documents**:
-   - `specs/{feature}/requirements.md`
-   - `specs/{feature}/design.md`
+   - `specs/{feature}/1.requirements.md`
+   - `specs/{feature}/2.design.md`
 2. **Convert design into tasks**:
    - Create incremental coding steps
    - Each task builds on previous
    - Reference specific requirements
    - Include test tasks (mark optional with *)
-3. **Generate tasks.md** following the template:
+3. **Generate 3.tasks.md** following the template:
    - Numbered checkbox list
    - Max 2 levels of hierarchy
    - Requirement references for traceability
-4. **Write file** to `specs/{feature}/tasks.md`
+4. **Write file** to `specs/{feature}/3.tasks.md`
 5. **Ask for approval**: "Do the tasks look good?"
 
 ### Update Flow
@@ -82,7 +82,7 @@ Generate an implementation plan with coding tasks based on the approved design. 
 
 ## Output
 
-- **File**: `specs/{feature-name}/tasks.md`
+- **File**: `specs/{feature-name}/3.tasks.md`
 - **Approval Prompt**: "Do the tasks look good?"
 
 ## Task Types (Include)
@@ -111,9 +111,9 @@ When tasks are approved:
 
 ```text
 The spec is complete. You now have:
-- requirements.md - What to build
-- design.md - How to build it
-- tasks.md - Step-by-step implementation plan
+- 1.requirements.md - What to build
+- 2.design.md - How to build it
+- 3.tasks.md - Step-by-step implementation plan
 
 You can start executing tasks by asking me to work on a specific task,
 or I can recommend the next task to work on.

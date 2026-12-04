@@ -1,4 +1,4 @@
-// The backend facade (specs/app-shell/design.md). Features only see this interface, never supabase-js.
+// The backend facade (specs/app-shell/2.design.md). Features only see this interface, never supabase-js.
 // Supabase's client is imported lazily: a page with no config never downloads it.
 
 /**

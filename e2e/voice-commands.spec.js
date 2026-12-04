@@ -9,7 +9,7 @@ const voiceResults = (page) => page.locator('.voice-results')
 const bubble = (page) => page.locator('bpb-talk-bar .bubble')
 
 test.describe('voice-commands (fake recogniser)', () => {
-  test('Given a hold with words, When released, Then the command is sent and the Assistant applies it (R1.2, R1.4, R3.1, R3.4)', async ({ page, day }) => {
+  test('Given a hold with words, When released, Then the command is sent and the Assistant applies it (R1.2, R1.4, R3.4)', async ({ page, day }) => {
     await fakeSpeech(page)
     await openApp(page, day)
     await press(page, talkBar(page))
@@ -19,7 +19,7 @@ test.describe('voice-commands (fake recogniser)', () => {
     await page.mouse.up()
     await expect(voiceResults(page)).toContainText('Honey = 7 portions')
     await expect(row(page, 'Honey').locator('.c-qty')).toHaveText('7')
-    await expect(row(page, 'Honey').locator('.by-voice')).toHaveCount(1) // R4.1: the line is marked as voice
+    await expect(row(page, 'Honey').locator('.by-voice')).toHaveCount(1) // orders R2.5: the line is marked as voice
   })
 
   test('Given a hold, When the finger slides left past the Swipe_Threshold and lets go, Then nothing is sent (R1.6)', async ({ page, day }) => {

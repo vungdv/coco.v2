@@ -42,7 +42,7 @@ test.describe('row-commands', () => {
     await expect(stats(page).first()).toHaveText('2/2')
   })
 
-  test('Given Delete confirmed, Then the order leaves the list (R6)', async ({ page }) => {
+  test('Given Delete confirmed, Then the order leaves the list (R3.2)', async ({ page }) => {
     await openCommands(page, 'Honey')
     const del = tray(page, 'Honey').locator('.tray-btn.delete')
     await del.click()
@@ -50,7 +50,7 @@ test.describe('row-commands', () => {
     await expect(row(page, 'Honey')).toHaveCount(0)
   })
 
-  test('Given a delivered order, Then it has no commands (R8)', async ({ page }) => {
+  test('Given a delivered order, Then it has no commands (R1.6)', async ({ page }) => {
     await page.getByRole('checkbox', { name: 'Mark Honey delivered' }).check()
     await expect(page.getByRole('button', { name: 'Commands for Honey' })).toHaveCount(0)
   })

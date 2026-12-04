@@ -18,17 +18,17 @@ context:
       - path: "specs/WRITING-RULES.md"
       - path: ".specsmd/simple/skills/design.md"
       - path: ".specsmd/simple/templates/design-template.md"
-      - path: "specs/{feature}/requirements.md"
+      - path: "specs/{feature}/1.requirements.md"
     tasks:
       - path: ".specsmd/simple/skills/tasks.md"
       - path: ".specsmd/simple/templates/tasks-template.md"
-      - path: "specs/{feature}/requirements.md"
-      - path: "specs/{feature}/design.md"
+      - path: "specs/{feature}/1.requirements.md"
+      - path: "specs/{feature}/2.design.md"
     execute:
       - path: ".specsmd/simple/skills/execute.md"
-      - path: "specs/{feature}/requirements.md"
-      - path: "specs/{feature}/design.md"
-      - path: "specs/{feature}/tasks.md"
+      - path: "specs/{feature}/1.requirements.md"
+      - path: "specs/{feature}/2.design.md"
+      - path: "specs/{feature}/3.tasks.md"
 
 # Scan directories on activation
 scan:

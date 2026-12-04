@@ -6,7 +6,7 @@ Generate a technical design document based on approved requirements. This is Pha
 
 ## Preconditions
 
-- `requirements.md` exists for this feature
+- `1.requirements.md` exists for this feature
 - User has explicitly approved the requirements
 
 ## Trigger Conditions
@@ -19,24 +19,24 @@ Generate a technical design document based on approved requirements. This is Pha
 
 ### Initial Generation
 
-1. **Read requirements** from `specs/{feature}/requirements.md`
+1. **Read requirements** from `specs/{feature}/1.requirements.md`
 2. **Research codebase** if needed:
    - Identify existing patterns and conventions
    - Check existing project standards if available
    - Look for similar implementations to reference
-3. **Generate design.md** following the template:
+3. **Generate 2.design.md** following the template:
    - Overview (solution approach, tech decisions)
    - Architecture (Mermaid diagram)
    - Components and Interfaces
    - Data Models (with validation rules)
    - Error Handling (recovery strategies)
    - Testing Strategy
-4. **Write file** to `specs/{feature}/design.md`
+4. **Write file** to `specs/{feature}/2.design.md`
 5. **Ask for approval**: "Does the design look good? If so, we can move on to the implementation plan."
 
 ### Update Flow
 
-1. **Read existing** `design.md` and `requirements.md`
+1. **Read existing** `2.design.md` and `1.requirements.md`
 2. **Apply user feedback** - modify specific sections
 3. **Write updated file**
 4. **Ask for approval again**
@@ -68,7 +68,7 @@ Generate a technical design document based on approved requirements. This is Pha
 
 ## Output
 
-- **File**: `specs/{feature-name}/design.md`
+- **File**: `specs/{feature-name}/2.design.md`
 - **Approval Prompt**: "Does the design look good? If so, we can move on to the implementation plan."
 
 ## Design Sections Checklist

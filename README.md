@@ -24,13 +24,13 @@ One Simple Flow spec per feature (each feature is one **bounded context**), desc
 ```
 specs/
 └── {feature-name}/        app-shell · auth · orders · row-commands · order-notes · walk-in · voice-commands
-    ├── requirements.md    # What to build (EARS)
-    ├── design.md          # How to build it
-    └── tasks.md           # Step-by-step plan
+    ├── 1.requirements.md  # What to build (EARS)
+    ├── 2.design.md        # How to build it
+    └── 3.tasks.md         # Step-by-step plan
 ```
-- Merge every spec version into `requirements.md`. Each acceptance criterion becomes a Given/When/Then test (P3.2).
-- In `design.md`, the context's **published contracts** are the Supabase RPCs and tables it uses (unchanged) plus the DOM events it sends.
-- In `tasks.md`, each task is **one vertical slice**: component → store → domain → client → existing RPC, with nothing stubbed (P2.1).
+- Merge every spec version into `1.requirements.md`. Each acceptance criterion becomes a Given/When/Then test (P3.2).
+- In `2.design.md`, the context's **published contracts** are the Supabase RPCs and tables it uses (unchanged) plus the DOM events it sends.
+- In `3.tasks.md`, each task is **one vertical slice**: component → store → domain → client → existing RPC, with nothing stubbed (P2.1).
 - Install with `npx specsmd@latest install` → **Simple**, then run `/specsmd-agent` one context at a time.
 
 ## Same in both: the architecture

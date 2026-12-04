@@ -2,14 +2,14 @@
 
 ## Purpose
 
-Execute implementation tasks from an approved tasks.md file. This is the post-spec execution phase.
+Execute implementation tasks from an approved 3.tasks.md file. This is the post-spec execution phase.
 
 ## Preconditions
 
 - All three spec files exist:
-  - `specs/{feature}/requirements.md`
-  - `specs/{feature}/design.md`
-  - `specs/{feature}/tasks.md`
+  - `specs/{feature}/1.requirements.md`
+  - `specs/{feature}/2.design.md`
+  - `specs/{feature}/3.tasks.md`
 - Tasks have been approved by user
 
 ## Trigger Conditions
@@ -23,10 +23,10 @@ Execute implementation tasks from an approved tasks.md file. This is the post-sp
 ### Before ANY Task Execution
 
 1. **ALWAYS read ALL three spec files**:
-   - requirements.md - Understand what to build
-   - design.md - Understand how to build it
-   - tasks.md - Understand current progress
-2. **Parse tasks.md** to identify:
+   - 1.requirements.md - Understand what to build
+   - 2.design.md - Understand how to build it
+   - 3.tasks.md - Understand current progress
+2. **Parse 3.tasks.md** to identify:
    - Completed tasks `- [x]`
    - Pending tasks `- [ ]`
    - Next logical task to execute
@@ -44,7 +44,7 @@ If user asks for recommendation ("what's next?", "continue", etc.):
 
 ### Task Recommendation Algorithm
 
-1. Parse all tasks from tasks.md
+1. Parse all tasks from 3.tasks.md
 2. Build task list with status (complete/incomplete)
 3. For each incomplete task in order:
    - If task has sub-tasks, check if all previous sub-tasks are complete
@@ -71,7 +71,7 @@ If user asks for recommendation ("what's next?", "continue", etc.):
    - Run relevant tests if they exist for this component
    - If tests fail, fix before proceeding
 5. **Mark task complete**:
-   - Update tasks.md: `- [ ]` → `- [x]`
+   - Update 3.tasks.md: `- [ ]` → `- [x]`
    - Only mark complete AFTER verification passes
 6. **Recommend next task**:
    - Parse remaining incomplete tasks
@@ -142,9 +142,9 @@ The feature implementation is complete. Consider:
 
 Before executing:
 
-- [ ] Read requirements.md
-- [ ] Read design.md
-- [ ] Read tasks.md
+- [ ] Read 1.requirements.md
+- [ ] Read 2.design.md
+- [ ] Read 3.tasks.md
 - [ ] Identify specific task to execute
 - [ ] Review requirement references
 - [ ] Review relevant design sections
@@ -153,7 +153,7 @@ After executing:
 
 - [ ] Code changes complete
 - [ ] Verification passed (requirements + tests)
-- [ ] Task marked `[x]` in tasks.md
+- [ ] Task marked `[x]` in 3.tasks.md
 - [ ] Next task recommended (or completion announced)
 - [ ] Summary provided to user
 - [ ] STOPPED - waiting for user

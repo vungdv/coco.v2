@@ -15,16 +15,16 @@ describe('tray actions (R1.6, R1.7)', () => {
     expect(actionsFor(order())).toEqual(['set', 'cancel', 'delete'])
     expect(actionsFor(order(), ['note'])).toEqual(['note', 'set', 'cancel', 'delete'])
   })
-  it('Given a cancelled order, Then Huỷ is hidden, so it cannot be cancelled twice (R7)', () => {
+  it('Given a cancelled order, Then Huỷ is hidden, so it cannot be cancelled twice (R1.7)', () => {
     expect(actionsFor(order({ quantity: 0 }))).toEqual(['set', 'delete'])
   })
-  it('Given a delivered order, Then the row offers nothing and does not slide (R8)', () => {
+  it('Given a delivered order, Then the row offers nothing and does not slide (R1.6)', () => {
     expect(actionsFor(order({ delivered: true }))).toEqual([])
   })
 })
 
-// Tuning values come from the constants design.md names, so retuning one never renames a test.
-describe('slide to reveal (R1.1–R1.3, R14)', () => {
+// Tuning values come from the constants 2.design.md names, so retuning one never renames a test.
+describe('slide to reveal (R1.1–R1.3)', () => {
   const trayPx = 3 * BUTTON_PX // Sửa, Huỷ, Xoá
   /** Drag a closed row straight left by `px`. */
   const dragLeft = (px: number) => {
@@ -123,7 +123,7 @@ describe('outcome and result text (R5)', () => {
     ({ id: 'c1', orderId: 'o1', name: 'Lê Hương', op: 'set', state: 'done', at: '2026-11-30T02:00:00Z', ...p })
   const ar = (status: ApplyStatus, total = 4, delta = -3): ApplyResult => ({ status, order: { id: 'o1', quantity: total }, line: { quantity: delta } })
 
-  it('Given created or replayed, Then it is done with the new total and delta (R10)', () => {
+  it('Given created or replayed, Then it is done with the new total and delta (R5.2)', () => {
     expect(outcome(ar('created'))).toEqual({ state: 'done', total: 4, delta: -3 })
     expect(outcome(ar('replayed'))).toEqual({ state: 'done', total: 4, delta: -3 })
   })
@@ -170,7 +170,7 @@ describe('row tracker (R4)', () => {
   const opts = () => ({ newId: () => `k${++n}`, backoffMs: 0, sleep: async () => {} }) // tries: the SEND_TRIES default
   beforeEach(() => { n = 0 })
 
-  it('Given Huỷ is confirmed twice quickly, Then one call is sent and the second is ignored (R15)', async () => {
+  it('Given Huỷ is confirmed twice quickly, Then one call is sent and the second is ignored (R4.3)', async () => {
     const apply = vi.fn(async (_c: RowCommand) => ok)
     const t = createRowTracker(apply, () => {}, opts())
     const [a, b] = await Promise.all([t.apply(order(), 'cancel'), t.apply(order(), 'cancel')])
@@ -178,7 +178,7 @@ describe('row tracker (R4)', () => {
     expect(a?.state).toBe('done')
     expect(b).toBe(null)
   })
-  it('Given the first response is lost, When it retries, Then it reuses the same command_id (R10)', async () => {
+  it('Given the first response is lost, When it retries, Then it reuses the same command_id (R4.2)', async () => {
     let calls = 0
     const apply = vi.fn(async (_c: RowCommand): Promise<ApplyResult> => {
       if (++calls === 1) throw new Error('timeout')

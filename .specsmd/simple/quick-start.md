@@ -26,9 +26,9 @@ Simple Flow has three sequential phases:
 
 | Phase | Output | Purpose |
 |-------|--------|---------|
-| **Requirements** | `requirements.md` | Define what to build with user stories and EARS criteria |
-| **Design** | `design.md` | Create technical design with architecture and data models |
-| **Tasks** | `tasks.md` | Generate implementation checklist with coding tasks |
+| **Requirements** | `1.requirements.md` | Define what to build with user stories and EARS criteria |
+| **Design** | `2.design.md` | Create technical design with architecture and data models |
+| **Tasks** | `3.tasks.md` | Generate implementation checklist with coding tasks |
 
 One agent (`/specsmd-agent`) guides you through all phases.
 
@@ -132,9 +132,9 @@ After creating specs, your project will have:
 
 specs/                                # Your feature specs
 └── {feature-name}/
-    ├── requirements.md           # What to build
-    ├── design.md                 # How to build it
-    └── tasks.md                  # Step-by-step plan
+    ├── 1.requirements.md         # What to build
+    ├── 2.design.md               # How to build it
+    └── 3.tasks.md                # Step-by-step plan
 ```
 
 ---

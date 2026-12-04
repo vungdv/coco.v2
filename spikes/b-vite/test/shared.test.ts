@@ -1,4 +1,4 @@
-// specs/app-shell R1, R2, R6, R7. Date and i18n tests ported from coco; http and telemetry are new.
+// specs/app-shell R1, R2; Q-REL-1, Q-MNT-1. Date and i18n tests ported from coco; http and telemetry are new.
 import { describe, expect, it } from 'vitest'
 import { hasBackend, voiceOn } from '../src/shared/config.ts'
 import { addDays, formatLong, formatParts, formatTime, isValidDate, todayVN } from '../src/shared/date.ts'
@@ -69,7 +69,7 @@ describe('i18n (R2)', () => {
   })
 })
 
-describe('retry (R6.2, R6.3)', () => {
+describe('retry (Q-REL-1)', () => {
   it('Given failures until the last attempt, Then it returns the value after backoff that doubles from the base, with jitter', async () => {
     const delays: number[] = []
     let calls = 0
@@ -97,7 +97,7 @@ describe('retry (R6.2, R6.3)', () => {
   })
 })
 
-describe('telemetry (R7)', () => {
+describe('telemetry (Q-MNT-1)', () => {
   it('Given a new trace, Then the traceparent header follows W3C Trace Context', () => {
     const t = newTrace()
     expect(t.traceparent).toMatch(/^00-[0-9a-f]{32}-[0-9a-f]{16}-01$/)

@@ -17,7 +17,7 @@ export const CONFIRM_MS = 3_000 // Confirm_Window: Huỷ? / Xoá? reverts after 
 export const DONE_VISIBLE_MS = 5_000 // Success_Time
 export const MAX_RESULTS = 2 // Result_Limit
 export const MAX_QUANTITY = 999 // business rule (requirements R2.2), not a tuning value
-export const SEND_TRIES = 3       // a Command is retried with the same Command_Id (R10)
+export const SEND_TRIES = 3       // a Command is retried with the same Command_Id (R4.2)
 export const SEND_BACKOFF_MS = 400
 
 /** @param {Pick<{ delivered: boolean, quantity: number }, 'delivered' | 'quantity'>} o */
@@ -34,7 +34,7 @@ export function actionsFor(o, extra = /** @type {RowOp[]} */ ([])) {
   return [...extra, ...(isCancelled(o) ? /** @type {RowOp[]} */ (['set', 'delete']) : /** @type {RowOp[]} */ (['set', 'cancel', 'delete']))]
 }
 
-/** One drag on a row: lock the direction, then follow the finger within the tray width (R14). */
+/** One drag on a row: lock the direction, then follow the finger within the tray width (R1.3). */
 export function createSwipe(/** @type {number} */ trayPx, startOpen = false) {
   let x0 = 0, y0 = 0
   /** @type {Axis} */

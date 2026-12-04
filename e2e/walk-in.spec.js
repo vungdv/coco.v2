@@ -17,7 +17,7 @@ test.describe('walk-in (fake recogniser)', () => {
     await openApp(page, day)
   })
 
-  test('Given a new name, When the form is saved, Then a new order appears and the result bar reports it (R1.1, R2.1, R3.2, R3.6, R3.8)', async ({ page }) => {
+  test('Given a new name, When the form is saved, Then a new order appears and the result bar reports it (R1.1, R2.1, R3.2, R3.6, R3.8, voice-commands R5.1)', async ({ page }) => {
     await sayName(page, 'Bé Na.')
     const form = page.getByRole('dialog')
     await expect(form.getByRole('textbox', { name: 'Customer name' })).toHaveValue('Bé Na')
@@ -52,7 +52,7 @@ test.describe('walk-in (fake recogniser)', () => {
     await expect(row(page, 'Chị Lan').locator('.c-qty')).toHaveText('2')
   })
 
-  test('Given the swipe right before any words, Then it keeps listening and no form opens (R1.2)', async ({ page }) => {
+  test('Given the swipe right before any words, Then it keeps listening and no form opens (voice-commands R5.2)', async ({ page }) => {
     const at = await press(page, page.getByRole('button', { name: 'Hold to talk' }))
     await page.mouse.move(at.x + SWIPE_PX + 10, at.y, { steps: 4 })
     await expect(page.locator('bpb-talk-bar .bubble')).toBeVisible()

@@ -128,7 +128,7 @@ export class BpbTalkBar extends HTMLElement {
 
   cancel() { this.#end()?.abort(); this.render() }
 
-  /** R1.6 and walk-in R1.1, R1.2 */
+  /** R1.6, R5.1 and R5.2 */
   #move(/** @type {number} */ x) {
     if (!this.holding) return
     const cancelling = slidToCancel(this.#startX, x)

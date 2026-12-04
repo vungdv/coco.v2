@@ -28,7 +28,7 @@ describe('Name_Match', () => {
     const list = [order('1', 'Lê Hương', 7, true), order('2', 'Hương Lê'), order('3', 'Lan')]
     assert.deepEqual(findMatches(list, 'Lê Hương').map((o) => o.id), ['2'])
   })
-  it('Given nothing but punctuation, Then nothing matches and the name is empty (R1.2, R1.3)', () => {
+  it('Given nothing but punctuation, Then nothing matches and the name is empty (R1.3)', () => {
     assert.deepEqual(findMatches([order('1', 'Lan')], ' . '), [])
     assert.equal(cleanName(' . '), '')
   })
@@ -137,7 +137,7 @@ describe('walk-in flow: edge cases and failures', () => {
     assert.equal(t.walk.state, null)
     assert.equal(t.saved.length, 1)
   })
-  it('Given no words, Then nothing opens (R1.2)', () => {
+  it('Given no words, Then nothing opens (R1.4)', () => {
     const t = setup()
     t.walk.open('  ', D)
     assert.equal(t.walk.state, null)

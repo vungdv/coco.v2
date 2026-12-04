@@ -126,7 +126,7 @@ export class BpbRowCommands extends HTMLElement {
     if (!row?.dataset.id) return
     const o = orderOf(row)
     const ops = actionsFor(o, this.#extra)
-    if (!ops.length && this.#open === o.id) this.#open = null // delivered elsewhere: the tray closes (R8)
+    if (!ops.length && this.#open === o.id) this.#open = null // delivered elsewhere: the tray closes (R1.6)
     this.#syncButton(row, o, ops.length > 0)
     this.#syncTray(slide, o, ops, disabled(o.id))
     const offset = this.#drag?.id === o.id ? this.#drag.offset : this.#open === o.id ? -trayWidth(o, this.#extra) : 0
@@ -240,7 +240,7 @@ export class BpbRowCommands extends HTMLElement {
   #onMove(/** @type {PointerEvent} */ e) {
     if (!this.#swipe || !this.#swipeRow) return
     const { axis, offset } = this.#swipe.move(e.clientX, e.clientY)
-    if (axis === 'y') { this.#swipe = null; return } // let the list scroll (R14)
+    if (axis === 'y') { this.#swipe = null; return } // let the list scroll (R1.3)
     if (axis !== 'x') return
     if (!this.#drag) this.#swipeRow.setPointerCapture?.(e.pointerId)
     this.#drag = { id: /** @type {string} */ (this.#swipeRow.dataset.id), offset }

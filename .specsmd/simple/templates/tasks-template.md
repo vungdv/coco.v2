@@ -1,6 +1,6 @@
 # Tasks Template
 
-Use this template when generating tasks.md for a feature spec.
+Use this template when generating 3.tasks.md for a feature spec.
 
 ---
 

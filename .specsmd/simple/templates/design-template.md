@@ -1,6 +1,6 @@
 # Design Template
 
-Use this template when generating design.md for a feature spec.
+Use this template when generating 2.design.md for a feature spec.
 
 ---
 
@@ -85,7 +85,7 @@ interface EntityName {
 
 ## Tuning Values
 
-[Every threshold, size, timing and retry count kept out of requirements.md (see specs/WRITING-RULES.md)]
+[Every threshold, size, timing and retry count kept out of 1.requirements.md (see specs/WRITING-RULES.md)]
 
 | Name | Value | Criteria | Why / source | Code constant |
 |---|---|---|---|---|

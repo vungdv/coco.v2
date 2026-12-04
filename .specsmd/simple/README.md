@@ -86,9 +86,9 @@ Or ask: "What's the next task for user-auth?"
 ```text
 specs/
 └── {feature-name}/
-    ├── requirements.md    # Phase 1: What to build
-    ├── design.md          # Phase 2: How to build it
-    └── tasks.md           # Phase 3: Step-by-step plan
+    ├── 1.requirements.md  # Phase 1: What to build
+    ├── 2.design.md        # Phase 2: How to build it
+    └── 3.tasks.md         # Phase 3: Step-by-step plan
 ```
 
 ## EARS Format

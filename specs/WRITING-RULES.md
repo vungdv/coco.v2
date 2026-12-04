@@ -20,20 +20,24 @@ We manage two kinds of requirement differently:
 ## 2. Structure: big picture and decomposition
 
 ```
-specs/
+specs/                   product view: one folder per capability, nothing else
   README.md              map: goals → activities → capabilities
   <capability>/          one bounded context
-    requirements.md      intent, context, glossary, stories, criteria
-    design.md            structure, contracts, tuning values, tests
-    tasks.md             delivery plan in vertical slices
-  quality/               cross-cutting requirements, by ISO/IEC 25010
-  decisions/             ADRs
+    1.requirements.md    intent, context, glossary, stories, criteria
+    2.design.md          structure, contracts, tuning values, tests
+    3.tasks.md           delivery plan in vertical slices
   WRITING-RULES.md
+docs/architecture/       architecture view, in arc42 order (ISO/IEC/IEEE 42010)
+  README.md              arc42 §1–12: constraints, context, building blocks → 2.design.md
+  quality/               §10 cross-cutting requirements, by ISO/IEC 25010
+  risks.md               §11 risks and technical debt
+  decisions/             §9 ADRs
 ```
 
-- **Map** (`README.md`): a user story map (Jeff Patton). Goals and user activities run across; capabilities sit under the activity they serve, with a link and status. It is the one-page big picture.
+- **Two views**: `specs/` is the product view, for whoever builds a capability. `docs/architecture/` is the architecture view, for whoever looks across capabilities. Requirements and the architecture description are kept apart (ISO/IEC/IEEE 29148 and 42010); only capability folders go under `specs/`.
+- **Map** (`specs/README.md`): a user story map (Jeff Patton). Goals and user activities run across; capabilities sit under the activity they serve, with a link and status. It is the one-page big picture.
 - **Capability**: one DDD bounded context with one ubiquitous language (its Glossary), matching a module boundary in the code.
-- **Decompose** a capability when it serves more than one map activity or needs two glossaries. Split along design seams; requirements keep their IDs.
+- **Decompose** a capability when it serves more than one map activity or needs two glossaries. Split along design seams; moved requirements are renumbered in their new capability as §6 says.
 - **Requirement**: a user story (INVEST) with acceptance criteria. Split a story that is too big to deliver in one vertical slice.
 
 ## 3. Writing functional requirements
@@ -41,13 +45,13 @@ specs/
 - **Introduction**: the problem, the users, the source of truth, constraints and **non-goals**.
 - **Criteria**: write them in EARS form (WHEN / WHILE / IF … THE … SHALL). Each criterion must meet the ISO/IEC/IEEE 29148 qualities: necessary, unambiguous, singular, feasible, verifiable.
 - **IDs**: every requirement and criterion gets a stable ID scoped to its capability (`orders 1.2`). Never renumber, and never reuse a retired ID. Tests name the IDs they verify (BDD Given/When/Then).
-- **The tweak test** (what goes where): keep a value in `requirements.md` only if a user or the owner would notice or object if it changed a little. If a standard already defines the value, name the standard. Everything else goes to `design.md` (Tuning Values, Contracts): thresholds, timings, retries, API and event names, error codes, markup, storage formats. Replace the value with a Glossary term that says what it is for, so the criterion stays testable.
+- **The tweak test** (what goes where): keep a value in `1.requirements.md` only if a user or the owner would notice or object if it changed a little. If a standard already defines the value, name the standard. Everything else goes to `2.design.md` (Tuning Values, Contracts): thresholds, timings, retries, API and event names, error codes, markup, storage formats. Replace the value with a Glossary term that says what it is for, so the criterion stays testable.
 
 ## 4. Quality requirements
 
 Quality requirements are usually **architecturally significant**: they shape the structure, and they cost the most when found late. Requirements and architecture grow together (the Twin Peaks model), so expect to find new ones.
 
-- **Catalogue**: `specs/quality/` has one file per ISO/IEC 25010:2023 characteristic that applies, such as `security.md`, `reliability.md`, `performance.md` and `interaction.md`. Observability goes in `maintainability.md`.
+- **Catalogue**: `docs/architecture/quality/` has one file per ISO/IEC 25010:2023 characteristic that applies, such as `security.md`, `reliability.md`, `performance.md` and `interaction.md`. Observability goes in `maintainability.md`.
 - **Form**: write each one as a quality attribute scenario (SEI): source, stimulus, environment, response, **response measure**. Give it an ID (`Q-SEC-3`).
 - **Baselines**: cite a standard instead of rewriting it:
   - Security: OWASP ASVS (state the level) and a STRIDE threat model.
@@ -55,26 +59,26 @@ Quality requirements are usually **architecturally significant**: they shape the
   - Observability: OpenTelemetry and W3C Trace Context.
   - Accessibility: WCAG 2.2 AA.
   - Privacy: the data protection law that applies.
-- **Link**: each capability's `requirements.md` lists the quality IDs that constrain it. Each quality requirement lists the capabilities it affects.
+- **Link**: each capability's `1.requirements.md` lists the quality IDs that constrain it. Each quality requirement lists the capabilities it affects.
 - **Verify**: back every quality requirement with an automated check where we can (a fitness function: test, budget, lint or alert). Otherwise name the review that checks it.
 
 ### Finding the hidden ones
 
 - **When a capability starts**: walk the 25010 characteristics. For each one, link an existing requirement, add a new one, or write "not applicable" with a reason.
 - **When the context changes**: re-walk the list. Triggers include a milestone, an incident or postmortem, a new integration or data type, more users or more data, and a new regulation.
-- **When we find a gap**: add it to `quality/`, record it as a risk or technical debt (arc42 §11) until met, and raise an ADR if it changes the structure.
+- **When we find a gap**: add it to `docs/architecture/quality/`, record it as a risk or technical debt in `docs/architecture/risks.md` (arc42 §11) until met, and raise an ADR if it changes the structure.
 
 ## 5. Design, decisions and plan
 
-- **`design.md`**: use only the C4 levels you need (context, container, component). Add contracts (OpenAPI, CloudEvents, RFC 9457 errors), data models, Tuning Values (name, value, criteria, why, code constant), error handling and testing strategy. Use arc42 as a checklist, not a template.
-- **Decisions**: write one ADR (MADR format) in `decisions/` for each trade-off, restructure or architecturally significant choice. ADRs are immutable: supersede an ADR instead of editing it.
-- **`tasks.md`**: vertical slices within one bounded context (AGENTS.md P2). Each task names the requirement IDs it delivers.
+- **`2.design.md`**: use only the C4 levels you need (context, container, component). Add contracts (OpenAPI, CloudEvents, RFC 9457 errors), data models, Tuning Values (name, value, criteria, why, code constant), error handling and testing strategy. Use arc42 as a checklist, not a template.
+- **Decisions**: write one ADR (MADR format) in `docs/architecture/decisions/` for each trade-off, restructure or architecturally significant choice. ADRs are immutable: supersede an ADR instead of editing it. The one edit allowed is the Status line, to say which ADR supersedes it (MADR).
+- **`3.tasks.md`**: vertical slices within one bounded context (AGENTS.md P2). Each task names the requirement IDs it delivers.
 
 ## 6. Changing the system
 
 - **Delta first**: write a change as ADDED / MODIFIED / REMOVED / RENAMED requirements against the specs it affects (the OpenSpec style). Merge the delta into the specs in the same PR as the code, so `main` always describes the running system.
 - **Impact analysis**: before a change, trace the affected IDs through design, code and tests.
-- **Restructuring**: when a change crosses capabilities or moves a boundary, write the ADR first, then one delta per capability. Update the map. Moved requirements keep their IDs and note where they came from.
+- **Restructuring**: when a change crosses capabilities or moves a boundary, write the ADR first, then one delta per capability. Update the map. A requirement moved within a capability keeps its ID. One moved to another capability takes the next free number there, since IDs are scoped to their capability. Either way it notes where it came from ("was walk-in 1.1"), and the old ID is retired, not reused.
 - **Retiring**: a REMOVED requirement states why in the PR or ADR, and its tests are removed with it.
 
 ## 7. Self-check before approval
@@ -112,6 +116,7 @@ Quality requirements are usually **architecturally significant**: they shape the
 **Design and decisions (§5)**
 - [C4 model](https://c4model.com/); [arc42](https://arc42.org/), incl. [§11 Risks and Technical Debt](https://docs.arc42.org/section-11/).
 - [OpenAPI](https://spec.openapis.org/oas/latest.html); [CloudEvents](https://cloudevents.io/); [RFC 9457 Problem Details](https://www.rfc-editor.org/rfc/rfc9457).
+- [ISO/IEC/IEEE 42010:2022](https://www.iso.org/standard/74393.html), Architecture description.
 - ADRs: [M. Nygard, 2011](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions); [MADR](https://adr.github.io/madr/).
 
 **Changing the system (§6)**
