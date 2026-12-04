@@ -90,7 +90,7 @@ Local development and CI use [Supabase Local](https://supabase.com/docs/guides/l
 ```sh
 npm ci                   # the test harness, including the Supabase CLI (pinned)
 npm run supabase:start   # coco's supabase/ at a pinned commit → .coco/, start it, create the test users,
-                         # write .env.supabase-local, spikes/a-native/config.json and spikes/b-vite/.env.local
+                         # write .env.supabase-local, spikes/a-native/config.json and spikes/b-vite/.env.development.local
 npm run test:e2e         # both spikes, Chromium and WebKit, against Supabase Local
 npm run supabase:stop    # stops the stack (shared with a local coco checkout: same project_id)
 ```

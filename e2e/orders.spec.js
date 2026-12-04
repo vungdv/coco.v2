@@ -19,7 +19,7 @@ test.describe('orders', () => {
     await expect(stats(page).first()).toHaveText('3/3')
   })
 
-  test('Given today, When Next day then Back to today, Then the URL and list follow the date (R1)', async ({ page }) => {
+  test('Given a day, When Next day then Back to today, Then the URL and list follow the date (R1)', async ({ page }) => {
     const today = new URL(page.url()).hash
     await page.getByRole('button', { name: 'Next day' }).click()
     await expect(page).toHaveURL(/#\/\?date=\d{4}-\d{2}-\d{2}/)

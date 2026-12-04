@@ -14,7 +14,7 @@ export default async function globalSetup(config) {
 
   const { baseURL } = config.projects.find((p) => p.name.startsWith('a-')).use
   const browser = await chromium.launch()
-  const page = await browser.newPage()
+  const page = await browser.newPage({ locale: 'en-US' }) // the form's English labels, whatever the machine's language
   await page.goto(baseURL)
   await page.getByLabel('Email').fill(STAFF_EMAIL)
   await page.getByLabel('Password').fill(env.TEST_PASSWORD)

@@ -28,7 +28,7 @@ const median = (xs) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)]
  * fresh context with only the session, so no run reads orders cached by the one before.
  */
 async function measureLoad(browser, path) {
-  const viewport = { viewport: { width: 390, height: 844 }, timezoneId: 'Asia/Ho_Chi_Minh' }
+  const viewport = { viewport: { width: 390, height: 844 }, timezoneId: 'Asia/Ho_Chi_Minh', locale: 'en-US' }
   const day = testDate()
   await seedDay(day)
   const url = `http://localhost:${PORT}${path}#/?date=${day}`

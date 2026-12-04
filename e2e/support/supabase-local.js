@@ -61,8 +61,11 @@ export async function seedDay(date) {
   }
 }
 
-/** Delete everything the test left on `date`: its orders (their lines go with them) and its voice commands. */
+/**
+ * Delete everything the test left on `date`: its voice commands first, so the stand-in Assistant cannot claim one
+ * and place an order on the date after its orders are gone; then its orders (their lines go with them).
+ */
 export async function clearDay(date) {
-  await admin(`orders?delivery_date=eq.${date}`, { method: 'DELETE' })
   await admin(`voice_commands?delivery_date=eq.${date}`, { method: 'DELETE' })
+  await admin(`orders?delivery_date=eq.${date}`, { method: 'DELETE' })
 }

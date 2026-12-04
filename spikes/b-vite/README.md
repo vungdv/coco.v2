@@ -7,7 +7,7 @@ Live: https://vungdv.github.io/coco.v2/b/
 
 ```sh
 npm ci
-npm run dev              # Vite dev server; reads .env.local, written by `npm run supabase:start` at the root
+npm run dev              # Vite dev server; reads .env.development.local (dev only, never `vite build`), written by `npm run supabase:start` at the root
 npm test                 # Vitest: 59 unit tests (Given/When/Then)
 npm run build            # tsc --noEmit && vite build → dist/
 ```
