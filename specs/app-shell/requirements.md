@@ -2,7 +2,9 @@
 
 ## Introduction
 
-The app shell is everything around the features of Bếp Phương Bắc's order screen: loading the configuration and connecting to the backend, the language switch, the page layout on a phone, short messages (toasts), and the cross-cutting rules for network calls and observability. Every other feature runs inside it.
+The app shell is everything around the features of Bếp Phương Bắc's order screen: loading the configuration and connecting to the backend, the language switch, the page layout on a phone, short messages (toasts), and the shared services (network calls, telemetry) that carry the cross-cutting quality requirements in `specs/quality/`. Every other feature runs inside it.
+
+**Non-goals:** changing the Backend's data model (ADR-0001); sending telemetry anywhere (ADR-0008).
 
 Source of truth: coco at commit 757badda (App.vue, lib/supabase.ts, i18n/, styles.css) and spec.md §5.4, §7, §7.1. Where the old spec and the code disagree, this document follows the code.
 
@@ -15,8 +17,6 @@ Source of truth: coco at commit 757badda (App.vue, lib/supabase.ts, i18n/, style
 - **Toast**: a short message at the bottom of the screen that screen readers announce.
 - **Toast_Time**: how long a Toast stays; long enough to read one short sentence.
 - **Business_Day**: a calendar date in Vietnam time.
-- **Smallest_Phone**: the narrowest phone screen the kitchen uses.
-- **Request_Timeout**: how long the App_Shell waits for the Backend before giving up on a request; long enough for a slow 4G answer, short enough that the screen never seems frozen.
 
 ## Requirements
 
@@ -46,16 +46,7 @@ Source of truth: coco at commit 757badda (App.vue, lib/supabase.ts, i18n/, style
 
 ### Requirement 3: Mobile layout
 
-**User Story:** As a chef holding a phone in the kitchen, I want a layout made for one hand on a small screen, so that I can use it while working.
-
-#### Acceptance Criteria
-
-1. THE App_Shell SHALL fit the Smallest_Phone without scrolling sideways.
-2. THE App_Shell SHALL NOT scroll sideways on any common phone, tablet or desktop width.
-3. WHILE the screen is wider than a phone, THE App_Shell SHALL keep the content in a centred column of phone-like width.
-4. THE App_Shell SHALL meet WCAG 2.2 success criterion 2.5.5 Target Size (Enhanced) for every button and checkbox.
-5. WHEN the user taps a text input on an iPhone, THE App_Shell SHALL NOT let the browser zoom the page.
-6. THE App_Shell SHALL keep content clear of the notch, the rounded corners and the home indicator.
+REMOVED 2026-12-04: moved to Q-UX-1 and Q-UX-2 in `quality/interaction.md` (ADR-0010). The ID is retired and is not reused.
 
 ### Requirement 4: Health and connection status
 
@@ -78,31 +69,28 @@ Source of truth: coco at commit 757badda (App.vue, lib/supabase.ts, i18n/, style
 
 ### Requirement 6: Resilient network calls
 
-**User Story:** As a chef on an unstable 4G connection, I want network calls to give up and retry predictably, so that the screen never hangs.
-
-#### Acceptance Criteria
-
-1. IF the Backend has not answered a request within the Request_Timeout, THEN THE App_Shell SHALL abort it.
-2. WHEN a feature asks for a retried call, THE App_Shell SHALL retry it with exponential backoff and random jitter, so that phones that failed together do not retry together.
-3. IF all attempts fail, THEN THE App_Shell SHALL return the last error to the feature.
+REMOVED 2026-12-04: moved to Q-REL-1 in `quality/reliability.md` (ADR-0010). The ID is retired and is not reused.
 
 ### Requirement 7: Observability
 
-**User Story:** As the developer, I want every request and log line to carry a trace id, so that a problem can be followed from the phone to the database.
-
-#### Acceptance Criteria
-
-1. THE App_Shell SHALL send a new W3C Trace Context with every request to the Backend.
-2. THE App_Shell SHALL write each log line as one JSON object.
-3. THE App_Shell SHALL put the trace id and span id of the related request in each log line.
-4. THE App_Shell SHALL count calls, errors and latency per operation in memory.
-5. THE App_Shell SHALL NOT send telemetry anywhere yet. Export over OTLP to Grafana Cloud is a future component that plugs into the telemetry module.
+REMOVED 2026-12-04: moved to Q-MNT-1 in `quality/maintainability.md` (ADR-0010). The ID is retired and is not reused.
 
 ### Requirement 8: Size budget
 
-**User Story:** As a chef on a mid-range phone, I want the app to open fast, so that I can see orders right away.
+REMOVED 2026-12-04: moved to Q-PERF-1 in `quality/performance.md` and Q-MNT-3 in `quality/maintainability.md` (ADR-0010). The ID is retired and is not reused.
 
-#### Acceptance Criteria
 
-1. THE App_Shell SHALL load at most 150 KB of JavaScript (gzipped) before the order list is shown (M5).
-2. THE App_Shell SHALL use no UI framework: only HTML, CSS, JavaScript and Web Components.
+## Quality
+
+The ISO/IEC 25010 walk (WRITING-RULES §4). The scenarios are in `specs/quality/`.
+
+| Characteristic | Requirements |
+|---|---|
+| Performance efficiency | Q-PERF-1 |
+| Compatibility | Not stated yet (RISK-5) |
+| Interaction capability | Q-UX-1, Q-UX-2, Q-UX-3 |
+| Reliability | Q-REL-1 (implemented here, in `http`) |
+| Security | Q-SEC-4 |
+| Maintainability | Q-MNT-1, Q-MNT-2, Q-MNT-3, Q-MNT-4 (Q-MNT-1 is implemented here, in `telemetry`) |
+| Flexibility | Configuration comes from the deployment (1.1, Q-SEC-4) |
+| Safety | Not applicable: the app controls no equipment. A wrong order is a business loss, covered by reliability. |

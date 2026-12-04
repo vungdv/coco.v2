@@ -82,7 +82,7 @@ interface Backend {
 ### telemetry
 
 - `newTrace(): { traceparent, traceId, spanId }` (`crypto.getRandomValues`). The header is W3C Trace Context `traceparent: 00-<32 hex trace id>-<16 hex span id>-01`.
-- `log(level, msg, fields)` → `console[level](JSON.stringify({ ts, level, msg, trace_id, span_id, ...fields }))`: one JSON object per line (R7.2, R7.3).
+- `log(level, msg, fields)` → `console[level](JSON.stringify({ ts, level, msg, trace_id, span_id, ...fields }))`: one JSON object per line (Q-MNT-1).
 - `record(op, ms, ok)` → in-memory counters `{ calls, errors, totalMs, maxMs }` per op. `snapshot()` returns them. An exporter can subscribe later (Grafana Cloud, OTLP/HTTP).
 
 ### i18n
@@ -117,10 +117,10 @@ interface Backend {
 
 ### Page and layout (`index.html`, `styles.css`)
 
-- `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">`, and the page padding adds `env(safe-area-inset-*)` on every side (R3.6).
-- `.page` and the talk bar use `max-width: var(--page-max)` and `margin: 0 auto` (R3.3).
-- Buttons, checkboxes and nav cells use `var(--target)` as their minimum size (R3.4).
-- Text inputs use a font size of at least 16 px, the size below which iOS Safari zooms on focus (R3.5).
+- `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">`, and the page padding adds `env(safe-area-inset-*)` on every side (Q-UX-1).
+- `.page` and the talk bar use `max-width: var(--page-max)` and `margin: 0 auto` (Q-UX-1).
+- Buttons, checkboxes and nav cells use `var(--target)` as their minimum size (Q-UX-2).
+- Text inputs use a font size of at least 16 px, the size below which iOS Safari zooms on focus (Q-UX-1).
 
 ## Data Models
 
@@ -144,18 +144,18 @@ interface OpStats { calls: number; errors: number; totalMs: number; maxMs: numbe
 
 | Name | Value | Criteria | Why / source | Code constant |
 |---|---|---|---|---|
-| Request_Timeout | 10 s | 6.1 | Above a slow 4G round trip, below the point where the screen feels frozen (P1.2) | `TIMEOUT_MS` (shared/http) |
-| Default retry attempts | 3 | 6.2, 6.3 | Rides out a short signal drop; features may pass their own | `RETRY_TRIES` (shared/http) |
-| Default backoff base | 400 ms | 6.2 | Waits 400 ms then 800 ms (+ up to half as jitter) | `RETRY_BASE_MS` (shared/http) |
-| Jitter | up to half the delay | 6.2 | Spreads retries from phones that failed together | `retry()` (shared/http) |
+| Request_Timeout (Q-REL-1) | 10 s | Q-REL-1 | Above a slow 4G round trip, below the point where the screen feels frozen (P1.2) | `TIMEOUT_MS` (shared/http) |
+| Default retry attempts | 3 | Q-REL-1 | Rides out a short signal drop; features may pass their own | `RETRY_TRIES` (shared/http) |
+| Default backoff base | 400 ms | Q-REL-1 | Waits 400 ms then 800 ms (+ up to half as jitter) | `RETRY_BASE_MS` (shared/http) |
+| Jitter | up to half the delay | Q-REL-1 | Spreads retries from phones that failed together | `retry()` (shared/http) |
 | Toast_Time | 3.5 s | 5.2, 5.3 | Long enough to read one short sentence; coco | `TOAST_MS` (app-shell/ui/bpb-toast) |
-| Smallest_Phone | 360 px | 3.1 | Narrowest Android phones in use; coco M1 | `CHECKED_WIDTHS[0]` (e2e/support/fixtures) |
-| Checked widths | 360, 390, 430, 768, 1280 px | 3.2 | Small Android, iPhone, large iPhone, tablet, desktop | `CHECKED_WIDTHS` (e2e/support/fixtures) |
-| Column width | 720 px | 3.3 | Keeps rows phone-like on tablets and desktops | `--page-max` (styles.css) |
-| Target size | 44 × 44 px | 3.4 | WCAG 2.2 SC 2.5.5 (Enhanced) | `--target` (styles.css) |
-| Input font size | 16 px | 3.5 | iOS Safari zooms on focus below 16 px | `.when input`, `.login input` (styles.css) |
+| Smallest_Phone (Q-UX-1) | 360 px | Q-UX-1 | Narrowest Android phones in use; coco M1 | `CHECKED_WIDTHS[0]` (e2e/support/fixtures) |
+| Checked widths | 360, 390, 430, 768, 1280 px | Q-UX-1 | Small Android, iPhone, large iPhone, tablet, desktop | `CHECKED_WIDTHS` (e2e/support/fixtures) |
+| Column width | 720 px | Q-UX-1 | Keeps rows phone-like on tablets and desktops | `--page-max` (styles.css) |
+| Target size | 44 × 44 px | Q-UX-2 | WCAG 2.2 SC 2.5.5 (Enhanced) | `--target` (styles.css) |
+| Input font size | 16 px | Q-UX-1 | iOS Safari zooms on focus below 16 px | `.when input`, `.login input` (styles.css) |
 
-The 150 KB budget (R8.1) is an agreed target, not a tuning value: it stays in requirements and is checked by `scripts/scorecard.mjs`.
+The 150 KB budget is an agreed target, not a tuning value: it is Q-PERF-1, checked by `scripts/scorecard.mjs`.
 
 ## Messages
 

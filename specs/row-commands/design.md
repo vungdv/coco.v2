@@ -86,10 +86,10 @@ interface RowResult {
 | Name | Value | Criteria | Why / source | Code constant |
 |---|---|---|---|---|
 | Open_Threshold | 40 px | 1.1, 1.2 | Common swipe-action feel; coco | `OPEN_PX` |
-| Direction lock | 10 px | 1.3 | Lets vertical scroll win early (R14) | `LOCK_PX` |
+| Direction lock | 10 px | 1.3 | Lets vertical scroll win early (v4 R14) | `LOCK_PX` |
 | Tray button width | 72 px | — (visual) | Above the touch-target minimum | `BUTTON_PX` (the Tray sets `--tray-btn` from it for `.tray-btn`) |
-| Confirm_Window | 3 s | 3.2, 3.3 | Enough time for a second tap (R5) | `CONFIRM_MS` |
-| Send attempts | 3 | 4.2, 5.6 | Rides out a short signal drop (R10) | `SEND_TRIES` |
+| Confirm_Window | 3 s | 3.2, 3.3 | Enough time for a second tap (v4 R5) | `CONFIRM_MS` |
+| Send attempts | 3 | 4.2, 5.6 | Rides out a short signal drop (v4 R10) | `SEND_TRIES` |
 | Send backoff base | 400 ms | 4.2 | Same as the shared default | `SEND_BACKOFF_MS` |
 | Success_Time | 5 s | 5.3 | Readable at a glance; coco | `DONE_VISIBLE_MS` |
 | Result_Limit | 2 | 5.8 | Keeps the order list in view on a phone; coco | `MAX_RESULTS` |
@@ -124,5 +124,5 @@ All constants are in `row-commands/domain/row-commands` unless another module is
 ## Testing Strategy
 
 - **Unit (ported from coco):** direction lock and Open_Threshold, each just under and at the constant; confirmation arm, confirm, reset, and the Confirm_Window just before and at its end; stepper bounds; Save disabled at the same total; outcome and text mapping; Success_Time and Result_Limit; tracker busy, `SEND_TRIES` attempts, retry with the same id. Tests import the constants above, so their names carry no values.
-- **E2E (Supabase Local, both spikes):** slide opens the tray (R14) and vertical drag doesn't; one tray at a time; delivered row doesn't slide; cancelled row has no Huỷ (R7); Sửa 8 → 6 → Save (R1, R2); Save disabled at the same total (R4); Huỷ needs two taps (R5); Xoá removes the row (R6); keyboard button opens the tray.
+- **E2E (Supabase Local, both spikes):** slide opens the tray (v4 R14) and vertical drag doesn't; one tray at a time; delivered row doesn't slide; cancelled row has no Huỷ (v4 R7); Sửa 8 → 6 → Save (v4 R1, R2); Save disabled at the same total (v4 R4); Huỷ needs two taps (v4 R5); Xoá removes the row (v4 R6); keyboard button opens the tray.
 - **E2E (Supabase Local; failures injected with `page.route`):** request body `{p_order_id, p_op, p_quantity, p_command_id}`; a failed first attempt is retried with the same `p_command_id`; `not_open` shows the warning.

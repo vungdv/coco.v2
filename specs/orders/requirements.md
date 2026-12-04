@@ -4,6 +4,8 @@
 
 The orders screen shows what the kitchen must deliver on one day and lets staff tick orders off as delivered. Orders arrive from other systems (Zalo, the Assistant, staff commands) as Lines that are never changed afterwards; the screen shows one row per customer order with its total and its Lines. It keeps working on a weak connection and updates live when another phone or system changes an order.
 
+**Non-goals:** creating or changing orders (other capabilities and systems do that); ticking while offline (ADR-0007).
+
 Source of truth: coco at commit 757badda (App.vue, useOrders.ts, useRoute.ts, OrderTable.vue, lib/orders.ts, lib/date.ts) and spec.md §5–§7, spec.v2.md §5–§6. Where they disagree, this follows the code: the header is a date bar with ‹ › buttons (not a "Pick date" button), and failed toggles are rolled back, not queued offline (spec.md M7's queue was never built).
 
 ## Glossary
@@ -113,3 +115,18 @@ Source of truth: coco at commit 757badda (App.vue, useOrders.ts, useRoute.ts, Or
 
 1. WHEN another feature reports that an Order on screen changed, THE Orders_View SHALL highlight its row for the Highlight_Time.
 2. WHEN another feature reports that an Order on screen changed, THE Orders_View SHALL scroll its row into the middle of the screen.
+
+## Quality
+
+The ISO/IEC 25010 walk (WRITING-RULES §4). The scenarios are in `specs/quality/`.
+
+| Characteristic | Requirements |
+|---|---|
+| Performance efficiency | Q-PERF-1, Q-PERF-2 |
+| Compatibility | Not stated yet (RISK-5) |
+| Interaction capability | Q-UX-1, Q-UX-2, Q-UX-3 |
+| Reliability | Q-REL-1, Q-REL-3, Q-REL-4, Q-REL-5 |
+| Security | Q-SEC-1, Q-SEC-3, Q-SEC-5 |
+| Maintainability | Q-MNT-1, Q-MNT-2, Q-MNT-3, Q-MNT-4 |
+| Flexibility | Not applicable: runs wherever the app shell runs |
+| Safety | Not applicable: the app controls no equipment. A wrong order is a business loss, covered by reliability. |

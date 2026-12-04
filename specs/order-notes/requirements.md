@@ -4,6 +4,8 @@
 
 Customers often add a note after ordering ("ít cơm", "giao sau 12h"). The chef records it by voice from the row's tray: 🎤 Ghi chú opens a note sheet; the chef holds to talk, checks the words, and saves. The note is stored as an order line that leaves the total unchanged and shows as "✎ note" under the order.
 
+**Non-goals:** notes from Zalo (Flow 2, server-side); typing a note (without speech the Note button is off, 1.2).
+
 Source of truth: coco at commit 757badda (useNoteSheet.ts, lib/noteSheet.ts, NoteSheet.vue) and spec.v3.3.md Flow 1 (M1–M7, E1–E11). Flow 2 (notes from Zalo) is server-side and not part of this front-end.
 
 ## Glossary
@@ -52,3 +54,18 @@ Source of truth: coco at commit 757badda (useNoteSheet.ts, lib/noteSheet.ts, Not
 6. IF the order was already delivered or deleted, THEN THE Order_Notes SHALL save nothing and show ⚠ saying so (E10).
 7. IF saving fails for another reason, THEN THE Order_Notes SHALL keep the sheet open with the Note and show the reason (E11).
 8. WHEN the chef taps Cancel or outside the sheet, or the date changes, THE Order_Notes SHALL close it and save nothing (M7).
+
+## Quality
+
+The ISO/IEC 25010 walk (WRITING-RULES §4). The scenarios are in `specs/quality/`.
+
+| Characteristic | Requirements |
+|---|---|
+| Performance efficiency | Q-PERF-1 |
+| Compatibility | Not stated yet (RISK-5) |
+| Interaction capability | Q-UX-1, Q-UX-2, Q-UX-4 |
+| Reliability | Q-REL-1, Q-REL-2, Q-REL-5 |
+| Security | Q-SEC-1, Q-SEC-3; speech privacy is open (RISK-2) |
+| Maintainability | Q-MNT-1, Q-MNT-2, Q-MNT-3, Q-MNT-4 |
+| Flexibility | Not applicable: runs wherever the app shell runs |
+| Safety | Not applicable: the app controls no equipment. A wrong order is a business loss, covered by reliability. |

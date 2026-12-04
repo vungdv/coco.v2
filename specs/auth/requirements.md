@@ -4,6 +4,8 @@
 
 Only kitchen staff may see or change orders. Staff sign in with an email and a password through Supabase Auth. New staff arrive through an invite email and set their own password.
 
+**Non-goals:** self sign-up and giving users the staff role (an admin does that outside the app); any custom sign-in or crypto (Q-SEC-2).
+
 Source of truth: coco at commit 757badda (composables/useSession.ts, LoginForm.vue, SetPasswordForm.vue) and spec.md §3, §6.3 (S13–S16).
 
 ## Glossary
@@ -60,3 +62,18 @@ Source of truth: coco at commit 757badda (composables/useSession.ts, LoginForm.v
 1. WHILE the session is valid, THE Auth_Module SHALL renew the sign-in without showing anything (S15).
 2. IF the sign-in cannot be renewed, THEN THE Auth_Module SHALL show the sign-in form and SHALL keep the Selected_Date in the page address.
 3. WHEN the user taps "Sign out", THE Auth_Module SHALL end the session and show the sign-in form.
+
+## Quality
+
+The ISO/IEC 25010 walk (WRITING-RULES §4). The scenarios are in `specs/quality/`.
+
+| Characteristic | Requirements |
+|---|---|
+| Performance efficiency | Q-PERF-1 |
+| Compatibility | Not stated yet (RISK-5) |
+| Interaction capability | Q-UX-1, Q-UX-2, Q-UX-3 |
+| Reliability | Q-REL-1 |
+| Security | Q-SEC-1, Q-SEC-2 |
+| Maintainability | Q-MNT-1, Q-MNT-2, Q-MNT-3, Q-MNT-4 |
+| Flexibility | Not applicable: runs wherever the app shell runs |
+| Safety | Not applicable: the app controls no equipment. A wrong order is a business loss, covered by reliability. |

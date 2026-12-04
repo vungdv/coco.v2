@@ -4,6 +4,8 @@
 
 When an order is already on screen, the chef changes it by sliding its row to the left and picking a command: **Sửa** (set a new number of portions), **Huỷ** (cancel) or **Xoá** (delete). The command targets that row's order directly, so no name has to be said or recognised. Each command is applied once, even when the network repeats it, and its result shows in a result bar.
 
+**Non-goals:** changing delivered orders; adding orders (walk-in, voice-commands); notes (order-notes).
+
 Source of truth: coco at commit 757badda (OrderTable.vue, EditSheet.vue, RowResults.vue, lib/rowCommands.ts, lib/rowTracker.ts) and spec.v4.md (F1–F8, R1–R15). The 🎤 Ghi chú button of spec v3.3 belongs to the order-notes feature and is added there.
 
 ## Glossary
@@ -28,10 +30,10 @@ Source of truth: coco at commit 757badda (OrderTable.vue, EditSheet.vue, RowResu
 
 1. WHEN the chef slides a row left to the Open_Threshold or beyond and lets go, THE Row_Commands SHALL keep the Tray open.
 2. WHEN the chef lets go of a row before it reaches the Open_Threshold, THE Row_Commands SHALL close the Tray.
-3. WHEN the chef's drag is mostly vertical, THE Row_Commands SHALL scroll the list and SHALL NOT open the Tray (R14).
+3. WHEN the chef's drag is mostly vertical, THE Row_Commands SHALL scroll the list and SHALL NOT open the Tray (v4 R14).
 4. WHEN a Tray opens, THE Row_Commands SHALL close any other open Tray.
 5. WHEN the chef taps outside the open row, scrolls the page or changes the date, THE Row_Commands SHALL close the Tray.
-6. THE Row_Commands SHALL NOT let a delivered row slide (F7).
+6. THE Row_Commands SHALL NOT let a delivered row slide (v4 F7).
 7. THE Row_Commands SHALL offer Sửa, Huỷ and Xoá on an Open_Order, and Sửa and Xoá on a Cancelled_Order.
 8. THE Row_Commands SHALL let a keyboard user open the same Tray on any row.
 
@@ -45,7 +47,7 @@ Source of truth: coco at commit 757badda (OrderTable.vue, EditSheet.vue, RowResu
 2. THE Row_Commands SHALL keep the number between 0 and 999.
 3. WHEN the number differs from the total, THE Row_Commands SHALL preview the new total next to the old one.
 4. WHEN the number is 0, THE Row_Commands SHALL warn that saving will cancel the order.
-5. WHILE the number equals the current total, THE Row_Commands SHALL disable Save (R4).
+5. WHILE the number equals the current total, THE Row_Commands SHALL disable Save (v4 R4).
 6. WHEN the chef taps Save or presses Enter, THE Row_Commands SHALL send a Command that sets the new total and close the sheet.
 7. WHEN the chef taps Close, taps outside the sheet or presses Escape, THE Row_Commands SHALL close the sheet and send nothing.
 
@@ -57,7 +59,7 @@ Source of truth: coco at commit 757badda (OrderTable.vue, EditSheet.vue, RowResu
 
 1. WHEN the chef taps Huỷ or Xoá once, THE Row_Commands SHALL change its label to a question ("Huỷ?" or "Xoá?") and send nothing.
 2. WHEN the chef taps the same button again within the Confirm_Window, THE Row_Commands SHALL send the Command and close the Tray.
-3. WHEN the Confirm_Window ends or the chef touches anything else, THE Row_Commands SHALL restore the label and send nothing (R5, R6).
+3. WHEN the Confirm_Window ends or the chef touches anything else, THE Row_Commands SHALL restore the label and send nothing (v4 R5, R6).
 
 ### Requirement 4: Apply exactly once
 
@@ -66,9 +68,9 @@ Source of truth: coco at commit 757badda (OrderTable.vue, EditSheet.vue, RowResu
 #### Acceptance Criteria
 
 1. THE Row_Commands SHALL have each Command applied at most once, even when the network repeats it.
-2. IF sending a Command fails, THEN THE Row_Commands SHALL try again automatically without the Command being applied twice (R10).
-3. WHILE a Command for an order is in flight, THE Row_Commands SHALL disable that order's Tray buttons and SHALL NOT send another Command for it (R15).
-4. WHILE the phone is offline, THE Row_Commands SHALL disable the Tray buttons and the sheet's Save (F8).
+2. IF sending a Command fails, THEN THE Row_Commands SHALL try again automatically without the Command being applied twice (v4 R10).
+3. WHILE a Command for an order is in flight, THE Row_Commands SHALL disable that order's Tray buttons and SHALL NOT send another Command for it (v4 R15).
+4. WHILE the phone is offline, THE Row_Commands SHALL disable the Tray buttons and the sheet's Save (v4 F8).
 
 ### Requirement 5: Result bar
 
@@ -79,9 +81,24 @@ Source of truth: coco at commit 757badda (OrderTable.vue, EditSheet.vue, RowResu
 1. WHEN a Command is sent, THE Row_Commands SHALL show the customer's name in the Result_Bar with a note that it is being sent.
 2. WHEN a Command succeeds, THE Row_Commands SHALL show ✓ with the time and what changed: the new total (and the old one when it changed), or that the order was cancelled or deleted.
 3. WHEN the Success_Time has passed since a success, THE Row_Commands SHALL remove it from the Result_Bar.
-4. IF the order was already delivered or deleted, THEN THE Row_Commands SHALL show ⚠ saying so (R8).
+4. IF the order was already delivered or deleted, THEN THE Row_Commands SHALL show ⚠ saying so (v4 R8).
 5. IF the Backend reports that the Command was already used with other content, THEN THE Row_Commands SHALL show ⚠ saying the command was already used.
 6. IF every attempt to send fails, THEN THE Row_Commands SHALL show ⚠ saying it could not send and to try again.
 7. WHILE a ⚠ entry is shown, THE Row_Commands SHALL keep it until the chef dismisses it with ✕.
 8. THE Row_Commands SHALL show at most the Result_Limit of entries, newest first.
 9. WHEN a set or cancel succeeds, or the chef taps a success entry, THE Row_Commands SHALL tell the orders list which order changed.
+
+## Quality
+
+The ISO/IEC 25010 walk (WRITING-RULES §4). The scenarios are in `specs/quality/`.
+
+| Characteristic | Requirements |
+|---|---|
+| Performance efficiency | Q-PERF-1 |
+| Compatibility | Not stated yet (RISK-5) |
+| Interaction capability | Q-UX-1, Q-UX-2, Q-UX-3, Q-UX-4 |
+| Reliability | Q-REL-1, Q-REL-2, Q-REL-3, Q-REL-5 |
+| Security | Q-SEC-1, Q-SEC-3 |
+| Maintainability | Q-MNT-1, Q-MNT-2, Q-MNT-3, Q-MNT-4 |
+| Flexibility | Not applicable: runs wherever the app shell runs |
+| Safety | Not applicable: the app controls no equipment. A wrong order is a business loss, covered by reliability. |
