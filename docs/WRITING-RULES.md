@@ -114,10 +114,11 @@ Quality requirements are usually **architecturally significant**: they shape the
 - [ ] The 25010 walk is done, and the quality IDs are linked both ways.
 - [ ] Every structural change or trade-off has an ADR.
 - [ ] The delta is merged, and every changed ID traces to tests.
+- [ ] Every diagram passes `npm run check:diagrams` (§8).
 
 ## 8. Diagrams
 
-Diagrams are Mermaid in the markdown, so they are diffed and reviewed in the PR like code. Do not use image files. The legends below are the one place the style is defined.
+Diagrams are Mermaid in the markdown, so they are diffed and reviewed in the PR like code. Do not use image files. `npm run check:diagrams` checks every diagram under `docs/` against this section, and CI runs it on every pull request. It reads the `classDef` lines from the legends below, so this section is the one place the style is defined.
 
 - **One question per diagram**: the sentence before the diagram says what it answers. Use a `flowchart` for how parts connect or how work moves, and a `stateDiagram-v2` for a lifecycle. Any other kind of diagram needs a change to this section first.
 - **Colour by role**: give every box and every subgraph one class from the legends below, and copy their `classDef` lines exactly. Use no other colours and no `style` lines. Each fill has its own dark text colour, so the diagram reads in light and dark mode.
@@ -127,7 +128,7 @@ Diagrams are Mermaid in the markdown, so they are diffed and reviewed in the PR 
 - **Labels**: say what the box is in a few words, then put the capability or code name under it in `<small>`. Break lines at about 25 characters with `<br/>`. Write an element name as `&lt;bpb-name&gt;`.
 - **Arrows**: a solid arrow is an action, a call or data. A dotted arrow `-.->` is a browser event, or a step back to an earlier box. Label an arrow when the reason for it is not obvious.
 - **Links**: a `click` link points to a file that exists, relative to the markdown file.
-- **Layout**: look at the rendered diagram before you open the PR, and try the other direction (`LR` or `TD`) when it is hard to follow.
+- **Layout**: a check cannot see crossing lines or a cramped graph. Look at the rendered diagram before you open the PR, and try the other direction (`LR` or `TD`) when it is hard to follow.
 
 Legend for flowcharts:
 
