@@ -28,7 +28,7 @@ Chosen option: **fix in place, and move the swipe**. The talk bar, its Swipe_Thr
 | Capability | Change |
 |---|---|
 | `quality/` | ADDED `compatibility.md`: Q-CMP-1 browsers, Q-CMP-2 shared origin with coco, Q-CMP-3 other writers of orders. ADDED Q-SEC-6 personal data, with Vietnam's Law on Personal Data Protection as the baseline. MODIFIED Q-UX-3: affects all capabilities. MODIFIED RISK-2, RISK-5, RISK-6. |
-| voice-commands | ADDED 5.1 (was walk-in 1.1), 5.2 (was walk-in 1.2). REMOVED 4.1: restated orders 2.5. The ID is retired, not reused. |
+| voice-commands | ADDED 5.1 (was walk-in 1.1), 5.2 (was walk-in 1.2). REMOVED 4 (its one criterion, 4.1): restated orders 2.5. The ID is retired, not reused. |
 | walk-in | MODIFIED 1.1: walk-in receives the name and no longer detects the swipe. REMOVED 1.2 → voice-commands 5.2. The ID is retired, not reused. Swipe_Threshold leaves its glossary and tuning values. |
 | all seven | MODIFIED: Introductions name users, source of truth, constraints and non-goals. 25010 walks add Functional suitability and Compatibility. `design.md` Testing Strategy maps tests to criterion IDs and names criteria with no test. `tasks.md` is re-sliced vertically, with every criterion delivered by a task. Designs cite their own criteria as `1.2`, not `R1.2`. |
 | app-shell | MODIFIED design: the events table lists `bpb:row-result` and `bpb:walk-in-name`. |

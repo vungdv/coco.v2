@@ -37,7 +37,7 @@ docs/architecture/       architecture view, in arc42 order (ISO/IEC/IEEE 42010)
 - **Two views**: `specs/` is the product view, for whoever builds a capability. `docs/architecture/` is the architecture view, for whoever looks across capabilities. Requirements and the architecture description are kept apart (ISO/IEC/IEEE 29148 and 42010); only capability folders go under `specs/`.
 - **Map** (`specs/README.md`): a user story map (Jeff Patton). Goals and user activities run across; capabilities sit under the activity they serve, with a link and status. It is the one-page big picture.
 - **Capability**: one DDD bounded context with one ubiquitous language (its Glossary), matching a module boundary in the code.
-- **Decompose** a capability when it serves more than one map activity or needs two glossaries. Split along design seams; requirements keep their IDs.
+- **Decompose** a capability when it serves more than one map activity or needs two glossaries. Split along design seams; moved requirements are renumbered in their new capability as §6 says.
 - **Requirement**: a user story (INVEST) with acceptance criteria. Split a story that is too big to deliver in one vertical slice.
 
 ## 3. Writing functional requirements

@@ -22,7 +22,7 @@ function fakeBackend() {
   return { server, backend }
 }
 
-describe('a background refresh while a tick is saving (R5, S8)', () => {
+describe('a background refresh while a tick is saving (R4.3, R6.5)', () => {
   beforeEach(() => localStorage.clear())
 
   it('Given a tick the server has not confirmed yet, When Realtime triggers a refresh first, Then the order never shows unticked', async () => {

@@ -9,7 +9,7 @@ const voiceResults = (page) => page.locator('.voice-results')
 const bubble = (page) => page.locator('bpb-talk-bar .bubble')
 
 test.describe('voice-commands (fake recogniser)', () => {
-  test('Given a hold with words, When released, Then the command is sent and the Assistant applies it (R1.2, R1.4, R3.1, R3.4)', async ({ page, day }) => {
+  test('Given a hold with words, When released, Then the command is sent and the Assistant applies it (R1.2, R1.4, R3.4)', async ({ page, day }) => {
     await fakeSpeech(page)
     await openApp(page, day)
     await press(page, talkBar(page))
