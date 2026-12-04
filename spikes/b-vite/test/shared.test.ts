@@ -1,4 +1,4 @@
-// specs/app-shell R1, R2; Q-REL-1, Q-MNT-1. Date and i18n tests ported from coco; http and telemetry are new.
+// docs/specs/app-shell R1, R2; Q-REL-1, Q-MNT-1. Date and i18n tests ported from coco; http and telemetry are new.
 import { describe, expect, it } from 'vitest'
 import { hasBackend, voiceOn } from '../src/shared/config.ts'
 import { addDays, formatLong, formatParts, formatTime, isValidDate, todayVN } from '../src/shared/date.ts'

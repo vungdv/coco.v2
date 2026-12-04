@@ -1,4 +1,4 @@
-// specs/orders R2, R3. Ported from coco lib/orders.test.ts.
+// docs/specs/orders R2, R3. Ported from coco lib/orders.test.ts.
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { lineLabel, normalize, showLines, sortOrders, summarize } from '../src/orders/domain/orders.js'

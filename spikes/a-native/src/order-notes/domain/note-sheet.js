@@ -1,8 +1,8 @@
-// The note sheet flow (specs/order-notes): record a note by voice, check it, save it on one order.
+// The note sheet flow (docs/specs/order-notes): record a note by voice, check it, save it on one order.
 // Pure; moved from coco lib/noteSheet.ts without behaviour changes.
 import { retry } from '../../shared/http.js'
 
-// Tuning Values (specs/order-notes design)
+// Tuning Values (docs/specs/order-notes design)
 export const NOTE_MAX_MS = 60_000 // Recording_Limit: only stops a recording that was left on
 export const NOTE_MAX_CHARS = 500 // business rule (requirements R3.2): the data model's note limit
 export const CANCEL_SLIDE_PX = 80 // a slide left this far drops the recording (R2.4); same as the talk bar's
@@ -27,7 +27,7 @@ export const CANCEL_SLIDE_PX = 80 // a slide left this far drops the recording (
  * @typedef {{ orderId: string, op: 'note', quantity: null, note: string, commandId: string }} NoteCommand
  * @typedef {{ id: string, orderId: string, name: string, op: 'note', state: 'done' | 'failed',
  *   error?: 'not_open', total?: number, delta?: number, at: string, doneAt?: number }} NoteResult
- *   The bpb:row-result contract (specs/row-commands design).
+ *   The bpb:row-result contract (docs/specs/row-commands design).
  */
 
 /** Characters as the database counts them. @param {string} note */

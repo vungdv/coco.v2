@@ -1,4 +1,4 @@
-// specs/order-notes: the note sheet flow (ported from coco noteSheet.test.ts).
+// docs/specs/order-notes: the note sheet flow (ported from coco noteSheet.test.ts).
 import './helpers.js'
 import assert from 'node:assert/strict'
 import { afterEach, beforeEach, describe, it, mock } from 'node:test'

@@ -1,4 +1,4 @@
-// Session state (specs/auth). Supabase Auth does the work; this only decides which screen to show.
+// Session state (docs/specs/auth). Supabase Auth does the work; this only decides which screen to show.
 // Row level security enforces the staff rule on the server whatever this says.
 import type { MessageKey } from '../shared/i18n/index.ts'
 import type { AuthPort, User } from '../shared/backend/index.ts'

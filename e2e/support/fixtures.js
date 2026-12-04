@@ -24,7 +24,7 @@ export const test = base.extend({
 })
 export { expect }
 
-/** Checked widths (specs/app-shell design, Tuning Values): Smallest_Phone first, then iPhone, large iPhone, tablet, desktop. */
+/** Checked widths (docs/specs/app-shell design, Tuning Values): Smallest_Phone first, then iPhone, large iPhone, tablet, desktop. */
 export const CHECKED_WIDTHS = [360, 390, 430, 768, 1280]
 
 /** The sign-in form (auth R1), filled in as the staff user unless told otherwise. */

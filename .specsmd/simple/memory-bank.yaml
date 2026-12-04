@@ -4,13 +4,13 @@
 
 # Structure created at project initialization
 structure:
-  - path: specs/
+  - path: docs/specs/
     description: "Feature specifications (requirements, design, tasks)"
 
 # Dynamic structure (created per feature)
-# - specs/{feature-name}/1.requirements.md → Phase 1: Requirements
-# - specs/{feature-name}/2.design.md       → Phase 2: Design
-# - specs/{feature-name}/3.tasks.md        → Phase 3: Tasks
+# - docs/specs/{feature-name}/1.requirements.md → Phase 1: Requirements
+# - docs/specs/{feature-name}/2.design.md       → Phase 2: Design
+# - docs/specs/{feature-name}/3.tasks.md        → Phase 3: Tasks
 
 # Naming Conventions
 naming:
@@ -27,10 +27,10 @@ naming:
 
 # Schema Definition (Source of Truth for Agent)
 schema:
-  specs: "specs/{feature-name}/"
-  requirements: "specs/{feature-name}/1.requirements.md"
-  design: "specs/{feature-name}/2.design.md"
-  tasks: "specs/{feature-name}/3.tasks.md"
+  specs: "docs/specs/{feature-name}/"
+  requirements: "docs/specs/{feature-name}/1.requirements.md"
+  design: "docs/specs/{feature-name}/2.design.md"
+  tasks: "docs/specs/{feature-name}/3.tasks.md"
 
 # Workflow Configuration
 workflow:

@@ -1,4 +1,4 @@
-// specs/walk-in, against Supabase Local with a fake recogniser: say the name, swipe right, fill in the number, save.
+// docs/specs/walk-in, against Supabase Local with a fake recogniser: say the name, swipe right, fill in the number, save.
 import { SWIPE_PX } from '../spikes/a-native/src/voice-commands/domain/voice.js'
 import { expect, openApp, rowResults, row, stats, test } from './support/fixtures.js'
 import { fakeSpeech, press, say } from './support/speech.js'

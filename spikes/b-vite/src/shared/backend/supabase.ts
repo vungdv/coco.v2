@@ -8,10 +8,10 @@ import type { Backend, User, VoiceCommand } from './index.ts'
 const toUser = (u?: SupabaseUser | null): User | null =>
   u ? { app_metadata: { role: typeof u.app_metadata.role === 'string' ? u.app_metadata.role : undefined } } : null
 
-/** The voice commands contract (specs/voice-commands design): what the web reads back. */
+/** The voice commands contract (docs/specs/voice-commands design): what the web reads back. */
 export const VOICE_COLUMNS = 'id,transcript,delivery_date,status,result'
 
-/** Load_Limit (specs/orders design): far above the busiest day, so it never hides a real order. */
+/** Load_Limit (docs/specs/orders design): far above the busiest day, so it never hides a real order. */
 export const ORDERS_LIMIT = 500
 
 /** The orders contract: one customer order per row with its immutable lines (spec v2). */

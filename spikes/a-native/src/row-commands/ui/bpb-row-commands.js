@@ -1,4 +1,4 @@
-// Slide a row to reveal its commands (specs/row-commands R1–R4).
+// Slide a row to reveal its commands (docs/specs/row-commands R1–R4).
 // It attaches to the orders table without importing it: pointer events are delegated from the document,
 // and the order is read from the published row contract (.slide[data-slide] > .row[data-id][data-name]
 // [data-quantity][data-delivered]). A MutationObserver keeps the trays in step when rows change.

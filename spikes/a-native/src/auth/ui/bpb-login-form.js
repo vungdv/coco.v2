@@ -1,4 +1,4 @@
-// Sign-in form (specs/auth R2). A native <form>: the browser checks `required` and `type=email`.
+// Sign-in form (docs/specs/auth R2). A native <form>: the browser checks `required` and `type=email`.
 import { template } from '../../shared/dom.js'
 import { applyI18n, locale, t } from '../../shared/i18n/index.js'
 

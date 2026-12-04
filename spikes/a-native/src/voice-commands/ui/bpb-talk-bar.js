@@ -1,4 +1,4 @@
-// Hold to talk (specs/voice-commands R1): holding listens, releasing sends, sliding left cancels; swiping right hands
+// Hold to talk (docs/specs/voice-commands R1): holding listens, releasing sends, sliding left cancels; swiping right hands
 // the words to walk-in. At rest it is a small round mic at the bottom centre; held, it grows into the full bar.
 import { formatShortDay } from '../../shared/date.js'
 import { $, $btn, template } from '../../shared/dom.js'

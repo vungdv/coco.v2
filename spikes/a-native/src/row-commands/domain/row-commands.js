@@ -1,4 +1,4 @@
-// Row commands domain (specs/row-commands). Pure; moved from coco lib/rowCommands.ts without behaviour changes.
+// Row commands domain (docs/specs/row-commands). Pure; moved from coco lib/rowCommands.ts without behaviour changes.
 
 /**
  * @typedef {'note' | 'set' | 'cancel' | 'delete'} RowOp
@@ -9,7 +9,7 @@
  * @typedef {'none' | 'x' | 'y'} Axis
  */
 
-// Tuning Values (specs/row-commands design). Tests import these; retune here and in the design row.
+// Tuning Values (docs/specs/row-commands design). Tests import these; retune here and in the design row.
 export const LOCK_PX = 10       // direction lock: the drag axis is decided once the finger has moved this far
 export const OPEN_PX = 40       // Open_Threshold: a release at or beyond this keeps the tray open
 export const BUTTON_PX = 72     // one tray button

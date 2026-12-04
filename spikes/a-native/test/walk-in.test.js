@@ -1,4 +1,4 @@
-// specs/walk-in: name matching and the walk-in flow (ported from coco nameMatch.test.ts and walkIn.test.ts).
+// docs/specs/walk-in: name matching and the walk-in flow (ported from coco nameMatch.test.ts and walkIn.test.ts).
 import './helpers.js'
 import assert from 'node:assert/strict'
 import { describe, it, mock } from 'node:test'

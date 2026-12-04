@@ -1,4 +1,4 @@
-// Voice commands domain (specs/voice-commands): the hold-to-talk decision and the command state shown to the chef.
+// Voice commands domain (docs/specs/voice-commands): the hold-to-talk decision and the command state shown to the chef.
 // Pure; moved from coco lib/voice.ts and lib/resultText.ts without behaviour changes.
 
 /**
@@ -14,7 +14,7 @@
  * @typedef {'sending' | 'processing' | 'unclaimed' | 'done' | 'failed' | 'send_failed'} View
  */
 
-// Tuning Values (specs/voice-commands design). Tests import these; retune here and in the design row.
+// Tuning Values (docs/specs/voice-commands design). Tests import these; retune here and in the design row.
 export const MIN_HOLD_MS = 400       // Min_Hold: shorter is an accidental tap
 export const MAX_HOLD_MS = 15_000    // Hold_Limit: frees the microphone after a forgotten hold
 export const SWIPE_PX = 80           // Swipe_Threshold: slide left past it cancels, swipe right past it names a walk-in

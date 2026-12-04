@@ -1,8 +1,8 @@
 # Bếp Phương Bắc: product map
 
-The order screen for Bếp Phương Bắc's kitchen. It replaces coco's Vue front end with plain Web Components (ADR-0001, ADR-0003). How specs are written and changed is in [WRITING-RULES.md](WRITING-RULES.md).
+The order screen for Bếp Phương Bắc's kitchen. It replaces coco's Vue front end with plain Web Components (ADR-0001, ADR-0003). How specs are written and changed is in [WRITING-RULES.md](../WRITING-RULES.md).
 
-This is the product view. The architecture view (constraints, system context, quality requirements, risks and decisions, in arc42 order) is in [docs/architecture/](../docs/architecture/README.md).
+This is the product view. The architecture view (constraints, system context, quality requirements, risks and decisions, in arc42 order) is in [docs/architecture/](../architecture/README.md).
 
 **Goal:** every order of the day is cooked and delivered correctly, without two people delivering the same order, on a phone held in one hand.
 

@@ -1,4 +1,4 @@
-// Orders store (specs/orders design): one day's orders, cached, optimistic toggles, live updates.
+// Orders store (docs/specs/orders design): one day's orders, cached, optimistic toggles, live updates.
 import { isValidDate, todayVN } from '../shared/date.js'
 import { emit, EVENTS } from '../shared/events.js'
 import { retry } from '../shared/http.js'
@@ -7,7 +7,7 @@ import { normalize, sortOrders, summarize } from './domain/orders.js'
 
 /** @typedef {import('./domain/orders.js').Order} Order */
 
-// Tuning Values (specs/orders design)
+// Tuning Values (docs/specs/orders design)
 export const LOAD_TRIES = 3          // a day's list: ride out a short signal drop
 export const TOGGLE_TRIES = 2        // a tick must feel instant: one quick retry, then roll back
 export const TOGGLE_BACKOFF_MS = 300

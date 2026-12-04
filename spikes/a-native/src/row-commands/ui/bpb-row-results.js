@@ -1,4 +1,4 @@
-// Result bar for row commands (specs/row-commands R5): Sending… → ✓ (fades) or ⚠ (stays until ✕).
+// Result bar for row commands (docs/specs/row-commands R5): Sending… → ✓ (fades) or ⚠ (stays until ✕).
 import { formatTime } from '../../shared/date.js'
 import { $, renderList, template } from '../../shared/dom.js'
 import { emit, EVENTS } from '../../shared/events.js'

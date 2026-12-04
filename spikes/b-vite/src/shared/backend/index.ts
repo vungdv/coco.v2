@@ -1,4 +1,4 @@
-// The backend facade (specs/app-shell/2.design.md). Features only see this interface, never supabase-js.
+// The backend facade (docs/specs/app-shell/2.design.md). Features only see this interface, never supabase-js.
 // Supabase's client is imported lazily: a page with no config never downloads it.
 
 export interface User { app_metadata?: { role?: string } }
@@ -23,7 +23,7 @@ export interface Backend {
   voiceCommands: VoiceRepo
 }
 
-// Voice commands (specs/voice-commands design, Data Models): the web stores what was said; the Assistant applies it.
+// Voice commands (docs/specs/voice-commands design, Data Models): the web stores what was said; the Assistant applies it.
 export type CommandStatus = 'queued' | 'processing' | 'done' | 'failed' | 'dismissed'
 export interface CommandResult {
   op?: 'add' | 'reduce' | 'set' | 'cancel' | 'delete'

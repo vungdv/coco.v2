@@ -14,5 +14,5 @@ export async function loadConfig() {
 /** @param {Config} c @returns {c is Config & { supabaseUrl: string, supabaseAnonKey: string }} */
 export const hasBackend = (c) => !!(c.supabaseUrl && c.supabaseAnonKey)
 
-/** Voice_Enabled (specs/voice-commands R1.1): speech exists AND the deployment turns voice on. */
+/** Voice_Enabled (docs/specs/voice-commands R1.1): speech exists AND the deployment turns voice on. */
 export const voiceOn = (/** @type {Config} */ c, /** @type {boolean} */ hasSpeech) => hasSpeech && c.voice === '1'

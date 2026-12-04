@@ -1,4 +1,4 @@
-// specs/row-commands. Ported from coco lib/rowCommands.test.ts.
+// docs/specs/row-commands. Ported from coco lib/rowCommands.test.ts.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { translate, type MessageKey } from '../src/shared/i18n/index.ts'
 import {

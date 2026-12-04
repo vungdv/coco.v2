@@ -1,8 +1,8 @@
-// Toast (specs/app-shell R5): any feature sends bpb:toast { key }; shown for TOAST_MS, a new one replaces it.
+// Toast (docs/specs/app-shell R5): any feature sends bpb:toast { key }; shown for TOAST_MS, a new one replaces it.
 import { EVENTS, on } from '../../shared/events.js'
 import { t } from '../../shared/i18n/index.js'
 
-export const TOAST_MS = 3_500 // Toast_Time (specs/app-shell design)
+export const TOAST_MS = 3_500 // Toast_Time (docs/specs/app-shell design)
 
 export class BpbToast extends HTMLElement {
   /** @type {ReturnType<typeof setTimeout> | undefined} */

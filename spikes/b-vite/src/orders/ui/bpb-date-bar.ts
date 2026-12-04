@@ -1,4 +1,4 @@
-// Date bar (specs/orders R1): ‹ day ›, weekday + Today, and the native date picker over the label.
+// Date bar (docs/specs/orders R1): ‹ day ›, weekday + Today, and the native date picker over the label.
 import { addDays, formatLong, formatParts, todayVN } from '../../shared/date.ts'
 import { $, template } from '../../shared/dom.ts'
 import { applyI18n, locale, t, tag } from '../../shared/i18n/index.ts'

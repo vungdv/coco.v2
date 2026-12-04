@@ -1,4 +1,4 @@
-// Walk-in dialog (specs/walk-in R2–R4): one native <dialog> showing the question, the list, or a form.
+// Walk-in dialog (docs/specs/walk-in R2–R4): one native <dialog> showing the question, the list, or a form.
 // The content is rebuilt only when the step changes, so typed values survive a failed save (R4.3).
 import { formatShortDay } from '../../shared/date.ts'
 import { $, template } from '../../shared/dom.ts'

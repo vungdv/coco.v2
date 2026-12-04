@@ -1,4 +1,4 @@
-// specs/voice-commands: the hold decision, command tracking, wording and speech
+// docs/specs/voice-commands: the hold decision, command tracking, wording and speech
 // (ported from coco voice.test.ts). Boundaries use the Tuning Values constants.
 import './helpers.js'
 import assert from 'node:assert/strict'

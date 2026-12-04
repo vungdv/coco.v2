@@ -1,4 +1,4 @@
-// The published contracts each spike sends to Supabase (specs/auth, orders, row-commands; Q-REL-1, Q-MNT-1):
+// The published contracts each spike sends to Supabase (docs/specs/auth, orders, row-commands; Q-REL-1, Q-MNT-1):
 // GoTrue sign-in, the PostgREST orders read and RPC bodies, the apikey header and a W3C traceparent on every call.
 // Against Supabase Local, so the answers are coco's real ones; the requests are recorded in the browser.
 import { dayURL, expect, openApp, openCommands, row, rowResults, SIGNED_OUT, signIn, slide, stats, test } from './support/fixtures.js'

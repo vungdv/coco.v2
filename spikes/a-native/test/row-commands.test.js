@@ -1,4 +1,4 @@
-// specs/row-commands. Ported from coco lib/rowCommands.test.ts.
+// docs/specs/row-commands. Ported from coco lib/rowCommands.test.ts.
 import assert from 'node:assert/strict'
 import { afterEach, beforeEach, describe, it, mock } from 'node:test'
 import { translate } from '../src/shared/i18n/index.js'

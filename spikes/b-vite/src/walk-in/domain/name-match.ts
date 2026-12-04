@@ -1,4 +1,4 @@
-// "Is this customer already on the list?" (specs/walk-in, Name_Match). Pure; moved from coco lib/nameMatch.ts.
+// "Is this customer already on the list?" (docs/specs/walk-in, Name_Match). Pure; moved from coco lib/nameMatch.ts.
 // The whole name must be the same: case, word order and a leading title are ignored; accents are not.
 
 // Only a leading one is dropped: these are also given names ("Minh Anh" is not "Anh Minh").

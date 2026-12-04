@@ -1,4 +1,4 @@
-// specs/order-notes: the note sheet flow (ported from coco noteSheet.test.ts).
+// docs/specs/order-notes: the note sheet flow (ported from coco noteSheet.test.ts).
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   canSaveNote, createNoteSheet, NOTE_MAX_CHARS, NOTE_MAX_MS, type ApplyAnswer, type NoteCommand, type NoteResult, type NoteState,

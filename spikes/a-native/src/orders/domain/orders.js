@@ -1,4 +1,4 @@
-// Orders domain (specs/orders). Pure; moved from coco lib/orders.ts without behaviour changes.
+// Orders domain (docs/specs/orders). Pure; moved from coco lib/orders.ts without behaviour changes.
 
 /**
  * @typedef {'add' | 'reduce' | 'set' | 'cancel' | 'delete' | 'note'} LineOp

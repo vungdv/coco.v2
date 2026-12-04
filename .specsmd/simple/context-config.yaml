@@ -11,26 +11,26 @@ context:
 
   load_on_phase:
     requirements:
-      - path: "specs/WRITING-RULES.md"
+      - path: "docs/WRITING-RULES.md"
       - path: ".specsmd/simple/skills/requirements.md"
       - path: ".specsmd/simple/templates/requirements-template.md"
     design:
-      - path: "specs/WRITING-RULES.md"
+      - path: "docs/WRITING-RULES.md"
       - path: ".specsmd/simple/skills/design.md"
       - path: ".specsmd/simple/templates/design-template.md"
-      - path: "specs/{feature}/1.requirements.md"
+      - path: "docs/specs/{feature}/1.requirements.md"
     tasks:
       - path: ".specsmd/simple/skills/tasks.md"
       - path: ".specsmd/simple/templates/tasks-template.md"
-      - path: "specs/{feature}/1.requirements.md"
-      - path: "specs/{feature}/2.design.md"
+      - path: "docs/specs/{feature}/1.requirements.md"
+      - path: "docs/specs/{feature}/2.design.md"
     execute:
       - path: ".specsmd/simple/skills/execute.md"
-      - path: "specs/{feature}/1.requirements.md"
-      - path: "specs/{feature}/2.design.md"
-      - path: "specs/{feature}/3.tasks.md"
+      - path: "docs/specs/{feature}/1.requirements.md"
+      - path: "docs/specs/{feature}/2.design.md"
+      - path: "docs/specs/{feature}/3.tasks.md"
 
 # Scan directories on activation
 scan:
-  - path: "specs/"
+  - path: "docs/specs/"
     purpose: "Detect existing specs for state detection"

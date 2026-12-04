@@ -1,4 +1,4 @@
-// specs/voice-commands: the hold decision, command tracking, wording and speech
+// docs/specs/voice-commands: the hold decision, command tracking, wording and speech
 // (ported from coco voice.test.ts). Boundaries use the Tuning Values constants.
 import { describe, expect, it, vi } from 'vitest'
 import { translate, type MessageKey } from '../src/shared/i18n/index.ts'

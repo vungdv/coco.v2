@@ -1,4 +1,4 @@
-// specs/orders, against Supabase Local: the day's list, delivering, moving between days, and other tabs keeping up.
+// docs/specs/orders, against Supabase Local: the day's list, delivering, moving between days, and other tabs keeping up.
 import { expect, openApp, row, stats, test } from './support/fixtures.js'
 
 test.describe('orders', () => {

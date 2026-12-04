@@ -1,4 +1,4 @@
-// Sửa sheet (specs/row-commands R2): a native <dialog> with a stepper. Escape and the backdrop close it.
+// Sửa sheet (docs/specs/row-commands R2): a native <dialog> with a stepper. Escape and the backdrop close it.
 import { $, $btn, template } from '../../shared/dom.js'
 import { applyI18n, locale, t } from '../../shared/i18n/index.js'
 import { canSave, clampQuantity, MAX_QUANTITY } from '../domain/row-commands.js'

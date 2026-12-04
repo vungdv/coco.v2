@@ -1,4 +1,4 @@
-// Fallback when the microphone is not allowed (specs/voice-commands R2.1, R2.2): type the command instead.
+// Fallback when the microphone is not allowed (docs/specs/voice-commands R2.1, R2.2): type the command instead.
 import { formatShortDay } from '../../shared/date.ts'
 import { $, template } from '../../shared/dom.ts'
 import { applyI18n, locale, t, tag } from '../../shared/i18n/index.ts'

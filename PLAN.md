@@ -10,10 +10,10 @@ Then we pick one based on measured results, not opinions.
 ---
 
 ## Phase 1: Extract the specs
-Goal: `specs/` describes coco as it works today, with no reference to a framework. It uses the Simple Flow layout, one folder per feature (each feature is one bounded context):
+Goal: `docs/specs/` describes coco as it works today, with no reference to a framework. It uses the Simple Flow layout, one folder per feature (each feature is one bounded context):
 
 ```
-specs/
+docs/specs/
 └── {feature-name}/        app-shell · auth · orders · row-commands · order-notes · walk-in · voice-commands
     ├── 1.requirements.md  # What to build
     ├── 2.design.md        # How to build it
@@ -37,7 +37,7 @@ specs/
 Both spikes are measured with the same setup, so it is built first.
 
 ```
-specs/                  Phase 1
+docs/specs/             Phase 1
 spikes/a-native/        Approach A: index.html, src/, vendor/, config.json (written by CI)
 spikes/b-vite/          Approach B: package.json, vite.config.ts (base /coco.v2/b/), src/
 e2e/                    one Playwright suite, run against /a/ and /b/

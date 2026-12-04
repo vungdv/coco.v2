@@ -2,7 +2,7 @@
 // request, and retry with exponential backoff + jitter. The Supabase client uses tracedFetch as its fetch.
 import { log, newTrace, record } from './telemetry.js'
 
-export const TIMEOUT_MS = 10_000 // Request_Timeout (specs/app-shell design, Tuning Values)
+export const TIMEOUT_MS = 10_000 // Request_Timeout (docs/specs/app-shell design, Tuning Values)
 export const RETRY_TRIES = 3     // default attempts for a retried call
 export const RETRY_BASE_MS = 400 // default first backoff; doubles each attempt
 

@@ -1,4 +1,4 @@
-// The walk-in flow (specs/walk-in): which dialog is open, and saving it. Pure; moved from coco lib/walkIn.ts.
+// The walk-in flow (docs/specs/walk-in): which dialog is open, and saving it. Pure; moved from coco lib/walkIn.ts.
 import { retry } from '../../shared/http.js'
 import { cleanName, findMatches } from './name-match.js'
 
@@ -18,7 +18,7 @@ export const MAX_QUANTITY = 999 // business rule (requirements R3.2, R3.3), not 
  *   `date` is the date on screen when the chef started talking; `error` shows in the open form (R4.3).
  * @typedef {{ id: string, orderId: string, name: string, op: 'set', state: 'done', total: number, delta: number,
  *   at: string, doneAt: number }} WalkInResult
- *   The bpb:row-result contract (specs/row-commands design).
+ *   The bpb:row-result contract (docs/specs/row-commands design).
  */
 
 /** Stepper bounds for the forms: the new order form starts at 1 (R3.2), the edit form at 0 (R3.3). @param {number} n @param {number} min */

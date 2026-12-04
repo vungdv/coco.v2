@@ -130,7 +130,7 @@ After creating specs, your project will have:
     ├── memory-bank.yaml          # Storage schema
     └── quick-start.md            # This file
 
-specs/                                # Your feature specs
+docs/specs/                           # Your feature specs
 └── {feature-name}/
     ├── 1.requirements.md         # What to build
     ├── 2.design.md               # How to build it
@@ -201,7 +201,7 @@ When you run `/specsmd-agent` without arguments, it lists existing specs and ask
 
 ### Want to start over
 
-Delete the spec folder: `rm -rf specs/{feature-name}`
+Delete the spec folder: `rm -rf docs/specs/{feature-name}`
 
 ### Get help
 

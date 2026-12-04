@@ -1,4 +1,4 @@
-// specs/order-notes, against Supabase Local with a fake recogniser: 🎤 Note in the tray, record, check, save.
+// docs/specs/order-notes, against Supabase Local with a fake recogniser: 🎤 Note in the tray, record, check, save.
 import { expect, openApp, rowResults, openCommands, row, slide, stats, test } from './support/fixtures.js'
 import { fakeSpeech, press, say } from './support/speech.js'
 

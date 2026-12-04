@@ -22,7 +22,7 @@ Both approaches follow [AGENTS.md](AGENTS.md) (the constitution). They differ on
 ## Step 0: extract the specs (both approaches)
 One Simple Flow spec per feature (each feature is one **bounded context**), describing the app as it works today:
 ```
-specs/
+docs/specs/
 └── {feature-name}/        app-shell · auth · orders · row-commands · order-notes · walk-in · voice-commands
     ├── 1.requirements.md  # What to build (EARS)
     ├── 2.design.md        # How to build it

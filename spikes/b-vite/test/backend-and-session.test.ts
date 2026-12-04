@@ -1,4 +1,4 @@
-// specs/auth R1, R3: which screen a session shows.
+// docs/specs/auth R1, R3: which screen a session shows.
 import { describe, expect, it } from 'vitest'
 import { openedFromEmailLink, stateFor } from '../src/auth/session.ts'
 

@@ -1,4 +1,4 @@
-// The walk-in flow (specs/walk-in): which dialog is open, and saving it. Pure; moved from coco lib/walkIn.ts.
+// The walk-in flow (docs/specs/walk-in): which dialog is open, and saving it. Pure; moved from coco lib/walkIn.ts.
 import { retry } from '../../shared/http.ts'
 import { cleanName, findMatches } from './name-match.ts'
 
@@ -28,7 +28,7 @@ export interface WalkInState {
   error: 'network' | 'conflict' | 'not_open' | null // shown in the open form (R4.3)
 }
 
-/** The bpb:row-result contract (specs/row-commands design). */
+/** The bpb:row-result contract (docs/specs/row-commands design). */
 export interface WalkInResult {
   id: string; orderId: string; name: string; op: 'set'; state: 'done'; total: number; delta: number; at: string; doneAt: number
 }

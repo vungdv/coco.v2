@@ -1,4 +1,4 @@
-// Note sheet (specs/order-notes R1.3–R3.8): a native <dialog>. Hold to record, let go to stop, slide left to drop.
+// Note sheet (docs/specs/order-notes R1.3–R3.8): a native <dialog>. Hold to record, let go to stop, slide left to drop.
 // After "Record again" the recording runs hands-free until a tap. There is no text box.
 import { $, template } from '../../shared/dom.ts'
 import { applyI18n, locale, t, type MessageKey } from '../../shared/i18n/index.ts'
