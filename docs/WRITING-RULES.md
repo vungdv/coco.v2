@@ -22,7 +22,7 @@ We manage two kinds of requirement differently:
 ```
 docs/
   specs/                   product view: one folder per capability, nothing else
-    README.md              map: goals → activities → capabilities
+    README.md              big picture: vision, goals, actors, flow, story map
     <capability>/          one bounded context
       1.requirements.md    intent, context, glossary, stories, criteria
       2.design.md          structure, contracts, tuning values, tests
@@ -36,10 +36,36 @@ docs/
 ```
 
 - **Two views**: `docs/specs/` is the product view, for whoever builds a capability. `docs/architecture/` is the architecture view, for whoever looks across capabilities. Requirements and the architecture description are kept apart (ISO/IEC/IEEE 29148 and 42010); only capability folders go under `docs/specs/`.
-- **Map** (`docs/specs/README.md`): a user story map (Jeff Patton). Goals and user activities run across; capabilities sit under the activity they serve, with a link and status. It is the one-page big picture.
+- **Map** (`docs/specs/README.md`): the one-page big picture of the product, written as §2.1 says. Its centre is a user story map (Jeff Patton).
 - **Capability**: one DDD bounded context with one ubiquitous language (its Glossary), matching a module boundary in the code.
 - **Decompose** a capability when it serves more than one map activity or needs two glossaries. Split along design seams; moved requirements are renumbered in their new capability as §6 says.
 - **Requirement**: a user story (INVEST) with acceptance criteria. Split a story that is too big to deliver in one vertical slice.
+
+### 2.1 The big picture (`docs/specs/README.md`)
+
+A newcomer reads it to learn why the product exists and how its parts fit together. It describes the **whole product**, not only this repo.
+
+**Sections, in this order:**
+
+| # | Section | Answers | Form |
+|---|---|---|---|
+| 1 | Vision | Who it is for, what problem it solves, and why this approach | One sentence in Moore's template: *For* … *who* … *the* … *is a* … *that* … *Unlike* … |
+| 2 | Goals | What success looks like for users | 3–5 outcomes, each with a measure where one exists |
+| 3 | Actors and channels | Who and what takes part | People and outside systems, such as a messaging app or an AI assistant, with one line on each one's role |
+| 4 | Product flow | How work moves from start to finish | A diagram or short text, as the diagram rule below says |
+| 5 | Story map | Which capabilities serve which activity | Activities across, capabilities under them, then a status table |
+| 6 | Non-goals | What the product deliberately does not do | A list |
+
+- **Users' words only**: write it so the owner would understand it and care about it. Frameworks, protocols, backends and technology ADRs belong in the architecture view.
+- **The whole product, with its owners marked**: the flow and the story map cover every step users go through, including steps that other systems handle. Each capability's status says who delivers it:
+  - *built here*, with its build state;
+  - *owned by <system>*, linking to that system's spec where one exists;
+  - *planned*.
+- **Diagram rule**: plain text is enough for one actor and one channel. Draw the product flow when it involves more than one actor or channel, or any automated actor (an AI assistant, an integration).
+  - Write diagrams as Mermaid in the markdown, so they are diffed and reviewed in the PR like code. Do not use image files.
+  - Give each diagram one question to answer: a `flowchart` for the product flow, and a `stateDiagram` for a lifecycle that users can see (such as an order's states).
+  - Link every node that this repo builds to its capability.
+  - Show what users experience. Containers and protocols belong in the C4 diagrams of the architecture view (§5).
 
 ## 3. Writing functional requirements
 
@@ -95,6 +121,8 @@ Quality requirements are usually **architecturally significant**: they shape the
 **Purpose and structure (§1–2)**
 - Living documentation: C. Martraire, *Living Documentation*, Addison-Wesley, 2019. Docs-as-code: [Write the Docs](https://www.writethedocs.org/guide/docs-as-code/).
 - User story map: J. Patton, *User Story Mapping*, O'Reilly, 2014.
+- Vision statement: G. Moore, *Crossing the Chasm*, 3rd ed., HarperBusiness, 2014.
+- Diagrams as text: [Mermaid](https://mermaid.js.org/).
 - Bounded context: E. Evans, *Domain-Driven Design*, Addison-Wesley, 2003; [Fowler, BoundedContext](https://martinfowler.com/bliki/BoundedContext.html).
 - INVEST: [B. Wake, 2003](https://xp123.com/articles/invest-in-good-stories-and-smart-tasks/).
 
