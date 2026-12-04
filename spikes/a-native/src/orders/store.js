@@ -87,22 +87,26 @@ export class OrdersStore extends EventTarget {
   #unsubscribe() { this.unsubscribe?.(); this.unsubscribe = null }
 
   /**
-   * Stale-while-revalidate (M6): show the cache, then refresh. A background refresh (`showSkeleton` false) keeps
-   * the list on screen, ticks still saving included, until the fresh one arrives: Realtime can beat an RPC's answer.
+   * Stale-while-revalidate (M6): show the cache, then refresh. A background refresh (`showSkeleton` false) changes
+   * nothing on screen until the server answers: the list stays, ticks still saving included (Realtime can beat an
+   * RPC's answer), and so does a load error with its Retry until a refresh succeeds.
    */
   async load(showSkeleton = true) {
     const seq = ++this.loadSeq
     const d = this.date
-    const cached = showSkeleton ? /** @type {any[] | null} */ (readJSON(cacheKey(d))) : null
-    if (cached) { this.list = cached.map(normalize); this.loading = false }
-    else if (showSkeleton) { this.list = []; this.loading = true }
-    this.error = null
-    this.#changed()
+    if (showSkeleton) {
+      const cached = /** @type {any[] | null} */ (readJSON(cacheKey(d)))
+      if (cached) { this.list = cached.map(normalize); this.loading = false }
+      else { this.list = []; this.loading = true }
+      this.error = null
+      this.#changed()
+    }
     try {
       const fresh = (await retry(() => this.backend.listOrders(d), LOAD_TRIES)).map(normalize)
       if (seq !== this.loadSeq) return
       const pending = new Map(this.list.filter((o) => o.pending).map((o) => [o.id, o]))
       this.list = fresh.map((o) => pending.get(o.id) ?? o) // keep toggles that haven't synced (R6.5)
+      this.error = null
       writeJSON(cacheKey(d), fresh)
     } catch {
       if (seq === this.loadSeq && this.loading) this.error = 'orders.loadFailed' // nothing on screen to fall back on

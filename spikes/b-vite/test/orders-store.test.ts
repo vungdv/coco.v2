@@ -52,4 +52,19 @@ describe('a background refresh while a tick is saving (R5, S8)', () => {
     expect(store.error).toBeNull()
     expect(store.list).toHaveLength(1)
   })
+
+  it('Given a day that failed to load with nothing cached, When a background refresh fails too, Then the error and Retry stay; once one succeeds, Then the day shows', async () => {
+    const { backend } = fakeBackend()
+    const listOrders = backend.listOrders
+    backend.listOrders = async () => { throw new Error('offline') }
+    const store = new OrdersStore(backend)
+    await store.load()
+    expect(store.error).toBe('orders.loadFailed')
+    await store.load(false) // the tab came back, still offline
+    expect(store.error).toBe('orders.loadFailed')
+    backend.listOrders = listOrders
+    await store.load(false)
+    expect(store.error).toBeNull()
+    expect(store.list).toHaveLength(1)
+  }, 10_000)
 })
