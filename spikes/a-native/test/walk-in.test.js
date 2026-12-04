@@ -137,7 +137,7 @@ describe('walk-in flow: edge cases and failures', () => {
     assert.equal(t.walk.state, null)
     assert.equal(t.saved.length, 1)
   })
-  it('Given no words, Then nothing opens (R1.1)', () => {
+  it('Given no words, Then nothing opens (R1.4)', () => {
     const t = setup()
     t.walk.open('  ', D)
     assert.equal(t.walk.state, null)

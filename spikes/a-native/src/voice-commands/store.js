@@ -79,6 +79,6 @@ export class VoiceStore extends EventTarget {
     else emit(EVENTS.toast, { key: 'voice.speechFailed' })
   }
 
-  /** Walk-in R1.1: the words heard, handed to walk-in on a right swipe. @param {string} heard @param {string} date */
+  /** R5.1: the words heard, handed to walk-in on a right swipe. @param {string} heard @param {string} date */
   nameWalkIn(heard, date) { emit(EVENTS.walkInName, { heard, date }) }
 }

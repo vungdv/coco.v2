@@ -130,7 +130,7 @@ describe('walk-in flow: edge cases and failures', () => {
     expect(t.walk.state).toBeNull()
     expect(t.saved).toHaveLength(1)
   })
-  it('Given no words, Then nothing opens (R1.1)', () => {
+  it('Given no words, Then nothing opens (R1.4)', () => {
     const t = setup()
     t.walk.open('  ', D)
     expect(t.walk.state).toBeNull()

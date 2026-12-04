@@ -1,5 +1,5 @@
 // Row commands in flight (spec v4 §7.4): one per order, retried with the same command_id so a lost
-// response replays instead of adding a second line (R10, R15). Moved from coco lib/rowTracker.ts.
+// response replays instead of adding a second line (R4.2, R4.3). Moved from coco lib/rowTracker.ts.
 import { retry } from '../shared/http.ts'
 import { outcome, SEND_BACKOFF_MS, SEND_TRIES, type ApplyResult, type RowOp, type RowResult } from './domain/row-commands.ts'
 

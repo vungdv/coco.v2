@@ -36,7 +36,7 @@ test.describe('app-shell', () => {
     await expect(page.locator('.health')).toHaveText('Supabase connected')
   })
 
-  test('Given each checked width from the Smallest_Phone to a desktop, Then nothing scrolls sideways (R3.1, R3.2)', async ({ page, day }) => {
+  test('Given each checked width from the Smallest_Phone to a desktop, Then nothing scrolls sideways (Q-UX-1)', async ({ page, day }) => {
     for (const width of CHECKED_WIDTHS) {
       // Size first, then render: layout measured on first render must fit too
       await page.setViewportSize({ width, height: 844 })

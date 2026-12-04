@@ -52,7 +52,7 @@ export function createWalkIn(repo, getOrders, onChange, onSaved, opts = {}) {
   /** R2.6, R3.9, R4.4 */
   function close() { session++; last = null; set(null) }
 
-  /** R1.1–R1.3, R2.1–R2.4. @param {string} heard @param {string} date */
+  /** R1.1, R1.3, R1.4, R2.1–R2.4. @param {string} heard @param {string} date */
   function open(heard, date) {
     const name = cleanName(heard)
     if (!name) return
