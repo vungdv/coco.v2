@@ -1,7 +1,9 @@
 # Test both spikes, build B, assemble the site, run the shared e2e suite and the scorecard, deploy to Pages.
 # Served at https://vungdv.github.io/coco.v2/ (landing + scorecard), /a/ and /b/.
-# Supabase (12-factor): repository variables SUPABASE_URL and SUPABASE_ANON_KEY. Unset → both apps run in demo mode.
-# VOICE=1 turns on voice commands against Supabase (they need coco's Assistant running); demo mode always has them.
+# Tests never use a real Supabase project: the e2e suite and the scorecard run against Supabase Local
+# (scripts/supabase-local.sh: coco's schema at a pinned commit, in Docker).
+# Only the deployed site is configured from the repository variables SUPABASE_URL and SUPABASE_ANON_KEY (12-factor),
+# in the two steps that build it. Unset → both apps say they are not configured. VOICE=1 turns on voice commands.
 name: Pages
 
 on:
@@ -21,10 +23,6 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    env:
-      SUPABASE_URL: ${{ vars.SUPABASE_URL }}
-      SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
-      VOICE: ${{ vars.VOICE }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -35,17 +33,21 @@ jobs:
             package-lock.json
             spikes/b-vite/package-lock.json
 
-      - name: B · install, type-check, unit tests, build
+      - name: B · install, type-check, unit tests
+        working-directory: spikes/b-vite
+        run: |
+          npm ci
+          npm test
+          npm run typecheck
+
+      - name: B · build for Pages (the deployed site's Supabase)
         working-directory: spikes/b-vite
         env:
           VITE_BASE: /coco.v2/b/
           VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
           VITE_VOICE: ${{ vars.VOICE }}
-        run: |
-          npm ci
-          npm test
-          npm run build
+        run: npx vite build
 
       - name: A · unit tests and JSDoc type-check (no build)
         working-directory: spikes/a-native
@@ -53,12 +55,20 @@ jobs:
           npm test
           npm run typecheck
 
-      - name: Assemble the site
+      - name: Assemble the site for Pages (the deployed site's Supabase)
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+          VOICE: ${{ vars.VOICE }}
         run: sh scripts/assemble.sh
 
-      - name: e2e (Playwright, Chromium + WebKit, both spikes)
+      - name: Supabase Local (coco's schema, Docker)
         run: |
           npm ci
+          npm run supabase:start
+
+      - name: e2e (Playwright, Chromium + WebKit, both spikes, against Supabase Local)
+        run: |
           npx playwright install --with-deps chromium webkit
           npm run test:e2e
 

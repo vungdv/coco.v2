@@ -1,12 +1,27 @@
-// specs/app-shell R2, R6, R7. Date and i18n tests ported from coco; http and telemetry are new.
+// specs/app-shell R1, R2, R6, R7. Date and i18n tests ported from coco; http and telemetry are new.
 import './helpers.js'
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
+import { hasBackend, voiceOn } from '../src/shared/config.js'
 import { addDays, formatLong, formatParts, formatTime, isValidDate, todayVN } from '../src/shared/date.js'
 import { opName, retry, RETRY_BASE_MS, RETRY_TRIES } from '../src/shared/http.js'
 import { detectLocale, translate } from '../src/shared/i18n/index.js'
 import { en, vi } from '../src/shared/i18n/messages.js'
 import { newTrace, record, snapshot } from '../src/shared/telemetry.js'
+
+describe('config (R1; voice-commands R1.1)', () => {
+  const sb = { supabaseUrl: 'https://x.supabase.co', supabaseAnonKey: 'k' }
+  it('Given a Supabase address and key, Then the app connects; missing either, Then it is not configured (R1.1, R1.2)', () => {
+    assert.equal(hasBackend(sb), true)
+    assert.equal(hasBackend({ supabaseUrl: sb.supabaseUrl }), false)
+    assert.equal(hasBackend({ supabaseAnonKey: 'k', supabaseUrl: '' }), false)
+  })
+  it('Given the browser can listen, Then voice is on only when the deployment says voice "1"', () => {
+    assert.equal(voiceOn({ ...sb, voice: '1' }, true), true)
+    assert.equal(voiceOn(sb, true), false)
+    assert.equal(voiceOn({ ...sb, voice: '1' }, false), false)
+  })
+})
 
 describe('date (R2.6, R2.7)', () => {
   it('Given 17:30 UTC on 21 Nov, When computing today, Then Vietnam is already 22 Nov (S5)', () => {

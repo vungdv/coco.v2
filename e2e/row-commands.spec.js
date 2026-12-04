@@ -1,13 +1,10 @@
-// specs/row-commands, demo mode: slide or use the keyboard button, then Edit, Cancel (two taps) or Delete.
-import { expect, rowResults, openCommands, row, settled, slide, stats, test } from './support/fixtures.js'
+// specs/row-commands, against Supabase Local: slide or use the keyboard button, then Edit, Cancel (two taps) or Delete.
+import { expect, openApp, rowResults, openCommands, row, settled, slide, stats, test } from './support/fixtures.js'
 
 const tray = (page, name) => slide(page, name).locator('.tray')
 
-test.describe('row-commands (demo mode)', () => {
-  test.beforeEach(async ({ page }) => {
-    await page.goto('./?demo')
-    await expect(stats(page).first()).toHaveText('3/3')
-  })
+test.describe('row-commands', () => {
+  test.beforeEach(async ({ page, day }) => { await openApp(page, day) })
 
   test('Given an open order, When its row is dragged left, Then the tray shows Note, Edit, Cancel and Delete (R1.1, order-notes R1.1)', async ({ page }) => {
     const box = await row(page, 'Anh Minh').boundingBox()

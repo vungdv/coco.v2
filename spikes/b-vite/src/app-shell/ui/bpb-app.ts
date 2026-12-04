@@ -60,14 +60,23 @@ export class BpbApp extends HTMLElement {
   start({ backend, fromEmailLink, voice }: { backend: Backend; fromEmailLink: boolean; voice: boolean }) {
     this.backend = backend
     this.voice = voice
-    this.session = new SessionStore(backend.auth, { demo: backend.mode === 'demo', fromEmailLink })
+    this.session = new SessionStore(backend.auth, { fromEmailLink })
     this.replaceChildren(view())
     $('.signout', this).addEventListener('click', () => this.session.signOut())
     this.session.addEventListener('change', this.rerender)
     locale.addEventListener('change', this.rerender)
     this.session.init()
     this.render()
-    if (backend.mode === 'supabase') backend.ping().then((ok) => { this.health = ok; this.render() })
+    backend.ping().then((ok) => { this.health = ok; this.render() })
+  }
+
+  /** R1.2: no Supabase address or key, so there is nothing to connect to. */
+  showNotConfigured() {
+    const p = document.createElement('div')
+    p.className = 'center'
+    p.dataset.i18n = 'app.notConfigured'
+    this.replaceChildren(p)
+    applyI18n(this)
   }
 
   render() {
@@ -75,7 +84,7 @@ export class BpbApp extends HTMLElement {
     const state = this.session.state
     if (state !== this.shown) this.showScreen(state)
 
-    const signedIn = this.backend.mode === 'supabase' && state === 'ok'
+    const signedIn = state === 'ok'
     const status = $('.status', this)
     status.hidden = !(signedIn && this.health !== null)
     status.classList.toggle('bad', this.health === false)
@@ -84,7 +93,7 @@ export class BpbApp extends HTMLElement {
 
     const healthLine = $('.health', this)
     healthLine.hidden = !location.hash.startsWith('#/health')
-    healthLine.textContent = t(this.backend.mode === 'demo' ? 'health.demo' : this.health ? 'health.ok' : 'health.bad')
+    healthLine.textContent = t(this.health ? 'health.ok' : 'health.bad')
     if (state === 'loading' || state === 'denied') applyI18n($('.screen', this))
   }
 

@@ -31,7 +31,7 @@ export interface Summary { orders: number; ordersLeft: number; portions: number;
 
 type RawOrder = Omit<Order, 'lines' | 'quantity' | 'placed_at'> & {
   lines?: OrderLine[]; order_lines?: OrderLine[]
-  quantity?: number; message?: string; placed_at?: string // v1 shape (offline cache, old demo data)
+  quantity?: number; message?: string; placed_at?: string // v1 shape (offline cache)
 }
 
 /** Accepts a Supabase row, a cached Order, or a v1 order (read as one 'add' line) and derives totals. */

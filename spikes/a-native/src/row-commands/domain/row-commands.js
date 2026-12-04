@@ -1,5 +1,4 @@
 // Row commands domain (specs/row-commands). Pure; moved from coco lib/rowCommands.ts without behaviour changes.
-// The demo maths (applyLocal) moved to the demo backend, which answers apply_order_command.
 
 /**
  * @typedef {'note' | 'set' | 'cancel' | 'delete'} RowOp

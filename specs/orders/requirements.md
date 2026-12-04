@@ -15,7 +15,7 @@ Source of truth: coco at commit 757badda (App.vue, useOrders.ts, useRoute.ts, Or
 - **Cancelled_Order**: an Order that is not delivered and has a total of 0 or less.
 - **Selected_Date**: the Business_Day on screen, kept in the page address.
 - **Business_Day**: a calendar date in Vietnam time.
-- **Change_Feed**: the Backend's live changes to the orders of the Selected_Date (in demo mode: changes made on this device, in any tab).
+- **Change_Feed**: the Backend's live changes to the orders of the Selected_Date.
 - **Load_Limit**: the most Orders loaded for one day; far above the busiest day, so it never hides a real Order.
 - **Highlight_Time**: how long a changed row stays highlighted; long enough to find it with the eye, short enough not to distract.
 

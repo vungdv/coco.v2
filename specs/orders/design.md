@@ -15,7 +15,7 @@ graph TD
   view -->|subscribe 'change'| store[ordersStore]
   store --> domain[orders/domain]
   store --> backend[shared/backend]
-  backend -->|GET orders, rpc set_delivered, realtime| DB[(Supabase / demo)]
+  backend -->|GET orders, rpc set_delivered, realtime| DB[(Supabase)]
   hash[location.hash] <--> route[dateRoute]
   route --> store
   win((window)) -->|bpb:order-changed| table
@@ -56,7 +56,7 @@ interface OrdersStore extends EventTarget {
 
 ### `<bpb-orders-view>`
 
-- Offline banner, `<bpb-date-bar>`, "Back to today", stats, demo note, then skeleton (`SKELETON_ROWS` placeholder rows) / error + Retry / empty / `<bpb-order-table>`.
+- Offline banner, `<bpb-date-bar>`, "Back to today", stats, then skeleton (`SKELETON_ROWS` placeholder rows) / error + Retry / empty / `<bpb-order-table>`.
 
 ### `<bpb-order-table>`
 
@@ -138,5 +138,5 @@ Unchanged Supabase data model, owned by coco:
 ## Testing Strategy
 
 - **Unit (ported from coco):** normalise (v1 shape), sort, summarise (V16), lineLabel, showLines, date helpers.
-- **E2E (demo mode, both spikes):** S1 sort and stats; S3 date change and URL; Back to today; S8/S9 toggle and persistence after reload; row expand; offline banner and disabled checkboxes; empty day; highlight from `bpb:order-changed`; S7 long text without horizontal scroll.
-- **E2E (mocked Supabase):** the list request has the contract's query; `set_delivered` is called with `p_id`/`p_delivered`; S10 rollback and toast when it fails.
+- **E2E (Supabase Local, both spikes):** S1 sort and stats; S3 date change and URL; Back to today; S8/S9 toggle and persistence after reload; row expand; offline banner and disabled checkboxes; empty day; highlight from `bpb:order-changed`; S7 long text without horizontal scroll.
+- **E2E (Supabase Local; failures injected with `page.route`):** the list request has the contract's query; `set_delivered` is called with `p_id`/`p_delivered`; S10 rollback and toast when it fails.

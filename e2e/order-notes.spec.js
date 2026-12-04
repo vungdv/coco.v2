@@ -1,13 +1,13 @@
-// specs/order-notes, demo mode with a fake recogniser: 🎤 Note in the tray, record, check, save.
-import { expect, rowResults, openCommands, row, slide, stats, test } from './support/fixtures.js'
+// specs/order-notes, against Supabase Local with a fake recogniser: 🎤 Note in the tray, record, check, save.
+import { expect, openApp, rowResults, openCommands, row, slide, stats, test } from './support/fixtures.js'
 import { fakeSpeech, press, say } from './support/speech.js'
 
 const noteButton = (page, name) => slide(page, name).locator('.tray-btn.note')
 
-test.describe('order-notes (demo mode, fake recogniser)', () => {
-  test('Given a note recorded and saved, Then the row lists it and the totals stay the same (R1.1, R1.3, R2.2, R3.3, R3.4)', async ({ page }) => {
+test.describe('order-notes (fake recogniser)', () => {
+  test('Given a note recorded and saved, Then the row lists it and the totals stay the same (R1.1, R1.3, R2.2, R3.3, R3.4)', async ({ page, day }) => {
     await fakeSpeech(page)
-    await page.goto('./?demo')
+    await openApp(page, day)
     await expect(stats(page).nth(1)).toHaveText('15/15')
     await openCommands(page, 'Chị Lan')
     await expect(slide(page, 'Chị Lan').locator('.tray').getByRole('button')).toHaveText(['🎤 Note', 'Edit', 'Cancel', 'Delete'])
@@ -25,9 +25,9 @@ test.describe('order-notes (demo mode, fake recogniser)', () => {
     await expect(stats(page).nth(1)).toHaveText('15/15')
   })
 
-  test('Given a note, When recorded again, Then the new note replaces it (R2.3)', async ({ page }) => {
+  test('Given a note, When recorded again, Then the new note replaces it (R2.3)', async ({ page, day }) => {
     await fakeSpeech(page)
-    await page.goto('./?demo')
+    await openApp(page, day)
     await openCommands(page, 'Honey')
     await noteButton(page, 'Honey').click()
     const sheet = page.getByRole('dialog')
@@ -42,9 +42,9 @@ test.describe('order-notes (demo mode, fake recogniser)', () => {
     await expect(sheet.locator('.note-text')).toHaveText('ít cơm, không hành')
   })
 
-  test('Given the microphone is refused while recording, Then the sheet says so and the Note button turns off (R1.2)', async ({ page }) => {
+  test('Given the microphone is refused while recording, Then the sheet says so and the Note button turns off (R1.2)', async ({ page, day }) => {
     await fakeSpeech(page, { deny: true })
-    await page.goto('./?demo')
+    await openApp(page, day)
     await openCommands(page, 'Honey')
     await noteButton(page, 'Honey').click()
     const sheet = page.getByRole('dialog')

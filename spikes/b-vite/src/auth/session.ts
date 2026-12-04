@@ -20,18 +20,15 @@ export class SessionStore extends EventTarget {
   passwordSet = false
   private readonly auth: AuthPort
   private readonly fromEmailLink: boolean
-  private readonly demo: boolean
 
-  constructor(auth: AuthPort, { demo, fromEmailLink }: { demo: boolean; fromEmailLink: boolean }) {
+  constructor(auth: AuthPort, { fromEmailLink }: { fromEmailLink: boolean }) {
     super()
     this.auth = auth
     this.fromEmailLink = fromEmailLink
-    this.demo = demo
-    this.state = demo ? 'ok' : 'loading'
+    this.state = 'loading'
   }
 
   init(): void {
-    if (this.demo) return
     this.auth.getUser().then((u) => this.apply(u))
     this.auth.onChange((u) => this.apply(u)) // token refresh is silent; a failed refresh gives null (S15)
   }

@@ -3,8 +3,8 @@
 #   _site/            landing page + scorecard (site/)
 #   _site/a/          spike A: the source files themselves, no build
 #   _site/b/          spike B: Vite's dist/ (build it first: npm --prefix spikes/b-vite run build)
-# Config (12-factor): A gets config.json from SUPABASE_URL / SUPABASE_ANON_KEY (empty → demo mode)
-# and VOICE ("1" turns on voice commands against Supabase; demo mode always has them).
+# Config (12-factor): A gets config.json from SUPABASE_URL / SUPABASE_ANON_KEY (empty → "not configured")
+# and VOICE ("1" turns on voice commands).
 set -eu
 cd "$(dirname "$0")/.."
 rm -rf _site && mkdir -p _site/a

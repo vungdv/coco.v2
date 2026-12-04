@@ -2,7 +2,7 @@
 
 ## Introduction
 
-The app shell is everything around the features of Bếp Phương Bắc's order screen: loading the configuration, choosing between the real backend and demo data, the language switch, the page layout on a phone, short messages (toasts), and the cross-cutting rules for network calls and observability. Every other feature runs inside it.
+The app shell is everything around the features of Bếp Phương Bắc's order screen: loading the configuration and connecting to the backend, the language switch, the page layout on a phone, short messages (toasts), and the cross-cutting rules for network calls and observability. Every other feature runs inside it.
 
 Source of truth: coco at commit 757badda (App.vue, lib/supabase.ts, i18n/, styles.css) and spec.md §5.4, §7, §7.1. Where the old spec and the code disagree, this document follows the code.
 
@@ -10,7 +10,6 @@ Source of truth: coco at commit 757badda (App.vue, lib/supabase.ts, i18n/, style
 
 - **App_Shell**: the page, its configuration, the footer and the shared services (backend, languages, network calls, telemetry).
 - **Backend**: the Supabase project (database, sign-in and live changes). Its data model is owned by coco and does not change.
-- **Demo_Mode**: running without a Backend. Sample orders are kept on the device, and every feature works the same way as with the Backend.
 - **Config**: the Backend address and its public key, supplied by the deployment (never written in the code).
 - **Locale**: the active UI language, Vietnamese or English.
 - **Toast**: a short message at the bottom of the screen that screen readers announce.
@@ -21,17 +20,14 @@ Source of truth: coco at commit 757badda (App.vue, lib/supabase.ts, i18n/, style
 
 ## Requirements
 
-### Requirement 1: Configuration and demo mode
+### Requirement 1: Configuration
 
-**User Story:** As the owner, I want the app to connect to the Backend when it is configured and to show demo data otherwise, so that anyone can try it and the kitchen uses real data.
+**User Story:** As the owner, I want the app to connect to the Backend the deployment names, and to say so plainly when it names none, so that the kitchen only ever sees real data.
 
 #### Acceptance Criteria
 
-1. WHEN the App_Shell starts, THE App_Shell SHALL read the Config supplied by the deployment.
-2. IF the Config has no Backend address or no key, THEN THE App_Shell SHALL run in Demo_Mode.
-3. WHEN the page is opened with a demo link, THE App_Shell SHALL run in Demo_Mode whatever the Config says.
-4. WHILE in Demo_Mode, THE App_Shell SHALL tell the user above the order list that the data is demo data.
-5. WHILE in Demo_Mode, THE App_Shell SHALL NOT download the Backend's client library.
+1. WHEN the App_Shell starts, THE App_Shell SHALL read the Config supplied by the deployment and connect to the Backend it names.
+2. IF the Config has no Backend address or no key, THEN THE App_Shell SHALL say that the app is not configured and SHALL NOT call any Backend.
 
 ### Requirement 2: Language
 
@@ -67,7 +63,7 @@ Source of truth: coco at commit 757badda (App.vue, lib/supabase.ts, i18n/, style
 
 #### Acceptance Criteria
 
-1. WHEN the user opens the health link, THE App_Shell SHALL say whether it runs in Demo_Mode, reaches the Backend, or cannot reach it.
+1. WHEN the user opens the health link, THE App_Shell SHALL say whether it reaches the Backend or cannot reach it.
 2. WHILE the user is signed in to the Backend, THE App_Shell SHALL show in the footer whether the Backend answered when the app started.
 
 ### Requirement 5: Toasts

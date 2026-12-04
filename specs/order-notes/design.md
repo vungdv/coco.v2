@@ -70,4 +70,4 @@ The 500-character limit (R3.2) is a rule of the data model, kept in requirements
 ## Testing Strategy
 
 - **Unit (ported):** every phase change, E3–E6, command id reuse, a late result after close is ignored.
-- **E2E (demo, fake recogniser):** S1 record and save shows `✎` and the same total; S2 record again replaces; S4 slide left keeps the old note; S6 mic blocked disables Note only.
+- **E2E (Supabase Local, fake recogniser):** S1 record and save shows `✎` and the same total; S2 record again replaces; S4 slide left keeps the old note; S6 mic blocked disables Note only.

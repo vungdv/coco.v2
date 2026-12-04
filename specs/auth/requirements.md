@@ -2,7 +2,7 @@
 
 ## Introduction
 
-Only kitchen staff may see or change orders. Staff sign in with an email and a password through Supabase Auth. New staff arrive through an invite email and set their own password. In demo mode there is no sign-in.
+Only kitchen staff may see or change orders. Staff sign in with an email and a password through Supabase Auth. New staff arrive through an invite email and set their own password.
 
 Source of truth: coco at commit 757badda (composables/useSession.ts, LoginForm.vue, SetPasswordForm.vue) and spec.md §3, §6.3 (S13–S16).
 
@@ -26,7 +26,6 @@ Source of truth: coco at commit 757badda (composables/useSession.ts, LoginForm.v
 2. IF there is no session, THEN THE Auth_Module SHALL show the sign-in form and SHALL NOT request any order data.
 3. WHEN a session belongs to a Staff_User, THE Auth_Module SHALL show the order screen.
 4. IF a session belongs to a user who is not a Staff_User, THEN THE Auth_Module SHALL tell the user they have no access and offer a "Sign out" button.
-5. WHERE the app runs in demo mode, THE Auth_Module SHALL show the order screen without a sign-in.
 
 ### Requirement 2: Sign in
 

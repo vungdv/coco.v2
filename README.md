@@ -17,7 +17,7 @@ Both approaches follow [AGENTS.md](AGENTS.md) (the constitution). They differ on
 ## Starting point (coco/web)
 - Vue 3 + Vite + TS: about 1,100 lines of UI. About 2,400 lines of logic and tests in `lib/`, none of which imports Vue except `i18n/index.ts`.
 - Specs are versions (`spec.md` … `v4`), each changing the last, so no single file describes the app today.
-- Rules to keep: 150 KB gzipped JS (M5), mobile-first (M1–M13), demo mode, Vietnamese/English.
+- Rules to keep: 150 KB gzipped JS (M5), mobile-first (M1–M13), Vietnamese/English.
 
 ## Step 0: extract the specs (both approaches)
 One Simple Flow spec per feature (each feature is one **bounded context**), describing the app as it works today:
@@ -82,5 +82,19 @@ The same `src/` tree, written in TypeScript and bundled by Vite.
 **Recommendation: A (no build).** It meets both the goal and the constitution most directly. Its main cost, converting `lib/`, happens only once. Since the `src/` tree is the same in both, moving to B later adds tools, not rewrites.
 
 **Plan:** see [PLAN.md](PLAN.md).
+
+## Local development
+
+Local development and CI use [Supabase Local](https://supabase.com/docs/guides/local-development/cli/getting-started), never a real Supabase project. Needs Docker.
+
+```sh
+npm ci                   # the test harness, including the Supabase CLI (pinned)
+npm run supabase:start   # coco's supabase/ at a pinned commit → .coco/, start it, create the test users,
+                         # write .env.supabase-local, spikes/a-native/config.json and spikes/b-vite/.env.local
+npm run test:e2e         # both spikes, Chromium and WebKit, against Supabase Local
+npm run supabase:stop    # stops the stack (shared with a local coco checkout: same project_id)
+```
+
+Test users: `chef@example.test` (staff) and `guest@example.test` (no role), password in `.env.supabase-local`.
 
 **Suggested order:** `app-shell` (config, telemetry, http) → `auth` → `orders` → `row-commands` → `order-notes` → `walk-in` → `voice-commands`. Later: the Grafana Cloud exporter.

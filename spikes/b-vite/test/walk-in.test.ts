@@ -1,8 +1,5 @@
-// specs/walk-in: name matching and the walk-in flow (ported from coco nameMatch.test.ts and walkIn.test.ts),
-// and add_order in the demo backend.
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { createDemoBackend } from '../src/shared/backend/demo.ts'
-import { todayVN } from '../src/shared/date.ts'
+// specs/walk-in: name matching and the walk-in flow (ported from coco nameMatch.test.ts and walkIn.test.ts).
+import { describe, expect, it, vi } from 'vitest'
 import { cleanName, findMatches, nameKey } from '../src/walk-in/domain/name-match.ts'
 import {
   clampQuantity, createWalkIn, MAX_QUANTITY, type AddCommand, type AddResult, type ApplyAnswer, type Existing,
@@ -147,18 +144,5 @@ describe('the forms keep the number in bounds (R3.2, R3.3)', () => {
   })
   it('Given the edit form, Then it allows zero, and a non-number reads as the minimum', () => {
     expect([clampQuantity(-1, 0), clampQuantity(0, 0), clampQuantity(Number.NaN, 0)]).toEqual([0, 0, 0])
-  })
-})
-
-describe('add_order in the demo backend (R3.6, R4.1, R4.2)', () => {
-  beforeEach(() => localStorage.clear())
-  const c = { p_delivery_date: todayVN(), p_customer_name: 'Lan', p_quantity: 2, p_command_id: 'k' }
-  it('Given a new name, Then it is created once, the same command replays, and the same name answers exists', async () => {
-    const b = createDemoBackend()
-    expect((await b.rpc<AddResult>('add_order', c)).status).toBe('created')
-    expect((await b.rpc<AddResult>('add_order', c)).status).toBe('replayed')
-    expect((await b.rpc<AddResult>('add_order', { ...c, p_command_id: 'k2', p_customer_name: 'lan' })).status).toBe('exists')
-    const rows = await b.listOrders(todayVN()) as { customer_name: string }[]
-    expect(rows.filter((o) => o.customer_name === 'Lan')).toHaveLength(1)
   })
 })

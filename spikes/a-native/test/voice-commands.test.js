@@ -1,9 +1,8 @@
-// specs/voice-commands: the hold decision, command tracking, wording, speech and the demo Assistant
+// specs/voice-commands: the hold decision, command tracking, wording and speech
 // (ported from coco voice.test.ts). Boundaries use the Tuning Values constants.
 import './helpers.js'
 import assert from 'node:assert/strict'
 import { describe, it, mock } from 'node:test'
-import { applyDemo, parseDemo } from '../src/shared/backend/demo-assistant.js'
 import { translate } from '../src/shared/i18n/index.js'
 import { listen, speechCtor, STOP_TIMEOUT_MS } from '../src/shared/speech.js'
 import { createCommandTracker } from '../src/voice-commands/command-tracker.js'
@@ -230,36 +229,5 @@ describe('speech (R1.2, R2.1, R2.3)', () => {
       await Promise.resolve()
       assert.equal(done, 'Lê Hương')
     } finally { mock.timers.reset() }
-  })
-})
-
-describe('demo Assistant (R3.4, R3.5 in demo mode)', () => {
-  /** @param {string} name @param {number} qty @returns {import('../src/shared/backend/demo.js').Row} */
-  const order = (name, qty, id = name) => ({ id, customer_name: name, delivery_date: '2026-11-28', delivered: false,
-    delivered_at: null, created_at: 'c', deleted_at: null,
-    order_lines: [{ id: `${id}1`, op: 'add', quantity: qty, requested_quantity: qty, message: '', placed_at: '1' }] })
-  const run = (/** @type {string} */ transcript, orders = [order('Lê Hương', 7), order('Hương Giang', 2)]) =>
-    applyDemo(orders, row({ transcript }), '2')
-  const total = (/** @type {import('../src/shared/backend/demo.js').Row} */ o) => o.order_lines.reduce((n, l) => n + l.quantity, 0)
-
-  it('Given the command forms, Then each is read', () => {
-    assert.deepEqual(['Lê Hương, 4 suất', 'Lê Hương thêm 2', 'Lê Hương bớt 1', 'Lê Hương, huỷ đơn', 'Lê Hương, xoá đơn']
-      .map((s) => parseDemo(s)?.op), ['set', 'add', 'reduce', 'cancel', 'delete'])
-  })
-  it('Given an open order of 7, When set to 4, Then a voice line of −3 lands on the same order', () => {
-    const r = run('lê hương, 4 suất')
-    const o = /** @type {import('../src/shared/backend/demo.js').Row} */ (r.orders.find((x) => x.id === 'Lê Hương'))
-    assert.deepEqual([total(o), r.result.delta, o.order_lines.at(-1)?.source], [4, -3, 'voice'])
-  })
-  it('Given delete, Then the order is marked deleted; an ambiguous, unknown or unclear command changes nothing', () => {
-    assert.ok(run('Lê Hương, xoá đơn').orders.find((o) => o.id === 'Lê Hương')?.deleted_at)
-    assert.equal(run('Hương, huỷ đơn').result.error, 'ambiguous')
-    assert.equal(run('Minh bớt 1').result.error, 'not_found')
-    assert.equal(run('ừ để anh xem').result.error, 'not_understood')
-  })
-  it('Given an order for "Anh Minh", When "Minh Anh, 2 suất" is said, Then it is another customer', () => {
-    const r = run('Minh Anh, 2 suất', [order('Anh Minh', 8)])
-    assert.deepEqual(r.orders.map((o) => [o.customer_name, total(o)]), [['Anh Minh', 8], ['Minh Anh', 2]])
-    assert.equal(run('Minh thêm 1', [order('Anh Minh', 8)]).result.quantity, 9)
   })
 })

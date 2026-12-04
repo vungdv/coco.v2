@@ -124,5 +124,5 @@ All constants are in `row-commands/domain/row-commands` unless another module is
 ## Testing Strategy
 
 - **Unit (ported from coco):** direction lock and Open_Threshold, each just under and at the constant; confirmation arm, confirm, reset, and the Confirm_Window just before and at its end; stepper bounds; Save disabled at the same total; outcome and text mapping; Success_Time and Result_Limit; tracker busy, `SEND_TRIES` attempts, retry with the same id. Tests import the constants above, so their names carry no values.
-- **E2E (demo, both spikes):** slide opens the tray (R14) and vertical drag doesn't; one tray at a time; delivered row doesn't slide; cancelled row has no Huỷ (R7); Sửa 8 → 6 → Save (R1, R2); Save disabled at the same total (R4); Huỷ needs two taps (R5); Xoá removes the row (R6); keyboard button opens the tray.
-- **E2E (mocked Supabase):** request body `{p_order_id, p_op, p_quantity, p_command_id}`; a failed first attempt is retried with the same `p_command_id`; `not_open` shows the warning.
+- **E2E (Supabase Local, both spikes):** slide opens the tray (R14) and vertical drag doesn't; one tray at a time; delivered row doesn't slide; cancelled row has no Huỷ (R7); Sửa 8 → 6 → Save (R1, R2); Save disabled at the same total (R4); Huỷ needs two taps (R5); Xoá removes the row (R6); keyboard button opens the tray.
+- **E2E (Supabase Local; failures injected with `page.route`):** request body `{p_order_id, p_op, p_quantity, p_command_id}`; a failed first attempt is retried with the same `p_command_id`; `not_open` shows the warning.

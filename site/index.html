@@ -39,7 +39,7 @@
     <a class="app" href="a/"><b>A · No build</b><span>Plain ES modules and JSDoc. What you see in “view source” is what runs.</span></a>
     <a class="app" href="b/"><b>B · Vite + TypeScript</b><span>Erasable TypeScript, bundled by Vite. Same features, same tests.</span></a>
   </div>
-  <p class="muted" id="mode">Both run in <b>demo mode</b>: the orders live in your browser only and start fresh each day.
+  <p class="muted" id="mode">Both talk to the Supabase project set in the repository variables: sign in with a staff account.
     Tick, slide a row left, Edit, Cancel and Delete all work. Open the same app in two tabs to see them stay in sync.</p>
 
   <h2>What to try</h2>
@@ -57,14 +57,14 @@
     <tbody></tbody>
   </table>
   <p class="muted">Load figures come from headless Chromium on the CI server with no throttling, so compare A with B rather than quoting the numbers.
-    “Start-up JS” is everything fetched before the orders show in demo mode. The Supabase client is only downloaded once a Supabase project is configured.</p>
+    “Start-up JS” is everything fetched before the orders show for a signed-in user, the Supabase client included, measured against Supabase Local.</p>
 
   <h2>Findings so far</h2>
   <ul>
-    <li><b>Same behaviour.</b> One e2e suite runs against both apps on phone-sized Chromium and WebKit. It covers the demo flows and the Supabase contracts: the sign-in grant, the orders query, the RPC bodies, and a W3C <code>traceparent</code> on every request.</li>
+    <li><b>Same behaviour.</b> One e2e suite runs against both apps on phone-sized Chromium and WebKit. It runs every flow against Supabase Local (coco's schema, in Docker) and checks the contracts: the sign-in grant, the orders query, the RPC bodies, and a W3C <code>traceparent</code> on every request.</li>
     <li><b>A costs more requests and bytes.</b> Each module is its own request and nothing is minified. Over HTTP/2 that is fine on a good connection, but on a weak kitchen phone signal it is the measurable price of “no build”.</li>
     <li><b>A has one plain-JS trap.</b> In code without semicolons, a line that starts with a JSDoc cast <code>/** @type */ (x)</code> joins onto the line before it. It broke the app the first time it ran in a browser. The fix was to assign every cast to a <code>const</code> first. A lint rule could enforce that.</li>
-    <li><b>B's config is built in.</b> A reads <code>config.json</code> when the page loads. B bakes the Supabase URL in at build time, so every environment, including the test mock, needs its own build.</li>
+    <li><b>B's config is built in.</b> A reads <code>config.json</code> when the page loads. B bakes the Supabase URL in at build time, so every environment, including Supabase Local for tests, needs its own build.</li>
     <li><b>Both type-check.</b> A runs <code>tsc --checkJs</code> over its JSDoc, with TypeScript fetched by <code>npx</code> only when the check runs, so it is not counted as an installed package. The type checkers in both caught the same mismatch between Supabase's <code>User</code> and the app's contract.</li>
     <li><b>Caveat.</b> B was ported from A, so the time each took to build cannot be compared.</li>
   </ul>

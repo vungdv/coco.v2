@@ -1,7 +1,5 @@
-// The backend facade (specs/app-shell/design.md). Features only see this interface, so they can't
-// tell Supabase from demo mode. Supabase's client is imported lazily: demo mode never downloads it.
-import { hasBackend } from '../config.js'
-import { createDemoBackend } from './demo.js'
+// The backend facade (specs/app-shell/design.md). Features only see this interface, never supabase-js.
+// Supabase's client is imported lazily: a page with no config never downloads it.
 
 /**
  * @typedef {{ app_metadata?: { role?: string } }} User
@@ -13,7 +11,6 @@ import { createDemoBackend } from './demo.js'
  *   signOut(): Promise<void>,
  * }} AuthPort
  * @typedef {{
- *   mode: 'supabase' | 'demo',
  *   listOrders(date: string): Promise<object[]>,
  *   rpc(name: string, params: Record<string, unknown>): Promise<any>,
  *   onOrdersChange(date: string, onChange: () => void): () => void,
@@ -39,9 +36,8 @@ import { createDemoBackend } from './demo.js'
  *   `dismiss` answers false when the command is no longer queued, so it could not be dropped.
  */
 
-/** @param {import('../config.js').Config} config @returns {Promise<Backend>} */
+/** @param {{ supabaseUrl: string, supabaseAnonKey: string }} config @returns {Promise<Backend>} */
 export async function createBackend(config) {
-  if (!hasBackend(config)) return createDemoBackend()
   const { createSupabaseBackend } = await import('./supabase.js')
-  return createSupabaseBackend(/** @type {Required<typeof config>} */ (config))
+  return createSupabaseBackend(config)
 }

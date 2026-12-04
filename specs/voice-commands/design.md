@@ -15,7 +15,6 @@ graph TD
   store --> tracker[commandTracker]
   tracker --> backend[shared/backend voice_commands]
   backend -->|insert / select own / update dismissed / realtime| DB[(Supabase)]
-  backend -->|demo| fake[demo Assistant: parseDemo]
   results["&lt;bpb-voice-results&gt;"] --> store
   results -->|bpb:order-changed| win
 ```
@@ -33,8 +32,8 @@ interface VoiceRepo {
 
 - `releaseOutcome(heldMs, slid, transcript) → 'send' | 'cancelled' | 'hint'` (`hint` below `MIN_HOLD_MS` or with no words), `viewOf(tracked, now)` (unclaimed after `UNCLAIMED_MS`, done entries fade after `DONE_VISIBLE_MS`), `applyUpdate(tracked, row, now)` (never backwards: `queued` < `processing` < `done` | `failed`).
 - `<bpb-talk-bar>`: `pointerdown` starts `listen(Ctor, events)` from `shared/speech` and a `MAX_HOLD_MS` timer that releases the hold (R1.7), `pointermove` tracks slide left past `SWIPE_PX` and swipe right past `SWIPE_PX` (only on the move that crosses), `pointerup` stops and decides.
-- The backend facade gains `voiceCommands` (Supabase table + Realtime; demo: the local stand-in Assistant over the demo DB).
-- Voice_Enabled = `speechCtor() && (demo || config.voice === '1')`.
+- The backend facade gains `voiceCommands` (Supabase table + Realtime). In e2e, a stand-in plays the Assistant through its own RPCs on Supabase Local (`e2e/support/assistant.js`).
+- Voice_Enabled = `speechCtor() && config.voice === '1'`.
 
 ## Data Models
 
@@ -54,7 +53,7 @@ Statuses map to the requirements' words: `queued` = waiting for the Assistant, `
 | Status_Check (R3.7) | select own `voice_commands` rows by id (RLS: select own) |
 | Drop (R3.3) | update `status` to `dismissed` where it is still `queued` (RLS); no row updated → no longer queued |
 | Live progress | Realtime `postgres_changes` UPDATE on `voice_commands` |
-| Voice_Enabled (R1.1) | `speechCtor() && (demo \|\| config.voice === '1')` |
+| Voice_Enabled (R1.1) | `speechCtor() && config.voice === '1'` |
 | Order changed (R3.6) | DOM event `bpb:order-changed {orderId}` on `window` |
 | Name to walk-in | DOM event `bpb:walk-in-name {heard, date}` on `window` |
 | Mic denied (R2.1) | `SpeechRecognition` error `not-allowed` or `service-not-allowed` |
@@ -102,4 +101,4 @@ The others are in `voice-commands/domain/voice`. The 500-character transcript li
 ## Testing Strategy
 
 - **Unit (ported):** releaseOutcome, viewOf, applyUpdate, swipedToName, tracker send/refresh/dismiss, resultText, speech restart and stop timeout with a fake recogniser.
-- **E2E (demo, fake `SpeechRecognition` injected with `page.addInitScript`):** W1 add by voice, W16 release sends and slide cancels, W17 denied → typed field, result bar ✓ and fade.
+- **E2E (Supabase Local with `voice: "1"`, fake `SpeechRecognition` injected with `page.addInitScript`):** W1 add by voice, W16 release sends and slide cancels, W17 denied → typed field, result bar ✓ and fade.
