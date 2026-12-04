@@ -1,0 +1,31 @@
+# Checks every Mermaid diagram under docs/ against docs/WRITING-RULES.md §8: it renders with the real Mermaid
+# in headless Chromium, and it keeps the legend's colours, classes and links. Runs on pull requests, so a broken or
+# unstyled diagram is caught before merge (the Pages workflow runs only on main). No secrets, no Supabase.
+name: Docs
+
+on:
+  pull_request:
+    paths: [docs/**, scripts/check-diagrams.mjs, scripts/diagrams/**, package.json, package-lock.json, .github/workflows/docs.yml]
+  push:
+    branches: [main]
+    paths: [docs/**, scripts/check-diagrams.mjs, scripts/diagrams/**, package.json, package-lock.json, .github/workflows/docs.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  diagrams:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: The checker's own tests
+        run: npm run test:diagrams
+      - name: Every diagram follows WRITING-RULES §8
+        run: npm run check:diagrams

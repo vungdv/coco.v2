@@ -9,10 +9,13 @@
     "supabase:start": "sh scripts/supabase-local.sh",
     "supabase:stop": "supabase stop --workdir .coco",
     "test:e2e": "sh scripts/e2e-site.sh && playwright test",
-    "scorecard": "node scripts/scorecard.mjs"
+    "scorecard": "node scripts/scorecard.mjs",
+    "check:diagrams": "node scripts/check-diagrams.mjs",
+    "test:diagrams": "node --test scripts/diagrams/test/*.test.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.58.0",
+    "mermaid": "^12.4.1",
     "supabase": "3.5.0"
   }
 }
