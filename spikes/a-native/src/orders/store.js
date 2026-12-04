@@ -86,11 +86,14 @@ export class OrdersStore extends EventTarget {
   }
   #unsubscribe() { this.unsubscribe?.(); this.unsubscribe = null }
 
-  /** Stale-while-revalidate (M6): show the cache, then refresh. */
+  /**
+   * Stale-while-revalidate (M6): show the cache, then refresh. A background refresh (`showSkeleton` false) keeps
+   * the list on screen, ticks still saving included, until the fresh one arrives: Realtime can beat an RPC's answer.
+   */
   async load(showSkeleton = true) {
     const seq = ++this.loadSeq
     const d = this.date
-    const cached = /** @type {any[] | null} */ (readJSON(cacheKey(d)))
+    const cached = showSkeleton ? /** @type {any[] | null} */ (readJSON(cacheKey(d))) : null
     if (cached) { this.list = cached.map(normalize); this.loading = false }
     else if (showSkeleton) { this.list = []; this.loading = true }
     this.error = null
@@ -102,7 +105,7 @@ export class OrdersStore extends EventTarget {
       this.list = fresh.map((o) => pending.get(o.id) ?? o) // keep toggles that haven't synced (R6.5)
       writeJSON(cacheKey(d), fresh)
     } catch {
-      if (seq === this.loadSeq && !cached) this.error = 'orders.loadFailed'
+      if (seq === this.loadSeq && this.loading) this.error = 'orders.loadFailed' // nothing on screen to fall back on
     } finally {
       if (seq === this.loadSeq) { this.loading = false; this.#changed() }
     }
