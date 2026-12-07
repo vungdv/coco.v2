@@ -207,3 +207,58 @@ bpb-lang-switch { margin-left: auto; }
 dialog.sheet-dialog { position: fixed; inset: auto 0 0 0; width: 100%; max-width: 560px; margin: 0 auto; padding: 0; border: 0;
   background: transparent; color: var(--fg); max-height: 100dvh; }
 dialog.sheet-dialog::backdrop { background: rgb(0 0 0 / .4); }
+
+/* Forecast (docs/specs/forecast, option D): the card, its chart and the advice band. One series hue for both lines,
+   solid for what was ordered and dashed for the forecast; status colours only in the advice, always with words. */
+:root { --series: #2f6fcf; }
+@media (prefers-color-scheme: dark) { :root { --series: #6a9ee8; } }
+.fc { display: grid; gap: 8px; padding: 14px; margin: 0 0 14px; overflow: visible; }
+.fc-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.fc-eyebrow { font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.fc-basis { font-size: .78rem; color: var(--muted); text-align: right; }
+.fc-main { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.fc-big, .fc-ended, .fc-sofar, .fc-note, .fc-hint, .fc-foot, .fc-readout { margin: 0; }
+.fc-est { font-size: 2.1rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.fc-unit { color: var(--muted); }
+.fc-ended { font-size: 1.35rem; font-weight: 800; }
+.fc-prepared { border-color: var(--line); }
+.fc-prepared-text { font-weight: 700; }
+.fc-note.bad { color: var(--err); font-weight: 600; }
+.fc-retry { justify-self: start; }
+.fc-hint, .fc-foot { font-size: .85rem; color: var(--muted); }
+.fc-svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; }
+.fc-svg text { font: 600 11px system-ui, -apple-system, sans-serif; fill: var(--muted); }
+.fc-svg .fc-deadline-label, .fc-svg .fc-now-label, .fc-svg .fc-prep-label { fill: var(--fg); font-weight: 700; }
+.fc-svg .fc-end-label, .fc-svg .fc-end-label2 { fill: var(--fg); font-weight: 800; font-size: 12px; }
+.fc-grid { stroke: var(--line); stroke-width: 1; fill: none; }
+.fc-deadline { stroke: var(--muted); stroke-width: 1; opacity: .55; }
+.fc-area { fill: var(--series); fill-opacity: .1; }
+.fc-line { fill: none; stroke: var(--series); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.fc-forecast { stroke-dasharray: 5 4; }
+.fc-prep { fill: none; stroke: var(--muted); stroke-width: 2; }
+.fc-now { fill: var(--series); stroke: var(--card); stroke-width: 2; }
+.fc-cursor { stroke: var(--fg); stroke-width: 1; }
+.fc-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .82rem; }
+.lg { display: inline-flex; align-items: center; gap: 6px; }
+.lg svg { width: 20px; height: 4px; overflow: visible; }
+.lg path { fill: none; stroke-width: 2; }
+.lg-actual path, .lg-forecast path { stroke: var(--series); }
+.lg-forecast path { stroke-dasharray: 5 4; }
+.lg-prep path { stroke: var(--muted); }
+.fc-readout { min-height: 1.3em; font-size: .85rem; font-variant-numeric: tabular-nums; }
+.fc-advice { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; border: 1.5px solid; }
+.fc-advice p { margin: 0; line-height: 1.35; }
+.fc-icon { display: none; flex: none; width: 20px; height: 20px; margin-top: 1px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.fc-advice.short .i-short, .fc-advice.spare .i-spare, .fc-advice.ok .i-ok { display: block; }
+.fc-advice.short { background: #fff1e0; border-color: #e07b00; color: #5c2700; }
+.fc-advice.spare { background: #e6f0fb; border-color: #2f6fcf; color: #0b2a5c; }
+.fc-advice.ok { background: #e3f6e8; border-color: #2e8b57; color: #0f3d22; }
+@media (prefers-color-scheme: dark) {
+  .fc-advice.short { background: #3a2410; color: #ffd9b0; }
+  .fc-advice.spare { background: #10233d; border-color: #6a9ee8; color: #d3e4ff; }
+  .fc-advice.ok { background: #0f2e1c; color: #c8f0d6; }
+}
+.fc-rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.fc-rows li { display: grid; grid-template-columns: 56px 56px 1fr; gap: 8px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.fc-rows li > span:last-child { text-align: right; }
+.fc-rows li.key { font-weight: 700; }

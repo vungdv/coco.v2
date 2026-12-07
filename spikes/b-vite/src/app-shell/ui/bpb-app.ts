@@ -9,6 +9,7 @@ import { RowCommandsStore } from '../../row-commands/store.ts'
 import { NotesStore } from '../../order-notes/store.ts'
 import { VoiceStore } from '../../voice-commands/store.ts'
 import { WalkInStore } from '../../walk-in/store.ts'
+import { ForecastStore } from '../../forecast/store.ts'
 import { speechCtor } from '../../shared/speech.ts'
 import type { BpbLoginForm } from '../../auth/ui/bpb-login-form.ts'
 import type { BpbOrdersView } from '../../orders/ui/bpb-orders-view.ts'
@@ -19,6 +20,7 @@ import type { BpbTalkBar } from '../../voice-commands/ui/bpb-talk-bar.ts'
 import type { BpbTypedCommand } from '../../voice-commands/ui/bpb-typed-command.ts'
 import type { BpbVoiceResults } from '../../voice-commands/ui/bpb-voice-results.ts'
 import type { BpbWalkIn } from '../../walk-in/ui/bpb-walk-in.ts'
+import type { BpbForecast } from '../../forecast/ui/bpb-forecast.ts'
 import '../../auth/ui/bpb-login-form.ts'
 import '../../auth/ui/bpb-set-password-form.ts'
 import '../../orders/ui/bpb-orders-view.ts'
@@ -29,6 +31,7 @@ import '../../voice-commands/ui/bpb-talk-bar.ts'
 import '../../voice-commands/ui/bpb-typed-command.ts'
 import '../../voice-commands/ui/bpb-voice-results.ts'
 import '../../walk-in/ui/bpb-walk-in.ts'
+import '../../forecast/ui/bpb-forecast.ts'
 import './bpb-lang-switch.ts'
 import './bpb-toast.ts'
 
@@ -53,7 +56,7 @@ export class BpbApp extends HTMLElement {
   health: boolean | null = null // result of the one health read
   private shown = '' // the screen on show
   voice = false // Voice_Enabled (docs/specs/voice-commands R1.1), decided at start from the config and the browser
-  private stores: { orders: OrdersStore; rows: RowCommandsStore; notes: NotesStore; walkIn: WalkInStore;
+  private stores: { orders: OrdersStore; rows: RowCommandsStore; notes: NotesStore; walkIn: WalkInStore; forecast: ForecastStore;
     voice: VoiceStore | null } | null = null
   private readonly rerender = () => this.render()
 
@@ -101,8 +104,8 @@ export class BpbApp extends HTMLElement {
     this.shown = state
     const screen = $('.screen', this)
     if (state !== 'ok' && this.stores) { // signed out: stop listening to orders
-      const { orders, rows, notes, walkIn, voice } = this.stores
-      orders.stop(); rows.stop(); notes.stop(); walkIn.stop(); voice?.stop()
+      const { orders, rows, notes, walkIn, forecast, voice } = this.stores
+      orders.stop(); rows.stop(); notes.stop(); walkIn.stop(); forecast.stop(); voice?.stop()
       this.stores = null
     }
     this.querySelector('.page')?.classList.toggle('voice', state === 'ok' && this.voice)
@@ -132,7 +135,15 @@ export class BpbApp extends HTMLElement {
     const screenDate = { getDate: () => orders.date, showDate: setDate }
     const walkIn = new WalkInStore(this.backend, screenDate)
     const voice = this.voice && speech ? new VoiceStore(this.backend, speech, screenDate) : null
-    this.stores = { orders, rows, notes, walkIn, voice }
+    // docs/specs/forecast: the DayPort. Ordered_So_Far is the stats' own number, so the two never disagree.
+    const forecast = new ForecastStore(this.backend, {
+      date: () => orders.date,
+      portions: () => orders.summary.portions,
+      lines: () => orders.list.flatMap((o) => o.lines),
+      loading: () => orders.loading,
+      onChange: (cb) => { orders.addEventListener('change', cb); return () => orders.removeEventListener('change', cb) },
+    })
+    this.stores = { orders, rows, notes, walkIn, forecast, voice }
 
     const ordersView = document.createElement('bpb-orders-view') as BpbOrdersView
     ordersView.store = orders
@@ -152,11 +163,15 @@ export class BpbApp extends HTMLElement {
     results.store = rows
     slot?.append(results)
     if (voice) this.showVoice(screen, voice, slot)
+    const panel = document.createElement('bpb-forecast') as BpbForecast
+    panel.store = forecast
+    ordersView.querySelector('[data-slot=forecast]')?.append(panel)
 
     rows.start()
     orders.start()
     notes.start()
     walkIn.start()
+    forecast.start() // after orders: the list never waits for the forecast (Q-PERF-1)
     voice?.start()
   }
 

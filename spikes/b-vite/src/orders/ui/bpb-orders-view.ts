@@ -21,6 +21,7 @@ const view = template(`
       <div><dt data-i18n="stats.orders"></dt><dd><span class="ol"></span><small class="ot"></small></dd></div>
       <div><dt data-i18n="stats.portions"></dt><dd><span class="pl"></span><small class="pt"></small></dd></div>
     </dl>
+    <div data-slot="forecast"></div>
     <div class="card skeleton" aria-busy="true" hidden>
       ${SKELETON_ROW.repeat(SKELETON_ROWS)}
     </div>

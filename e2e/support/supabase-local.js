@@ -69,3 +69,37 @@ export async function clearDay(date) {
   await admin(`voice_commands?delivery_date=eq.${date}`, { method: 'DELETE' })
   await admin(`orders?delivery_date=eq.${date}`, { method: 'DELETE' })
 }
+
+/**
+ * docs/specs/forecast: the forecast is about the real today (supabase-js checks the session against the clock, so the
+ * clock can't be moved), so its data lives on today and the same weekday 1–4 weeks back. All four projects share it,
+ * so it is seeded once per run (global setup) and the tests only read it. Times are relative to now, so the numbers
+ * hold at any hour: each past day has `before` portions 2 hours before now's time of day and `late[k]` 90 minutes after.
+ */
+export const FORECAST = { soFar: 12, before: 10, late: [6, 8, 10, 12] } // Estimate = 12 + mean(6, 8, 10, 12) = 21
+
+/** Today in Vietnam, then the same weekday 1–4 weeks back. */
+export function forecastDates(now = new Date()) {
+  const day = (ms) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date(ms))
+  return [0, 1, 2, 3, 4].map((k) => day(now.getTime() - k * 7 * 86_400_000))
+}
+
+export async function seedForecast(now = new Date()) {
+  const dates = forecastDates(now)
+  for (const d of dates) await clearDay(d) // Supabase Local only (localEnv refuses any other URL)
+  const min = 60_000
+  const place = (date, name, quantity, ms) => rpc('place_order_line', { p_delivery_date: date, p_customer_name: name,
+    p_op: 'add', p_quantity: quantity, p_source: 'manual', p_external_id: `e2e:forecast:${date}:${name}`,
+    p_message: '', p_placed_at: new Date(ms).toISOString() })
+  await place(dates[0], 'Forecast Lan', FORECAST.soFar, now.getTime() - 60 * min)
+  for (let k = 1; k <= 4; k++) {
+    const sameTime = now.getTime() - k * 7 * 86_400_000 // Vietnam has no daylight saving: same time of day
+    await place(dates[k], 'Forecast Early', FORECAST.before, sameTime - 120 * min)
+    await place(dates[k], 'Forecast Late', FORECAST.late[k - 1], sameTime + 90 * min)
+  }
+  return dates
+}
+
+export async function clearForecast(dates) {
+  for (const d of dates) await clearDay(d)
+}

@@ -26,6 +26,7 @@ src/app-shell/ui/     bpb-app, bpb-lang-switch, bpb-toast
 src/auth/             session store + login / set-password forms
 src/orders/           domain, store, date bar, table, view
 src/row-commands/     domain, row tracker, store, row-commands controller, edit sheet, result bar
+src/forecast/         domain (estimate, advice, chart series, review), store, <bpb-forecast> panel
 test/                 node --test
 ```
 
@@ -37,6 +38,7 @@ test/                 node --test
 | auth | done: sign-in, invite/recovery set-password, staff-only access |
 | orders | done: list, sort, counts, tick/untick, dates, Realtime refresh, offline cache |
 | row-commands | done: slide or keyboard, Edit / Cancel / Delete, two-tap confirm, result bar, exactly-once retries |
+| forecast | done: today's Estimate, prepared portions and advice, the day as a chart, the review of a past day |
 | voice-commands, walk-in, order-notes | out of spike scope (specs written) |
 
 The shared e2e suite (`/e2e`) runs against this app and B on Chromium and WebKit.

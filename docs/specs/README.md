@@ -119,8 +119,8 @@ Activities run left to right in the order of a working day. Capabilities sit und
 
 | | Set up the app | Get in | Take orders | Follow the day | Change orders |
 |---|---|---|---|---|---|
-| **User tasks** | Connect the app to the kitchen's data · choose a language · check that it works · read short messages | Sign in · set a password from an invite · stay signed in for a shift | Get pre-orders and notes from Zalo · take a counter order | Pick a day · read the list and totals · tick delivered · see other phones' changes · work with a weak signal | Change an order on screen · add a note by voice · say a command to the AI assistant |
-| **Capabilities** | [app-shell](app-shell/1.requirements.md) | [auth](auth/1.requirements.md) | Zalo pre-orders (outside this repo) · [walk-in](walk-in/1.requirements.md) | [orders](orders/1.requirements.md) | [row-commands](row-commands/1.requirements.md) · [order-notes](order-notes/1.requirements.md) · [voice-commands](voice-commands/1.requirements.md) · voice command handling (outside this repo) |
+| **User tasks** | Connect the app to the kitchen's data · choose a language · check that it works · read short messages | Sign in · set a password from an invite · stay signed in for a shift | Get pre-orders and notes from Zalo · take a counter order | Pick a day · read the list and totals · see whether today's portions will be enough · tick delivered · see other phones' changes · work with a weak signal | Change an order on screen · add a note by voice · say a command to the AI assistant |
+| **Capabilities** | [app-shell](app-shell/1.requirements.md) | [auth](auth/1.requirements.md) | Zalo pre-orders (outside this repo) · [walk-in](walk-in/1.requirements.md) | [orders](orders/1.requirements.md) · [forecast](forecast/1.requirements.md) | [row-commands](row-commands/1.requirements.md) · [order-notes](order-notes/1.requirements.md) · [voice-commands](voice-commands/1.requirements.md) · voice command handling (outside this repo) |
 
 | Capability | Requirements | Status |
 |---|---|---|
@@ -129,6 +129,7 @@ Activities run left to right in the order of a working day. Capabilities sit und
 | Zalo pre-orders | Read pre-orders and notes from Zalo and add or update orders | Owned by the Zalo integration and the AI assistant, outside this repo. Notes from Zalo: coco spec v3.3 Flow 2 |
 | walk-in | 1 Take the name · 2 Find the customer · 3 Forms · 4 Errors | Built here, in spikes A and B. It starts from the talk bar, so it is off while voice is off |
 | orders | 1 Choose the day · 2 Order list · 3 Stats · 4 Loading · 5 Mark delivered · 6 Live updates · 7 Offline · 8 Highlight | Built here, in spikes A and B |
+| forecast | 1 Show the estimate · 2 Keep it current · 3 Prepared portions · 4 Say what to do · 5 Errors · 6 Review a past day · 7 The day as a chart | Built here, in spikes A and B |
 | row-commands | 1 Slide to reveal · 2 Sửa · 3 Confirm · 4 Apply once · 5 Result bar | Built here, in spikes A and B |
 | order-notes | 1 Open the sheet · 2 Record · 3 Save | Built here, in spikes A and B |
 | voice-commands | 1 Hold to talk · 2 Microphone fallback · 3 Track each command · 5 Hand a name to walk-in (4 retired, ADR-0011) | Built here, in spikes A and B. Off until the deployment turns it on |

@@ -12,6 +12,7 @@
  * }} AuthPort
  * @typedef {{
  *   listOrders(date: string): Promise<object[]>,
+ *   listDayLines(date: string): Promise<{ date: string, lines: { quantity: number, placed_at: string }[] }>,
  *   rpc(name: string, params: Record<string, unknown>): Promise<any>,
  *   onOrdersChange(date: string, onChange: () => void): () => void,
  *   ping(): Promise<boolean>,
