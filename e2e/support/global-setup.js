@@ -3,7 +3,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { chromium } from '@playwright/test'
 import { startAssistant } from './assistant.js'
-import { localEnv, STAFF_EMAIL } from './supabase-local.js'
+import { clearForecast, localEnv, seedForecast, STAFF_EMAIL } from './supabase-local.js'
 
 export const STAFF_STATE = 'reports/.auth/staff.json'
 
@@ -27,5 +27,9 @@ export default async function globalSetup(config) {
   writeFileSync(STAFF_STATE, JSON.stringify(state))
   await browser.close()
 
-  return stop
+  const forecastDates = await seedForecast() // docs/specs/forecast: shared, read-only data on the real today
+  return async () => {
+    stop()
+    await clearForecast(forecastDates)
+  }
 }

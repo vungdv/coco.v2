@@ -16,9 +16,9 @@ Config is fixed at build time from the environment: `VITE_SUPABASE_URL` and `VIT
 
 ## Layout
 
-The layout is the same as A (`src/shared`, `src/app-shell`, `src/auth`, `src/orders`, `src/row-commands`). Each `.js` + JSDoc file is a `.ts` file here. Private members use `private` rather than `#`, and the tests in `test/` are typed too.
+The layout is the same as A (`src/shared`, `src/app-shell`, `src/auth`, `src/orders`, `src/row-commands`, `src/forecast`). Each `.js` + JSDoc file is a `.ts` file here. Private members use `private` rather than `#`, and the tests in `test/` are typed too.
 
 ## Status (spike scope)
 
-The status matches A: app-shell, auth, orders and row-commands are done. voice-commands, walk-in and order-notes are out of spike scope.
+The status matches A: app-shell, auth, orders, row-commands and forecast are done. voice-commands, walk-in and order-notes are out of spike scope.
 The shared e2e suite (`/e2e`) runs against this app and A on Chromium and WebKit. It also builds a second copy (`dist-local`, never deployed) that points at Supabase Local.

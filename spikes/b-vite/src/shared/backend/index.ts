@@ -14,6 +14,8 @@ export interface AuthPort {
 export interface Backend {
   /** Rows of `orders` with their `order_lines`, for one delivery date. */
   listOrders(date: string): Promise<object[]>
+  /** One day's Lines, portions and times only (docs/specs/forecast design, Contracts). */
+  listDayLines(date: string): Promise<{ date: string; lines: { quantity: number; placed_at: string }[] }>
   /** POST /rest/v1/rpc/{name}: set_delivered, apply_order_command, add_order. */
   rpc<T = unknown>(name: string, params: Record<string, unknown>): Promise<T>
   /** Realtime changes on `orders` for one delivery date. Returns the unsubscribe function. */

@@ -11,6 +11,9 @@ const toUser = (u?: SupabaseUser | null): User | null =>
 /** The voice commands contract (docs/specs/voice-commands design): what the web reads back. */
 export const VOICE_COLUMNS = 'id,transcript,delivery_date,status,result'
 
+/** The forecast's history contract (docs/specs/forecast design): portions and times only, never names (Q-SEC-6). */
+export const DAY_LINES_COLUMNS = 'delivery_date,order_lines(quantity,placed_at)'
+
 /** Load_Limit (docs/specs/orders design): far above the busiest day, so it never hides a real order. */
 export const ORDERS_LIMIT = 500
 
@@ -50,6 +53,12 @@ export function createSupabaseBackend({ supabaseUrl, supabaseAnonKey }: { supaba
         .eq('delivery_date', date).is('deleted_at', null).order('created_at').limit(ORDERS_LIMIT)
       if (error) throw error
       return data
+    },
+    async listDayLines(date) {
+      const { data, error } = await sb.from('orders').select(DAY_LINES_COLUMNS)
+        .eq('delivery_date', date).is('deleted_at', null).limit(ORDERS_LIMIT)
+      if (error) throw error
+      return { date, lines: (data as { order_lines: { quantity: number; placed_at: string }[] }[]).flatMap((o) => o.order_lines) }
     },
     async rpc<T>(name: string, params: Record<string, unknown>) {
       const { data, error } = await sb.rpc(name, params)

@@ -8,6 +8,7 @@ import { RowCommandsStore } from '../../row-commands/store.js'
 import { NotesStore } from '../../order-notes/store.js'
 import { VoiceStore } from '../../voice-commands/store.js'
 import { WalkInStore } from '../../walk-in/store.js'
+import { ForecastStore } from '../../forecast/store.js'
 import { speechCtor } from '../../shared/speech.js'
 import '../../auth/ui/bpb-login-form.js'
 import '../../auth/ui/bpb-set-password-form.js'
@@ -19,6 +20,7 @@ import '../../voice-commands/ui/bpb-talk-bar.js'
 import '../../voice-commands/ui/bpb-typed-command.js'
 import '../../voice-commands/ui/bpb-voice-results.js'
 import '../../walk-in/ui/bpb-walk-in.js'
+import '../../forecast/ui/bpb-forecast.js'
 import './bpb-lang-switch.js'
 import './bpb-toast.js'
 
@@ -49,7 +51,7 @@ export class BpbApp extends HTMLElement {
   /** Voice_Enabled (docs/specs/voice-commands R1.1), decided at start from the config and the browser. */
   voice = false
   /** @type {{ orders: OrdersStore, rows: RowCommandsStore, notes: NotesStore, walkIn: WalkInStore,
-   *   voice: VoiceStore | null } | null} */
+   *   forecast: ForecastStore, voice: VoiceStore | null } | null} */
   #stores = null
   #render = () => this.render()
 
@@ -102,8 +104,8 @@ export class BpbApp extends HTMLElement {
     this.#shown = state
     const screen = /** @type {HTMLElement} */ (this.querySelector('.screen'))
     if (state !== 'ok' && this.#stores) { // signed out: stop listening to orders
-      const { orders, rows, notes, walkIn, voice } = this.#stores
-      orders.stop(); rows.stop(); notes.stop(); walkIn.stop(); voice?.stop()
+      const { orders, rows, notes, walkIn, forecast, voice } = this.#stores
+      orders.stop(); rows.stop(); notes.stop(); walkIn.stop(); forecast.stop(); voice?.stop()
       this.#stores = null
     }
     this.querySelector('.page')?.classList.toggle('voice', state === 'ok' && this.voice)
@@ -134,7 +136,15 @@ export class BpbApp extends HTMLElement {
     const screenDate = { getDate: () => orders.date, showDate: setDate }
     const walkIn = new WalkInStore(this.backend, screenDate)
     const voice = this.voice && speech ? new VoiceStore(this.backend, speech, screenDate) : null
-    this.#stores = { orders, rows, notes, walkIn, voice }
+    // docs/specs/forecast: the DayPort. Ordered_So_Far is the stats' own number, so the two never disagree.
+    const forecast = new ForecastStore(this.backend, {
+      date: () => orders.date,
+      portions: () => orders.summary.portions,
+      lines: () => orders.list.flatMap((o) => o.lines),
+      loading: () => orders.loading,
+      onChange: (cb) => { orders.addEventListener('change', cb); return () => orders.removeEventListener('change', cb) },
+    })
+    this.#stores = { orders, rows, notes, walkIn, forecast, voice }
 
     const view = /** @type {import('../../orders/ui/bpb-orders-view.js').BpbOrdersView} */ (document.createElement('bpb-orders-view'))
     view.store = orders
@@ -154,11 +164,15 @@ export class BpbApp extends HTMLElement {
     results.store = rows
     slot?.append(results)
     if (voice) this.#showVoice(screen, voice, slot)
+    const panel = /** @type {import('../../forecast/ui/bpb-forecast.js').BpbForecast} */ (document.createElement('bpb-forecast'))
+    panel.store = forecast
+    view.querySelector('[data-slot=forecast]')?.append(panel)
 
     rows.start()
     orders.start()
     notes.start()
     walkIn.start()
+    forecast.start() // after orders: the list never waits for the forecast (Q-PERF-1)
     voice?.start()
   }
 
