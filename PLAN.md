@@ -73,7 +73,7 @@ site/index.html         landing page + scorecard
 
 ## Phase 4: Test for real and decide
 1. **Real backend:** point both spikes at the Supabase project and sign in as staff on a phone (iOS Safari + Android Chrome). Run scenarios S30–S34 (slow 4G, offline, return to app, add to home screen, notch and toolbar).
-2. **Scorecard**, published on the landing page:
+2. **Scorecard**, published on the landing page. The full criteria, weights and decision rule are in [build-choice-criteria.md](docs/architecture/build-choice-criteria.md); the table below is the part measured first:
 
 | Measure | How |
 |---|---|

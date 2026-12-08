@@ -53,7 +53,7 @@ The data model, its RPCs and its row level security belong to coco and do not ch
 
 ## 4. Solution strategy
 
-The decisions that shape the solution are ADR-0003 (web platform), ADR-0004 (no build vs thin build, decided by spikes A and B), ADR-0005 (published contracts), ADR-0006 (Command_Id for exactly-once writes) and ADR-0007 (failed ticks roll back). See §9.
+The decisions that shape the solution are ADR-0003 (web platform), ADR-0004 (no build vs thin build, decided by spikes A and B against [build-choice-criteria.md](build-choice-criteria.md)), ADR-0005 (published contracts), ADR-0006 (Command_Id for exactly-once writes) and ADR-0007 (failed ticks roll back). See §9.
 
 ## 5. Building block view
 
