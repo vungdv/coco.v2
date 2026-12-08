@@ -100,6 +100,47 @@ Quality requirements are usually **architecturally significant**: they shape the
 - **Decisions**: write one ADR (MADR format) in `docs/architecture/decisions/` for each trade-off, restructure or architecturally significant choice. ADRs are immutable: supersede an ADR instead of editing it. The one edit allowed is the Status line, to say which ADR supersedes it (MADR).
 - **`3.tasks.md`**: vertical slices within one bounded context (AGENTS.md P2). Each task names the requirement IDs it delivers.
 
+### 5.1 Criteria for a decision
+
+When an ADR chooses between options by measuring them, write the criteria first, in `docs/architecture/<decision>-criteria.md`, and link it from the ADR's decision drivers. [build-choice-criteria.md](architecture/build-choice-criteria.md) is the worked example.
+
+Criteria have two layers. The **catalogue** comes from a standard and stays the same from one decision to the next. The **profile** comes from this project and sets how much each part matters here.
+
+1. **Start from a standard catalogue, not a blank page.** Pick the one that fits the topic, and walk every item in it:
+
+   | Topic | Catalogue |
+   |---|---|
+   | Product quality, a tool or a library | ISO/IEC 25010 characteristics |
+   | Architecture trade-offs | ATAM quality attribute utility tree |
+   | Security | OWASP ASVS chapters, STRIDE |
+   | Third-party code | OpenSSF Scorecard checks |
+   | Delivery | DORA's four key metrics |
+   | Developer experience | SPACE dimensions |
+   | Cost | Total cost of ownership: build, run, change, leave |
+
+2. **Write the context profile.** List the facts about this situation that change how much a concern matters: the users (internal or public, how many, which devices, whether we can tell them what to use), the expected lifetime, team size and turnover, how sensitive the data is, the regulations, and the scale.
+3. **Set each weight from the profile and the principles.** Give every catalogue item an importance of 0 (not applicable), 1 (low), 2 (medium) or 3 (high), then scale the weights to add up to 100. Each importance cites the profile fact or the AGENTS.md principle behind it.
+4. **Set the thresholds from the profile too.** The same concern can stay in the catalogue with a different bar. For example, compatibility:
+
+   | Context | Importance | Threshold |
+   |---|---|---|
+   | Internal tool, a few known users who can be asked to update | 1 | The latest version of the browsers they use |
+   | Public site for a wide range of users | 3 | Browsers that cover about 95 % of the audience, older devices included |
+
+5. **Choose a gate, a score or n/a for each item.**
+   - A must-have (a law, a budget, a principle) is a **gate**: pass or fail.
+   - Where the options tie by design, such as the same specs or the same backend, a gate only checks that neither falls short.
+   - **Score** only the items where the options can really differ.
+   - **N/a** needs a one-line reason.
+6. **Keep the criteria independent of the options.**
+   - Measure results, never one option's features.
+   - Fix the weights, anchors and tie rule before measuring.
+   - Give each option the same task and setup.
+   - Publish the raw data next to the scores.
+7. **Decide and keep checking.** The ADR records the totals and the margin, and supersedes the one that asked the question. Criteria that can drift (dependencies, performance) are re-run at each milestone.
+
+A new decision reuses the catalogue and writes a new profile. Comparing two projects' profiles shows why the same concern weighs more in one than in the other.
+
 ## 6. Changing the system
 
 - **Delta first**: write a change as ADDED / MODIFIED / REMOVED / RENAMED requirements against the specs it affects (the OpenSpec style). Merge the delta into the specs in the same PR as the code, so `main` always describes the running system.
@@ -113,6 +154,7 @@ Quality requirements are usually **architecturally significant**: they shape the
 - [ ] Every criterion is EARS, passes 29148 and the tweak test, and has a stable ID.
 - [ ] The 25010 walk is done, and the quality IDs are linked both ways.
 - [ ] Every structural change or trade-off has an ADR.
+- [ ] A decision made by measuring options has a criteria file with its catalogue and context profile (§5.1).
 - [ ] The delta is merged, and every changed ID traces to tests.
 
 ## 8. Diagrams
@@ -217,6 +259,7 @@ stateDiagram-v2
 - [WCAG 2.2](https://www.w3.org/TR/WCAG22/).
 
 **Design and decisions (§5)**
+- Decision criteria (§5.1): ATAM: R. Kazman, M. Klein, P. Clements, [*ATAM: Method for Architecture Evaluation*](https://insights.sei.cmu.edu/library/atam-method-for-architecture-evaluation/), SEI, 2000. Weighted criteria: UK DCLG, *Multi-criteria analysis: a manual*, 2009. [DORA metrics](https://dora.dev/guides/dora-metrics-four-keys/). SPACE: N. Forsgren et al., "The SPACE of Developer Productivity", *ACM Queue* 19(1), 2021. [OpenSSF Scorecard](https://scorecard.dev/).
 - [C4 model](https://c4model.com/); [arc42](https://arc42.org/), incl. [§11 Risks and Technical Debt](https://docs.arc42.org/section-11/).
 - [OpenAPI](https://spec.openapis.org/oas/latest.html); [CloudEvents](https://cloudevents.io/); [RFC 9457 Problem Details](https://www.rfc-editor.org/rfc/rfc9457).
 - [ISO/IEC/IEEE 42010:2022](https://www.iso.org/standard/74393.html), Architecture description.
